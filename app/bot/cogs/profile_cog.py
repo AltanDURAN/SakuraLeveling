@@ -7,6 +7,7 @@ défaut = soi (profil créé au besoin), sinon lecture seule
 """
 
 import asyncio
+from pathlib import Path
 import logging
 from zoneinfo import ZoneInfo
 
@@ -251,7 +252,8 @@ class ProfileCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
 
             # Rendu Pillow sync + download avatar Discord : off-thread pour ne
             # pas bloquer l'event loop (cf. audit B5).
-            await asyncio.to_thread(
+            # PNG, ou GIF quand le fond porté est animé (légendaire).
+            written = await asyncio.to_thread(
                 compose_profile_banner,
                 output_path=str(banner_path),
                 display_name=profile.player.display_name,
@@ -290,6 +292,8 @@ class ProfileCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
                 cosmetics=cosmetics_payload,
             )
 
+            banner_path = Path(written)
+            banner_filename = banner_path.name
             # /profil = bannière PNG seule (l'embed n'est qu'un conteneur pour
             # l'image, pas de navigation ni de duplication en fields).
             image_embed = discord.Embed(color=discord.Color.from_rgb(*_rank_color(rank_label)))

@@ -57,8 +57,11 @@ from app.bot.rendering.profile_banner_parts import (  # noqa: F401 — sortis le
     _format_compact,
     _framed_avatar,
     _rank_color,
+    _rgba,
     _try_font,
 )
+from app.bot.rendering import cosmetic_art
+from app.bot.rendering.pillow_utils import gradient_background
 
 
 WIDTH = 1024
@@ -97,13 +100,25 @@ def compose_profile_banner(
     mythic_pieces: int = 0,
     #: Cosmétiques portés : {"fond" | "cadre" | "titre": apparence} (cf. /apparence).
     cosmetics: dict | None = None,
-) -> None:
+    #: Interne (bannière animée) : fond imposé et avatar déjà téléchargé ;
+    #: avec `_backdrop`, l'image est RENVOYÉE au lieu d'être enregistrée.
+    _backdrop: Image.Image | None = None,
+    _avatar: Image.Image | None = None,
+):
+    """Enregistre la bannière ; renvoie le chemin écrit (`.gif` si le fond
+    porté est animé, cf. `cosmetic_art.is_animated`)."""
     cosmetics = cosmetics or {}
     height = HEIGHT + (AFFINITY_BLOCK_H if affinities else 0)
+    if _backdrop is None and cosmetic_art.is_animated(cosmetics.get("fond")):
+        kwargs = {k: v for k, v in locals().items()
+                  if k not in ("output_path", "height", "_backdrop", "_avatar")}
+        avatar = _fetch_avatar(avatar_url)
+        return _animated(compose_profile_banner, output_path, kwargs, avatar, (WIDTH, height))
     # Fond + pétales de sakura en filigrane — décor "anime" subtil avant tout
     # ce qui sera dessiné par-dessus. Seed dérivé du nom pour que chaque
     # profil ait sa disposition unique mais stable d'un appel à l'autre.
-    bg = _cosmetic_background(WIDTH, height, cosmetics.get("fond"), seed=hash(display_name) & 0xFFFF)
+    bg = (_backdrop.copy() if _backdrop is not None
+          else _cosmetic_background(WIDTH, height, cosmetics.get("fond"), seed=_layout_seed(display_name)))
 
     # Vignette douce dans les 4 coins pour ambiance "vue plongeante",
     # plus pro qu'un fond plat dégradé. On la rend très subtile pour
@@ -134,12 +149,7 @@ def compose_profile_banner(
     avatar_x = margin + 4
     avatar_y = header_y + 24
 
-    avatar_img = None
-    if avatar_url:
-        try:
-            avatar_img = download_image(avatar_url)
-        except Exception:
-            avatar_img = None
+    avatar_img = _avatar if _avatar is not None else _fetch_avatar(avatar_url)
     if avatar_img is None:
         avatar_img = Image.new("RGBA", (avatar_size, avatar_size), (60, 60, 80, 255))
 
@@ -153,6 +163,10 @@ def compose_profile_banner(
     rc = _rank_color(rank_label)
     avatar_outlined, frame_margin = _framed_avatar(avatar_circle, rc, cosmetics.get("cadre"))
     bg.alpha_composite(avatar_outlined, (avatar_x - frame_margin, avatar_y - frame_margin))
+    full_set = cosmetic_art.full_set(cosmetics)
+    if full_set:
+        cosmetic_art.draw_set_particles(bg, full_set, (avatar_x + avatar_size / 2, avatar_y + avatar_size / 2),
+                                        avatar_size / 2 + 14)
 
     info_x = avatar_x + avatar_size + 30
     info_y = avatar_y - 6
@@ -468,8 +482,13 @@ def compose_profile_banner(
                 )
             bg.alpha_composite(layer)
 
+    if full_set:
+        cosmetic_art.draw_set_border(bg, full_set)
+    if _backdrop is not None:
+        return bg
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     bg.convert("RGB").save(output_path, "PNG", optimize=True)
+    return output_path
 
 
 def compose_cosmetic_preview(
@@ -480,26 +499,64 @@ def compose_cosmetic_preview(
     title: str | None,
     rank_label: str = "",
     cosmetics: dict | None = None,
-) -> None:
-    """Aperçu de l'apparence (/apparence) : le haut de la bannière seulement."""
+    _backdrop: Image.Image | None = None,
+    _avatar: Image.Image | None = None,
+):
+    """Aperçu de l'apparence (/apparence, Sorn) : le haut de la bannière seulement.
+    Renvoie le chemin écrit (`.gif` si le fond porté est animé)."""
     cosmetics = cosmetics or {}
     width, height = WIDTH, 300
-    bg = _cosmetic_background(width, height, cosmetics.get("fond"), seed=hash(display_name) & 0xFFFF)
+    if _backdrop is None and cosmetic_art.is_animated(cosmetics.get("fond")):
+        kwargs = {k: v for k, v in locals().items()
+                  if k not in ("output_path", "width", "height", "_backdrop", "_avatar")}
+        return _animated(compose_cosmetic_preview, output_path, kwargs, _fetch_avatar(avatar_url),
+                         (width, height))
+    bg = (_backdrop.copy() if _backdrop is not None
+          else _cosmetic_background(width, height, cosmetics.get("fond"), seed=_layout_seed(display_name)))
     _add_vignette(bg)
     draw = ImageDraw.Draw(bg)
     avatar_size, ax, ay = 210, 34, 45
-    avatar_img = None
-    if avatar_url:
-        try:
-            avatar_img = download_image(avatar_url)
-        except Exception:
-            avatar_img = None
+    avatar_img = _avatar if _avatar is not None else _fetch_avatar(avatar_url)
     if avatar_img is None:
         avatar_img = Image.new("RGBA", (avatar_size, avatar_size), (60, 60, 80, 255))
     framed, margin = _framed_avatar(crop_to_circle(avatar_img, avatar_size), _rank_color(rank_label),
                                     cosmetics.get("cadre"))
     bg.alpha_composite(framed, (ax - margin, ay - margin))
+    full_set = cosmetic_art.full_set(cosmetics)
+    if full_set:
+        cosmetic_art.draw_set_particles(bg, full_set, (ax + avatar_size / 2, ay + avatar_size / 2),
+                                        avatar_size / 2 + 14)
     info_x = ax + avatar_size + 36
     _draw_title(bg, (info_x, 95), title or "Ton titre ici", _try_font(30, bold=True), cosmetics.get("titre"))
     _draw_text_with_shadow(draw, (info_x, 130), display_name, _try_font(64, bold=True))
+    if full_set:
+        cosmetic_art.draw_set_border(bg, full_set)
+    if _backdrop is not None:
+        return bg
     bg.convert("RGB").save(output_path, format="PNG")
+    return output_path
+
+
+def _layout_seed(display_name: str) -> int:
+    """Disposition des pétales propre à chaque joueur."""
+    return hash(display_name) & 0xFFFF
+
+
+def _fetch_avatar(avatar_url: str | None) -> Image.Image | None:
+    if not avatar_url:
+        return None
+    try:
+        return download_image(avatar_url)
+    except Exception:
+        return None
+
+
+def _animated(compose, output_path: str, kwargs: dict, avatar, size: tuple[int, int]) -> str:
+    """Bannière au fond animé (légendaire) : GIF, cf. `cosmetic_art.compose_animated`."""
+    look = kwargs["cosmetics"]["fond"]
+    base = gradient_background(size[0], size[1], _rgba(look.get("top")), _rgba(look.get("bottom")))
+    backdrops = cosmetic_art.animated_backdrops(look, size, _layout_seed(kwargs["display_name"]), base)
+    return cosmetic_art.compose_animated(
+        lambda backdrop: compose(output_path, _backdrop=backdrop, _avatar=avatar, **kwargs),
+        backdrops, output_path,
+    )

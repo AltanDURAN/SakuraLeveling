@@ -887,6 +887,15 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
     possèdes (achetés chez Sorn). Un aperçu se met à jour à chaque choix.
     « Par défaut » remet l'apparence d'origine. Aucun effet en jeu ; un
     cosmétique échangé ou vendu n'est plus affiché.
+    Plus un fond est rare, plus il est riche (branche fleurie, halo) ; les
+    fonds LÉGENDAIRES sont ANIMÉS (Aurore boréale, Nuit de Noël).
+    ENSEMBLES : le fond, le cadre et le titre d'un même thème portés
+    ensemble ajoutent un liseré autour de la bannière et des effets devant
+    ton avatar.
+      Noël      Nuit de Noël · Houx · Givre
+      Émeraude  Forêt d'émeraude · Jade · Émeraude
+      Or        Crépuscule doré · Or royal · Or flamboyant
+      Sakura    Aube rosée · Sakura éternel · Rubis
 
 /voyante
     YSALINE, la voyante, lit ton TALENT caché dans l'élément de ton choix.

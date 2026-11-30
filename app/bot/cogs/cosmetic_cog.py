@@ -9,9 +9,11 @@ de la bannière, mis à jour à chaque choix. Toujours éphémère.
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
 import discord
 
+from app.bot.rendering import cosmetic_art
 from app.bot.views._base import ExpiringView
 from discord import app_commands
 from discord.ext import commands
@@ -62,15 +64,21 @@ class AppearanceView(ExpiringView):
 
         GENERATED_PROFILES_DIR.mkdir(parents=True, exist_ok=True)
         path = GENERATED_PROFILES_DIR / f"apparence_{self.player_id}.png"
-        await asyncio.to_thread(
+        path = Path(await asyncio.to_thread(   # .gif si le fond porté est animé
             compose_cosmetic_preview, str(path),
             display_name=self.user.display_name, avatar_url=self.user.display_avatar.url,
             title=self.title, rank_label=self.rank_label, cosmetics=self.looks,
-        )
+        ))
         owned = sum(len(v) for v in self.owned.values())
+        complete = cosmetic_art.full_set(self.looks)
+        sets_line = (f"\n✨ **Ensemble {cosmetic_art.SETS[complete]['label']} complet** : liseré et effets en plus."
+                     if complete else
+                     "\n✨ Porte le fond, le cadre et le titre d'un même ensemble (Noël, Émeraude, Or, "
+                     "Sakura) : ta bannière gagne un liseré et des effets.")
         embed = discord.Embed(
             title="🎨 Ton apparence",
             description=("Choisis ce que montre ta bannière `/profil`. Aucun effet en jeu."
+                         + sets_line
                          + ("" if owned else "\nTu n'as encore aucun cosmétique : Sorn en vend "
                                              "(`/marchand`, rayon Cosmétique).")),
             color=discord.Color.from_rgb(214, 120, 170),

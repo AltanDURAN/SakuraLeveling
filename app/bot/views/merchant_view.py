@@ -12,6 +12,7 @@ Un COSMÉTIQUE sélectionné s'accompagne d'un aperçu : l'en-tête de la banni�
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
 import discord
 
@@ -123,7 +124,8 @@ class MerchantView(ExpiringView):
         selected = self._selected
         if selected is None or selected.item_definition.category != "cosmetic":
             return None
-        look = {**(selected.item_definition.stat_bonuses or {}), "code": selected.item_definition.code}
+        item = selected.item_definition
+        look = {**(item.stat_bonuses or {}), "code": item.code, "rarity": item.rarity}
         slot = look.get("cosmetic")
         if not slot:
             return None
@@ -259,11 +261,11 @@ class MerchantView(ExpiringView):
         avatar = getattr(getattr(self._user, "display_avatar", None), "url", None)
         rank = current_rank(self._user) if isinstance(self._user, discord.Member) else ""
         try:
-            await asyncio.to_thread(
+            path = Path(await asyncio.to_thread(   # .gif si le fond est animé
                 compose_cosmetic_preview, str(path),
                 display_name=self._user.display_name, avatar_url=avatar,
                 title=self._preview["title"], rank_label=rank, cosmetics=self._preview["looks"],
-            )
+            ))
         except Exception:  # noqa: BLE001 — l'aperçu ne doit jamais bloquer l'achat
             return None
         embed = discord.Embed(

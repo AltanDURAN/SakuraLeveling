@@ -720,7 +720,8 @@
         255,
         235,
         200
-      ]
+      ],
+      "ensemble": "sakura"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -777,7 +778,8 @@
         230,
         255,
         210
-      ]
+      ],
+      "ensemble": "emeraude"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -953,7 +955,8 @@
         255,
         220,
         140
-      ]
+      ],
+      "ensemble": "or"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1061,7 +1064,8 @@
         80,
         200,
         140
-      ]
+      ],
+      "ensemble": "emeraude"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1116,7 +1120,8 @@
         255,
         240,
         190
-      ]
+      ],
+      "ensemble": "or"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1147,7 +1152,8 @@
         230,
         240
       ],
-      "glow": true
+      "glow": true,
+      "ensemble": "sakura"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1169,9 +1175,9 @@
     "stat_bonuses": {
       "cosmetic": "titre",
       "color": [
-        245,
-        238,
-        220
+        240,
+        226,
+        190
       ]
     },
     "equipment_slot": null,
@@ -1222,7 +1228,8 @@
         90,
         220,
         150
-      ]
+      ],
+      "ensemble": "emeraude"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1247,7 +1254,8 @@
         240,
         80,
         100
-      ]
+      ],
+      "ensemble": "sakura"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1286,7 +1294,8 @@
           30
         ]
       ],
-      "sparkles": true
+      "sparkles": true,
+      "ensemble": "or"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -2543,7 +2552,8 @@
           70
         ]
       ],
-      "motif": "winter"
+      "motif": "winter",
+      "ensemble": "noel"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -2574,7 +2584,8 @@
         150,
         80
       ],
-      "glow": true
+      "glow": true,
+      "ensemble": "noel"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -2613,7 +2624,8 @@
           255
         ]
       ],
-      "frost": true
+      "frost": true,
+      "ensemble": "noel"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
