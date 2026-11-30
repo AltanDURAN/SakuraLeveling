@@ -685,34 +685,41 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        74,
-        36,
-        58
+        122,
+        22,
+        52
       ],
       "bottom": [
-        24,
-        14,
-        26
+        30,
+        10,
+        22
       ],
       "petals": [
         [
           255,
-          190,
-          210,
-          80
-        ],
-        [
-          255,
           170,
-          195,
-          70
+          200,
+          95
         ],
         [
           255,
-          215,
-          228,
-          65
+          140,
+          180,
+          85
+        ],
+        [
+          255,
+          205,
+          220,
+          80
         ]
+      ],
+      "motif": "branch",
+      "bloom": "flower",
+      "centre": [
+        255,
+        235,
+        200
       ]
     },
     "equipment_slot": null,
@@ -735,34 +742,41 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        18,
-        52,
+        16,
+        58,
         38
       ],
       "bottom": [
-        8,
-        20,
-        16
+        6,
+        16,
+        12
       ],
       "petals": [
         [
+          140,
+          230,
+          170,
+          90
+        ],
+        [
+          100,
+          200,
+          140,
+          80
+        ],
+        [
           190,
-          255,
+          250,
           210,
-          70
-        ],
-        [
-          150,
-          230,
-          180,
-          60
-        ],
-        [
-          220,
-          255,
-          230,
-          55
+          75
         ]
+      ],
+      "motif": "branch",
+      "bloom": "mixed",
+      "centre": [
+        230,
+        255,
+        210
       ]
     },
     "equipment_slot": null,
@@ -785,34 +799,41 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        14,
-        40,
-        78
+        6,
+        42,
+        86
       ],
       "bottom": [
-        4,
-        10,
-        26
+        2,
+        8,
+        24
       ],
       "petals": [
         [
-          160,
+          120,
+          180,
+          255,
+          95
+        ],
+        [
+          90,
+          150,
+          240,
+          85
+        ],
+        [
+          170,
           210,
           255,
-          70
-        ],
-        [
-          120,
-          190,
-          255,
-          60
-        ],
-        [
-          200,
-          230,
-          255,
-          55
+          80
         ]
+      ],
+      "motif": "branch",
+      "bloom": "mixed",
+      "centre": [
+        225,
+        240,
+        255
       ]
     },
     "equipment_slot": null,
@@ -835,34 +856,41 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        78,
-        22,
-        12
+        104,
+        14,
+        10
       ],
       "bottom": [
-        18,
-        6,
-        6
+        22,
+        5,
+        5
       ],
       "petals": [
         [
           255,
-          150,
-          80,
-          80
-        ],
-        [
-          255,
           110,
-          60,
-          70
+          40,
+          110
         ],
         [
           255,
-          190,
-          120,
-          60
+          70,
+          30,
+          100
+        ],
+        [
+          255,
+          170,
+          70,
+          95
         ]
+      ],
+      "motif": "embers",
+      "bloom": "leaf",
+      "branch_color": [
+        30,
+        8,
+        6
       ]
     },
     "equipment_slot": null,
@@ -885,34 +913,46 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        92,
-        54,
-        22
+        130,
+        48,
+        12
       ],
       "bottom": [
-        30,
-        12,
-        38
+        34,
+        8,
+        30
       ],
       "petals": [
         [
           255,
-          215,
-          120,
-          85
-        ],
-        [
-          255,
           190,
-          90,
-          75
+          70,
+          110
+        ],
+        [
+          240,
+          150,
+          40,
+          100
         ],
         [
           255,
-          235,
-          170,
-          65
+          220,
+          120,
+          95
         ]
+      ],
+      "motif": "branch",
+      "bloom": "leaf",
+      "branch_color": [
+        40,
+        14,
+        18
+      ],
+      "dust": [
+        255,
+        220,
+        140
       ]
     },
     "equipment_slot": null,
@@ -935,36 +975,43 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        16,
-        46,
-        62
+        10,
+        56,
+        76
       ],
       "bottom": [
-        26,
-        10,
-        44
+        30,
+        14,
+        66
       ],
       "petals": [
         [
           120,
           255,
           220,
-          80
+          85
         ],
         [
           170,
           130,
           255,
-          80
+          85
         ],
         [
           110,
           220,
           255,
-          70
+          75
         ]
       ],
-      "aurora": true
+      "motif": "aurora",
+      "bloom": "flower",
+      "branch": false,
+      "centre": [
+        240,
+        255,
+        250
+      ]
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -1226,7 +1273,20 @@
         204,
         90
       ],
-      "glow": true
+      "glow": true,
+      "gradient": [
+        [
+          255,
+          244,
+          190
+        ],
+        [
+          230,
+          150,
+          30
+        ]
+      ],
+      "sparkles": true
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -2454,14 +2514,14 @@
     "stat_bonuses": {
       "cosmetic": "fond",
       "top": [
-        16,
+        8,
         30,
-        66
+        96
       ],
       "bottom": [
         10,
-        44,
-        34
+        22,
+        70
       ],
       "petals": [
         [
@@ -2482,7 +2542,8 @@
           225,
           70
         ]
-      ]
+      ],
+      "motif": "winter"
     },
     "equipment_slot": null,
     "requires_two_hands": false,
@@ -2539,7 +2600,20 @@
         232,
         255
       ],
-      "glow": true
+      "glow": true,
+      "gradient": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          140,
+          200,
+          255
+        ]
+      ],
+      "frost": true
     },
     "equipment_slot": null,
     "requires_two_hands": false,

@@ -38,5 +38,6 @@ def worn_cosmetics(session: Session, player_id: int) -> dict[str, dict]:
     if not worn:
         return {}
     owned = {item.code: item for items in owned_cosmetics(session, player_id).values() for item in items}
-    return {slot: dict(owned[code].stat_bonuses) for slot, code in worn.items()
+    # `code` : le dessin reprend l'image de l'objet (cf. `cosmetic_art`).
+    return {slot: {**owned[code].stat_bonuses, "code": code} for slot, code in worn.items()
             if code in owned and cosmetic_slot(owned[code]) == slot}

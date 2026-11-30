@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from app.bot.rendering.emoji_text import (
     draw_text_with_emojis,
 )
+from app.bot.rendering import cosmetic_art
 from app.bot.rendering.mythic_fx import MYTHIC_GOLD, MYTHIC_RED
 from app.bot.rendering.image_utils import (
     add_outline,
@@ -149,6 +150,9 @@ def _cosmetic_background(width: int, height: int, look: dict | None, seed: int) 
         _draw_sakura_petals(bg, seed=seed)
         return bg
     bg = gradient_background(width, height, _rgba(look.get("top")), _rgba(look.get("bottom")))
+    # Motif de la bannière de l'objet (branche fleurie, braises, aurore, nuit d'hiver).
+    if cosmetic_art.draw_motif(bg, look, seed):
+        return bg
     if look.get("aurora"):
         veil = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         vd = ImageDraw.Draw(veil)
@@ -168,6 +172,9 @@ def _framed_avatar(avatar_circle: Image.Image, default_color, look: dict | None)
     halo). Renvoie (image, marge à retirer de la position)."""
     if not look:
         return add_outline(avatar_circle, outline_size=7, outline_color=(*default_color[:3], 240)), 7
+    art = cosmetic_art.framed_with_art(avatar_circle, look)   # l'image de l'objet autour de l'avatar
+    if art is not None:
+        return art
     framed = add_outline(avatar_circle, outline_size=7, outline_color=_rgba(look.get("color"), 245))
     margin = 7
     if look.get("ring2"):
@@ -186,15 +193,11 @@ def _framed_avatar(avatar_circle: Image.Image, default_color, look: dict | None)
 
 
 def _draw_title(bg: Image.Image, xy: tuple[int, int], text: str, font, look: dict | None) -> None:
-    """Titre actif : or par défaut, ou la couleur portée (avec halo)."""
-    color = _rgba(look.get("color")) if look else COLORS["title_color"]
-    if look and look.get("glow"):
-        layer = Image.new("RGBA", bg.size, (0, 0, 0, 0))
-        draw_text_with_emojis(layer, xy, text, font, fill=(*color[:3], 255))
-        glow = layer.filter(ImageFilter.GaussianBlur(7))
-        bg.alpha_composite(glow)
-        bg.alpha_composite(glow)
-    draw_text_with_emojis(bg, xy, text, font, fill=color)
+    """Titre actif : or par défaut, ou le cosmétique porté (`cosmetic_art`)."""
+    if look:
+        cosmetic_art.draw_title(bg, xy, text, font, look, draw_text_with_emojis)
+        return
+    draw_text_with_emojis(bg, xy, text, font, fill=COLORS["title_color"])
 
 
 def _try_font(size: int, bold: bool = False) -> ImageFont.ImageFont:

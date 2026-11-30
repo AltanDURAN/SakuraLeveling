@@ -123,7 +123,7 @@ class MerchantView(ExpiringView):
         selected = self._selected
         if selected is None or selected.item_definition.category != "cosmetic":
             return None
-        look = dict(selected.item_definition.stat_bonuses or {})
+        look = {**(selected.item_definition.stat_bonuses or {}), "code": selected.item_definition.code}
         slot = look.get("cosmetic")
         if not slot:
             return None

@@ -202,4 +202,4 @@ def test_un_cosmetique_porte_n_est_affiche_que_s_il_est_possede(session):
     PlayerCosmeticRepository(session).set(pid, "cadre", "cadre_test")
     assert worn_cosmetics(session, pid) == {}                         # pas (plus) possédé
     InventoryRepository(session).add_item(pid, frame, 1)
-    assert worn_cosmetics(session, pid) == {"cadre": look}
+    assert worn_cosmetics(session, pid) == {"cadre": {**look, "code": "cadre_test"}}   # + le code : le dessin reprend l'image de l'objet
