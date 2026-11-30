@@ -8,8 +8,7 @@ demande de l'auteur : « que ça corresponde plus aux images des items »).
   branche fleurie, feuilles, braises, aurore, nuit d'hiver — selon un PALIER
   DE RARETÉ (`RARITY_TIER`) ; un fond légendaire au motif animé devient un GIF
   (`is_animated`, `compose_animated`).
-- **Titre** : une bande d'encre derrière le texte, la plume et l'encrier de
-  l'objet à droite ; `gradient` / `sparkles` / `frost` pour les plus rares.
+- **Titre** : une bande d'encre derrière le texte (sans l'encrier de l'objet) ; `gradient` / `sparkles` / `frost` pour les plus rares.
 - **Ensembles** (`SETS`, clé `ensemble`) : fond + cadre + titre du même thème
   ⇒ liseré autour de la bannière et particules devant le cadre.
 
@@ -594,8 +593,8 @@ def _ink_band(bg: Image.Image, x: int, y: int, width: int, height: int, color, s
 
 
 def draw_title(bg: Image.Image, xy: tuple[int, int], text: str, font, look: dict, draw_text) -> None:
-    """Titre porté : bande d'encre, couleur ou dégradé, éclats / givre, et la
-    plume et l'encrier de l'objet à droite. `draw_text` = `draw_text_with_emojis`."""
+    """Titre porté : bande d'encre, couleur ou dégradé, éclats / givre (pas
+    d'encrier : décision de l'auteur, 30/11/2026). `draw_text` = `draw_text_with_emojis`."""
     color = _rgba(look.get("color"))
     layer = Image.new("RGBA", bg.size, (0, 0, 0, 0))
     width = draw_text(layer, xy, text, font, fill=(255, 255, 255, 255), shadow=None)
@@ -639,13 +638,3 @@ def draw_title(bg: Image.Image, xy: tuple[int, int], text: str, font, look: dict
                 _sparkle(fd, x, y, rng.uniform(4, 9), (255, 250, 220), 240, width=2)
         bg.alpha_composite(fx.filter(ImageFilter.GaussianBlur(1.5)))
         bg.alpha_composite(fx)
-    art = _item_art(look.get("code"))
-    if art is not None:
-        icon = art.copy()
-        icon.thumbnail((int(size * 1.9), int(size * 1.9)), Image.Resampling.LANCZOS)
-        ix, iy = xy[0] + width + 22, xy[1] + int(size * 0.6) - icon.height // 2
-        # Halo clair derrière l'encrier : une plume noire reste visible sur fond sombre.
-        halo = Image.new("RGBA", (icon.width + 30, icon.height + 30), (0, 0, 0, 0))
-        ImageDraw.Draw(halo).ellipse([(8, 8), (halo.width - 8, halo.height - 8)], fill=(255, 245, 230, 95))
-        bg.alpha_composite(halo.filter(ImageFilter.GaussianBlur(8)), (ix - 15, iy - 15))
-        bg.alpha_composite(icon, (ix, iy))
