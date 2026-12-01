@@ -13,8 +13,33 @@ from app.infrastructure.db.repositories.gear_repository import GearRepository
 from app.infrastructure.db.repositories.player_repository import PlayerRepository
 from app.infrastructure.db.session import get_db_session
 
-#: Emplacements d'équipement d'un joueur.
-SLOTS = 7
+def _gear_to_wear(gear: list) -> bool:
+    """Une pièce libre qui se porte SANS rien retirer (emplacement libre), ou
+    une meilleure copie d'une pièce portée. Avant (jusqu'au 01/12/2026), une
+    seconde Perle de gelée moins bonne que celle portée relançait la ligne
+    sans fin : une même pièce ne se porte qu'une fois (signalé par l'auteur)."""
+    from app.application.use_cases.equip_item import plan_equip
+    from app.domain.services.gear_service import rarity_index
+
+    worn = [g for g in gear if g.equipped]
+    occupied = {g.equipped_slot: g.item_definition for g in worn}
+    worn_by_piece = {g.item_definition.id: g for g in worn}
+
+    def rank(g) -> tuple[int, int]:
+        return rarity_index(g.rarity), g.forge_level or 0
+
+    for g in gear:
+        if g.equipped:
+            continue
+        same = worn_by_piece.get(g.item_definition.id)
+        if same is not None:
+            if rank(g) > rank(same):
+                return True
+            continue
+        plan = plan_equip(g.item_definition, occupied)
+        if plan is not None and plan.target_slot not in occupied and not plan.freed_slots:
+            return True
+    return False
 
 
 def _trial_ready(session, profile) -> str | None:
@@ -57,9 +82,7 @@ def next_step(session, player_id: int) -> str | None:
     if trial is not None:
         return (f"👉 **Prochaine étape** : tu as la puissance pour l'épreuve du **rang {trial}** — "
                 "`/epreuve`. Elle ouvre une nouvelle zone.")
-    gear = GearRepository(session).list_owned(player_id)
-    worn = sum(1 for g in gear if g.equipped)
-    if worn < SLOTS and any(not g.equipped for g in gear):
+    if _gear_to_wear(GearRepository(session).list_owned(player_id)):
         return "👉 **Prochaine étape** : tu as une pièce que tu ne portes pas — `/equiper`."
     daily = CooldownRepository(session).get_by_player_and_action(player_id, "daily")
     due = daily is None or (daily.next_available_at.replace(tzinfo=daily.next_available_at.tzinfo or UTC)
