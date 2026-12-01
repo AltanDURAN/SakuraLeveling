@@ -15,13 +15,13 @@
     "speed": 5,
     "xp_reward": 6,
     "gold_reward": 3,
-    "spawn_weight": 40,
+    "spawn_weight": 75,
     "loot_table": [
       {
-        "item_code": "potion_soin",
         "drop_rate": 0.1,
-        "min_quantity": 1,
-        "max_quantity": 1
+        "item_code": "potion_soin",
+        "max_quantity": 1,
+        "min_quantity": 1
       }
     ],
     "image_name": "slime.png",

@@ -1,11 +1,11 @@
 {
   "zones": {
     "respawn_min_minutes": 1.0,
-    "respawn_max_minutes": 3.0,
+    "respawn_max_minutes": 1.0,
     "flee_respawn_minutes": 4.0,
     "join_window_minutes": 5.0,
     "elite_join_window_minutes": 5.0,
-    "launch_min_seconds": 150,
+    "launch_min_seconds": 120,
     "quiet_start_hour": 0,
     "quiet_end_hour": 0,
     "pack_chance_pct": 15.0,
