@@ -7,6 +7,7 @@ from __future__ import annotations
 import discord
 from discord.utils import escape_markdown
 
+from app.infrastructure.config.settings import settings
 from app.domain.services import card_service as cs
 from app.infrastructure.cards import card_loader
 from app.shared.enums import GOLD_EMOJI
@@ -216,11 +217,11 @@ def build_album_embed(owner: str, coll, chapter: str, page: int, pages: int, *, 
         lines.append(f"♻️ {coll.duplicates} doublon(s) → {format_int(coll.duplicate_petals)} pétales "
                      "(bouton « Recycler »)")
     if own and coll.free_booster:
-        lines.append("🎁 Ton premier booster est **offert** : `/booster` dans le salon des cartes.")
+        lines.append(f"🎁 Ton premier booster est **offert** : `/booster` dans {settings.cards_channel}.")
     if own and coll.gift_boosters:
         s = "s" if coll.gift_boosters > 1 else ""
         lines.append(f"🎁 Tu as **{coll.gift_boosters}** booster{s} offert{s} : ils s'ouvrent avant ton or "
-                     "(`/booster`, salon des cartes).")
+                     f"(`/booster`, dans {settings.cards_channel}).")
     series = card_loader.get_series()
     embed = discord.Embed(
         title=f"📖 Album de {owner} — {card_loader.get_chapter(chapter).label}",

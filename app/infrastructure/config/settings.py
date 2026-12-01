@@ -139,6 +139,12 @@ class Settings(BaseSettings):
         ]
 
     @property
+    def cards_channel(self) -> str:
+        """« le salon des cartes », cliquable quand il est réglé (01/12/2026,
+        demande de l'auteur : la Prochaine étape mène au salon)."""
+        return f"<#{self.gambling_channel_id}>" if self.gambling_channel_id else "le salon des cartes"
+
+    @property
     def rank_roles(self) -> dict[str, int]:
         """Mapping rang (F, E, D, C, B, A, S, SS, SSS) → Discord role id.
         Parsé depuis RANK_ROLE_IDS. Vide → feature de rang désactivée."""

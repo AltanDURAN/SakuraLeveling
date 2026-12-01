@@ -70,7 +70,10 @@ def next_step(session, player_id: int) -> str | None:
         from app.application.use_cases import cards
 
         if cards.collection(session, player_id).free_booster:
-            return "👉 **Prochaine étape** : un booster de cartes offert t'attend — `/booster`, dans le salon des cartes."
+            from app.infrastructure.config.settings import settings
+
+            return ("👉 **Prochaine étape** : un booster de cartes offert t'attend — `/booster`, "
+                    f"dans {settings.cards_channel}.")
     except Exception:  # noqa: BLE001 — une ligne d'aide ne casse jamais le profil
         pass
     return None

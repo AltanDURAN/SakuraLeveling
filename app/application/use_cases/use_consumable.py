@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from app.infrastructure.config.settings import settings
 from app.application.services.player_stats_resolver import resolve_player_stats
 from app.application.services.status_effect_resolver import resolve_regen_boosts
 from app.domain.services.alchemy_service import (
@@ -137,7 +138,7 @@ class UseConsumableUseCase:
         if effect == EFFECT_BOOSTER:
             return UseConsumableResult(
                 success=False, item_name=item.name,
-                message=(f"🎴 **{item.name}** s'ouvre au comptoir de Sorn, dans le salon des cartes "
+                message=(f"🎴 **{item.name}** s'ouvre au comptoir de Sorn, dans {settings.cards_channel} "
                          "(`/booster`) : il passe avant ton or."),
             )
         if effect not in (EFFECT_HEAL, EFFECT_MANA, EFFECT_ELIXIR, *tools.TOOL_EFFECTS) or (

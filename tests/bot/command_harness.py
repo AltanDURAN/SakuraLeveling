@@ -460,6 +460,6 @@ async def click_everything(bot, view, user_id, channel_id, errors: list):
 
         view.on_error = on_error
         try:
-            await asyncio.wait_for(view._scheduled_task(item, inter), 30)
+            await asyncio.wait_for(view._scheduled_task(item, inter), 60)   # la vidéo de la tour prend ~35 s ici
         except Exception as exc:
             errors.append((type(view).__name__, getattr(item, "label", None), exc))
