@@ -15,7 +15,7 @@
     "speed": 5,
     "xp_reward": 6,
     "gold_reward": 3,
-    "spawn_weight": 75,
+    "spawn_weight": 65,
     "loot_table": [
       {
         "drop_rate": 0.1,
@@ -44,7 +44,7 @@
     "speed": 5,
     "xp_reward": 19,
     "gold_reward": 9,
-    "spawn_weight": 40,
+    "spawn_weight": 50,
     "loot_table": [],
     "image_name": "gobelin.png",
     "element": "",
