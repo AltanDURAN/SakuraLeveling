@@ -15,7 +15,7 @@
     "speed": 5,
     "xp_reward": 6,
     "gold_reward": 3,
-    "spawn_weight": 75,
+    "spawn_weight": 65,
     "loot_table": [
       {
         "drop_rate": 0.1,
