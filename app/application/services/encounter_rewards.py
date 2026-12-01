@@ -98,6 +98,19 @@ class EncounterRewardsMixin:
         return [name for name, rarity in dict.fromkeys(gear_drop)
                 if sum(1 for g in owned if g.item_definition.name == name and g.rarity == rarity) >= 2]
 
+    @staticmethod
+    def _gear_passives(session, player_id: int, gear_drop: list[tuple[str, str]]) -> dict[str, str]:
+        """Le passif de chaque pièce reçue (nom → code) : le récap dit ce qu'il
+        fait (01/12/2026, demande de l'auteur)."""
+        if not gear_drop:
+            return {}
+        from app.infrastructure.db.repositories.gear_repository import GearRepository
+
+        names = {name for name, _ in gear_drop}
+        return {g.item_definition.name: g.item_definition.passive
+                for g in GearRepository(session).list_owned(player_id)
+                if g.item_definition.name in names and getattr(g.item_definition, "passive", "")}
+
     def apply_rewards(self, encounter, result) -> BattleSummary | None:
         """Récompenses d'un combat de zone — un monstre ou une MEUTE (cf.
         pack_service : XP et or de la meute entière, une victoire par monstre,
@@ -484,6 +497,7 @@ class EncounterRewardsMixin:
                         essence_gains=essence_gains,
                         gear=gear_drop,
                         fusable_gear=self._fusable(session, participant.player_id, gear_drop),
+                        gear_passives=self._gear_passives(session, participant.player_id, gear_drop),
                         titles=[event.title.name for event in unlocked],
                         **growth,
                     )

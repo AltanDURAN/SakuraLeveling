@@ -148,6 +148,8 @@ class EquipmentCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
         piece: str,
     ) -> None:
         from app.application.use_cases.equip_item import rarity_label
+        from app.bot.embeds.gear_passive_text import passive_line
+        from app.domain.services.gear_service import passive_active
         from app.bot.views.equip_confirm_view import (
             EquipConfirmView,
             build_equip_confirm_embed,
@@ -222,6 +224,9 @@ class EquipmentCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
                 msg = result.message
                 if result.unequipped_items:
                     msg += f"\n_Déséquipé : {', '.join(result.unequipped_items)}._"
+                gained = passive_line(item_def.passive, gear.rarity)
+                if gained:
+                    msg += f"\n{gained}"
                 await interaction.followup.send(msg)
                 return
 
@@ -240,9 +245,17 @@ class EquipmentCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
                          f"({rarity_label(current_in_slot.rarity)})")
             label = f"{item_def.name} ({rarity_label(gear.rarity)})"
 
+        passives = []
+        gained = passive_line(item_def.passive, gear.rarity)
+        if gained:
+            passives.append(f"Gagné : {gained}" if passive_active(gear.rarity) else gained)
+        lost = [e for e in current_equipment if e.slot in dropped and e.item_definition.passive
+                and passive_active(e.rarity) and e.item_definition.passive != item_def.passive]
+        for e in lost:
+            passives.append(f"Perdu : {passive_line(e.item_definition.passive, e.rarity, piece=e.item_definition.name)}")
         embed = build_equip_confirm_embed(
             item_name=label, slot=target_slot, replacing_name=replacing,
-            diffs=compute_stats_diff(current_stats, new_stats),
+            diffs=compute_stats_diff(current_stats, new_stats), passives=passives,
         )
         view = EquipConfirmView(
             author_id=interaction.user.id,

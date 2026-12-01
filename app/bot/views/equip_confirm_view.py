@@ -58,6 +58,7 @@ def build_equip_confirm_embed(
     slot: str,
     replacing_name: str,
     diffs: list[StatDiff],
+    passives: list[str] | None = None,
 ) -> discord.Embed:
     embed = discord.Embed(
         title=f"🔄 Confirmer l'équipement de {item_name}",
@@ -72,6 +73,10 @@ def build_equip_confirm_embed(
         value="\n".join(d.render() for d in diffs),
         inline=False,
     )
+    if passives:                         # gagné / perdu (01/12/2026)
+        from app.bot.embeds.limits import add_lines
+
+        add_lines(embed, "Passifs", passives)
     return embed
 
 

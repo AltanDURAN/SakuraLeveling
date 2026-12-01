@@ -92,6 +92,25 @@ def _build_card(gear, equipped_def_ids: set[int], accent) -> CardSpec:
     )
 
 
+def passive_lines(gears: list) -> list[str]:
+    """Ce que font les passifs des pièces de la page, une ligne par passif,
+    la copie la plus rare d'abord (01/12/2026 : on ne voyait que le nom)."""
+    from app.bot.embeds.gear_passive_text import passive_line
+
+    lines: list[str] = []
+    seen: set[str] = set()
+    for gear in gears:                       # déjà triées : rareté décroissante
+        d = gear.item_definition
+        code = getattr(d, "passive", "") or ""
+        if not code or code in seen:
+            continue
+        seen.add(code)
+        line = passive_line(code, getattr(gear, "rarity", "common"), piece=d.name)
+        if line:
+            lines.append(line)
+    return lines
+
+
 def _render_page(
     player_id: int,
     display_name: str,
@@ -99,8 +118,8 @@ def _render_page(
     equipped: list[PlayerEquipmentItem],
     category: str,
     page_index: int,
-) -> tuple[str, int, int]:
-    """Rend l'image et renvoie (path, total_pages, total_items)."""
+) -> tuple[str, int, int, list[str]]:
+    """Rend l'image et renvoie (path, total_pages, total_items, passifs)."""
     GENERATED_LISTS_DIR.mkdir(parents=True, exist_ok=True)
     cat_items = _filter_for_category(items, category)
     total = len(cat_items)
@@ -128,7 +147,7 @@ def _render_page(
         str(out), title=title, subtitle=subtitle,
         cards=cards, cols=1, rows=_PAGE_SIZE, seed=player_id,
     )
-    return path, total_pages, total
+    return path, total_pages, total, passive_lines(chunk)
 
 
 class _PrevCategoryButton(discord.ui.Button):
@@ -290,7 +309,7 @@ class EquipmentListView(ExpiringView):
         self.next_page_btn.disabled = self.page_index >= total_pages - 1
 
     def render_current(self) -> tuple[discord.Embed, discord.File, int, int]:
-        path, total_pages, total = _render_page(
+        path, total_pages, total, passives = _render_page(
             self.player_id, self.display_name, self.items, self.equipped,
             self.current_page, self.page_index,
         )
@@ -298,6 +317,10 @@ class EquipmentListView(ExpiringView):
 
         filename = path.rsplit("/", 1)[-1]
         embed = discord.Embed(color=discord.Color.dark_blue())
+        if passives:
+            from app.bot.embeds.limits import fit_lines
+
+            embed.description = fit_lines(passives, budget=3900, more="… et {n} autre(s) passif(s)")
         embed.set_image(url=f"attachment://{filename}")
         file = discord.File(path, filename=filename)
         return embed, file, total_pages, total

@@ -3,7 +3,9 @@ from discord.utils import escape_markdown
 
 from app.shared.formatters import format_int as _format_int
 from app.shared.enums import ELEMENT_EMOJIS, ELEMENT_LABELS, GOLD_EMOJI
-from app.domain.services.gear_service import RARITY_EMOJIS, RARITY_LABELS
+from app.domain.services.gear_service import RARITY_EMOJIS, RARITY_LABELS, passive_active
+from app.bot.embeds.gear_passive_text import passive_line
+from app.bot.embeds.limits import clip
 from app.domain.value_objects.battle_summary import BattleSummary
 
 #: Limites de Discord : 25 champs et 6 000 caractères par embed, 1 024 par
@@ -164,6 +166,10 @@ def build_rewards_page_embed(summary: BattleSummary) -> discord.Embed:
                     + (" → 2 copies : fusion chez le `/forgeron`" if gear_name in (getattr(reward, "fusable_gear", None) or [])
                        else " → `/equiper`")    # sans ça, un débutant ne sait pas qu'elle se porte
                 )
+                # Épique ou mieux : ce que fait son passif (01/12/2026).
+                passive = (getattr(reward, "gear_passives", None) or {}).get(gear_name)
+                if passive and passive_active(rarity):
+                    lines.append(clip(passive_line(passive, rarity) or "", 400))
             lines.extend(_essence_lines(reward))
             lines.extend(_growth_lines(reward))
         elif summary.is_victory:

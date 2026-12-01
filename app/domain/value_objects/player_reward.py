@@ -34,6 +34,8 @@ class PlayerReward:
     gear: list[tuple[str, str]] = field(default_factory=list)
     #: Noms des pièces reçues dont le joueur a désormais 2 copies (fusion).
     fusable_gear: list[str] = field(default_factory=list)
+    #: Passif des pièces reçues (nom → code du passif), montré au récap.
+    gear_passives: dict[str, str] = field(default_factory=dict)
     #: Nom affiché des objets de `items` (code → nom), pour le récap.
     item_names: dict[str, str] = field(default_factory=dict)
     #: Niveau avant et après le combat (0 = inconnu : combat perdu, sans XP).

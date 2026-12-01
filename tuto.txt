@@ -406,7 +406,8 @@ FORGE SACRÉE (+0 → +10)
 /equiper <pièce>
     Équipe une de tes pièces (autocomplétée, avec sa rareté). Si un
     emplacement est déjà pris, un aperçu du gain ou de la perte de stats
-    s'affiche avant de confirmer.
+    s'affiche avant de confirmer, avec le passif gagné et celui que tu
+    perds. Le passif d'une pièce épique ou mieux dit ce qu'il fait.
 
 /desequiper <emplacement|all>
     Retire la pièce d'un emplacement, ou tout l'équipement avec « all ».
@@ -418,8 +419,10 @@ FORGE SACRÉE (+0 → +10)
 
 /equipement_liste [joueur]
     Toutes tes pièces, portées (✅) ou non, par catégorie : rareté, stats de
-    la copie, passif (✨ actif, 🔒 dès l'épique). Une pièce en vente à la
-    brocante n'y apparaît pas.
+    la copie, passif (✨ actif, 🔒 dès l'épique). Sous l'image, ce que fait
+    chaque passif de la page. Une pièce en vente à la brocante n'y apparaît
+    pas. Une pièce épique ou mieux tombée en combat montre aussi son passif
+    dans le récapitulatif.
 
 /inventaire [joueur]
     Consommables et ressources (les équipements sont dans /equipement_liste,
