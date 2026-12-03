@@ -119,7 +119,7 @@ Noms FRANÇAIS (sans accents) — c'est ce que le joueur tape. Liste tirée du c
 | `/inventaire`, `/equipement`, `/equipement_liste` | `equipment_cog` | Inventaire (consommables + ressources), équipement en image 2 pages, liste des équipements |
 | `/equiper`, `/desequiper <slot\|all>`, `/creer_set`, `/equiper_set`, `/supprimer_set`, `/panoplie` | `equipment_cog`, `panoplie_cog` | Équipement (placement automatique), panoplies (bonus par rareté), loadouts |
 | `/forgeron`, `/alchimiste` | `artisan_cog` | Borak : **fusion** de deux copies identiques → rareté suivante (toutes les pièces) · Elna : **potions** (ingrédients + or) |
-| `/marchand` | `shop_cog` | Achat uniquement — outils (cor, sceau, parchemin, jeton, sablier) et cosmétiques |
+| `/marchand` | `shop_cog` | Achat uniquement — outils (cor, parchemin, jeton, sablier — le sceau du second souffle est retiré de la vente depuis le 03/12/2026, l'épreuve n'attend plus que 10 min) et cosmétiques |
 | `/apparence` | `cosmetic_cog` | Cosmétiques portés sur la bannière `/profil` (fond, cadre, couleur du titre) |
 | `/voyante` | `seer_cog` | Ysaline lit un talent élémentaire caché (prix croissant, 1re offerte) |
 | `/utiliser <consommable>`, `/bestiaire monstres\|boss` | `equipment_cog`, `bestiaire_cog` | Consommable, bestiaires À DÉCOUVRIR des monstres et des world boss (silhouette tant que non vaincu, victoires) — cf. « Bestiaire » |

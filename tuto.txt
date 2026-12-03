@@ -131,8 +131,7 @@ LA PROGRESSION
     (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100) : un spécialiste
     bien construit les atteint un peu plus tôt, et réussit son rôle. En cas
     d'échec, tu ne perds aucun PV réel, mais tu attends 10 min avant de
-    retenter (ou tu utilises un SCEAU DU SECOND SOUFFLE de ce rang, chez
-    Sorn). On passe les rangs un par un. Potions et élixirs sont interdits :
+    retenter. On passe les rangs un par un. Potions et élixirs sont interdits :
     tout le monde part à PV et mana pleins.
     Chaque rang ouvre sa zone de farm (E, D, C, B, A) : /epreuve la nomme.
     La puissance s'affiche en entier (12 345) jusqu'à 99 999, puis en K et M.
@@ -421,7 +420,8 @@ FORGE SACRÉE (+0 → +10)
     change de mains entre-temps.
 
 /equiper <pièce>
-    Équipe une de tes pièces (autocomplétée, avec sa rareté). Si un
+    Équipe une de tes pièces (autocomplétée, avec sa rareté ; une pièce que
+    tu portes déjà n'est proposée qu'en meilleure version). Si un
     emplacement est déjà pris, un aperçu du gain ou de la perte de stats
     s'affiche avant de confirmer, avec le passif gagné et celui que tu
     perds. Le passif d'une pièce épique ou mieux dit ce qu'il fait.
@@ -884,10 +884,6 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
                                         C 1 500 ·         combat en cours (rang de la
                                         B 1 800 ·         zone requis, 1 h entre deux
                                         A 2 150           cors, une élite à la fois)
-        Sceau du second souffle         E 700 · D 1 500 · efface les 10 min d'attente après
-          (par rang)                    C 2 300 · B 3 000 un échec à l'épreuve de CE rang
-                                        A 3 800 · S 4 500
-                                        SS 5 300 · SSS 6 000
         Parchemin d'oubli               150 × ton niveau  rend tous tes points de stats
         Jeton de réinitialisation       60 × ton niveau   un reset d'arbre en plus du
           d'arbre                                         gratuit de la semaine

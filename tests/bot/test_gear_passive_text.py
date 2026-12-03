@@ -54,3 +54,18 @@ def test_equiper_montre_le_passif_gagne_et_perdu():
                                       diffs=[], passives=["Gagné : ✨ A", "Perdu : ✨ B"])
     field = next(f for f in embed.fields if f.name == "Passifs")
     assert "Gagné" in field.value and "Perdu" in field.value
+
+
+def test_equiper_ne_propose_que_mieux_qu_une_piece_identique_portee():
+    """03/12/2026, demande de l'auteur : une Perle épique portée ne fait plus
+    proposer les Perles rares ou communes ; une autre pièce reste proposée."""
+    from app.bot.cogs.equipment_cog import equip_choices
+
+    def g(item_id, rarity, slot=None, forge=0):
+        return SimpleNamespace(item_definition=SimpleNamespace(id=item_id), rarity=rarity,
+                               forge_level=forge, equipped=slot is not None)
+
+    worn = g(1, "epic", "accessoire_1")
+    owned = [g(1, "legendary"), worn, g(1, "epic"), g(1, "epic", forge=2), g(1, "rare"), g(2, "common")]
+    kept = [(x.item_definition.id, x.rarity, x.forge_level) for x in equip_choices(owned)]
+    assert kept == [(1, "legendary", 0), (1, "epic", 2), (2, "common", 0)]

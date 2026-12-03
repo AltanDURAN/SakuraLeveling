@@ -30,6 +30,22 @@ from app.infrastructure.db.repositories.player_health_repository import PlayerHe
 from app.bot.cogs._mixins import BetaChannelOnlyMixin, PlayerLookupMixin
 
 
+def equip_choices(owned: list) -> list:
+    """Les copies que `/equiper` propose : libres, et jamais une copie aussi
+    rare (et aussi forgée) ou moins bonne qu'une pièce IDENTIQUE déjà portée —
+    une même pièce ne se porte qu'une fois, on ne la remplacerait que par
+    mieux (03/12/2026, demande de l'auteur : une Perle épique portée faisait
+    proposer les Perles rares et communes)."""
+    from app.domain.services.gear_service import rarity_index
+
+    def rank(g) -> tuple[int, int]:
+        return rarity_index(g.rarity), g.forge_level or 0
+
+    worn = {g.item_definition.id: rank(g) for g in owned if g.equipped}
+    return [g for g in owned            # déjà triées : rareté puis forge décroissantes
+            if not g.equipped and (g.item_definition.id not in worn or rank(g) > worn[g.item_definition.id])]
+
+
 class EquipmentCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
@@ -286,10 +302,10 @@ class EquipmentCog(PlayerLookupMixin, BetaChannelOnlyMixin, commands.Cog):
         current_lower = current.lower()
         seen: set[tuple[int, str]] = set()
         choices: list[app_commands.Choice[str]] = []
-        for g in owned:  # déjà triées : rareté puis forge décroissantes
+        for g in equip_choices(owned):
             d = g.item_definition
             key = (d.id, g.rarity)
-            if g.equipped or key in seen:
+            if key in seen:
                 continue
             if current_lower not in d.name.lower() and current_lower not in d.code.lower():
                 continue

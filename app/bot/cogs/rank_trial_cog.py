@@ -369,8 +369,7 @@ class _RoleButton(discord.ui.Button):
                 title="💀 Épreuve échouée",
                 description=(
                     f"{score_line}\n**{trial.guardian.name}** n'est pas convaincu.\n\n"
-                    f"Reviens plus fort — tu pourras retenter dans **{wait}** "
-                    f"(ou tout de suite avec un sceau du second souffle, chez Sorn)."
+                    f"Reviens plus fort — tu pourras retenter dans **{wait}**."
                 ),
                 color=discord.Color.dark_red(),
             )
