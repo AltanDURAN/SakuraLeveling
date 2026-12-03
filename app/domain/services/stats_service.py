@@ -88,6 +88,12 @@ class StatsService:
             "mana_regeneration": BASE_MANA_REGENERATION,
         }
 
+        # ---- Points spéciaux de /stats (1 tous les 10 niveaux) ----
+        from app.domain.services.special_points import flat_bonuses
+
+        for key, value in flat_bonuses(getattr(getattr(profile, "progression", None), "special", None) or {}).items():
+            flat[key] += value
+
         # ---- Équipement : % sur le socle, plat sur les stats secondaires ----
         # Équipement v2 : les stats d'une copie dépendent de SA rareté et de
         # SA forge sacrée (cf. gear_service).
@@ -144,9 +150,10 @@ class StatsService:
             crit_chance=min(75.0, max(0.0, flat["crit_chance"])),
             crit_damage=max(100.0, flat["crit_damage"]),
             dodge=min(50.0, max(0.0, flat["dodge"])),
-            hp_regeneration=max(0, int(flat["hp_regeneration"])),
-            mana_max=max(0, int(flat["mana_max"])),
-            mana_regeneration=max(0, int(flat["mana_regeneration"])),
+            # Arrondi au plus proche (demi-paliers de l'arbre, 03/12/2026).
+            hp_regeneration=max(0, int(flat["hp_regeneration"] + 0.5)),
+            mana_max=max(0, int(flat["mana_max"] + 0.5)),
+            mana_regeneration=max(0, int(flat["mana_regeneration"] + 0.5)),
         )
 
         # ---- Multiplicateurs de critique (classe Assassin : chances ×2, dégâts

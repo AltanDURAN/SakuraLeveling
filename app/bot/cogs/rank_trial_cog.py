@@ -203,14 +203,14 @@ class RankTrialCog(BetaChannelOnlyMixin, commands.Cog):
                        qty=round(score), data={"role": role, "passed": bool(victory)})
         if victory:
             return
-        hours = rank_trial_loader.retry_cooldown_hours()
+        minutes = rank_trial_loader.retry_cooldown_minutes()
         now = datetime.now(UTC)
         with get_db_session() as session:
             CooldownRepository(session).upsert(
                 player_id=player_id,
                 action_key=COOLDOWN_ACTION,
                 last_used_at=now,
-                next_available_at=now + timedelta(hours=hours),
+                next_available_at=now + timedelta(minutes=minutes),
             )
 
 
@@ -364,12 +364,12 @@ class _RoleButton(discord.ui.Button):
                 await view.cog.announce_promotion(interaction.user, trial, self._role)
                 await view.cog.warn_admins(interaction.user, trial.rank, level)
         else:
-            hours = rank_trial_loader.retry_cooldown_hours()
+            wait = rank_trial_loader.retry_cooldown_label()
             embed = discord.Embed(
                 title="💀 Épreuve échouée",
                 description=(
                     f"{score_line}\n**{trial.guardian.name}** n'est pas convaincu.\n\n"
-                    f"Reviens plus fort — tu pourras retenter dans **{hours} h** "
+                    f"Reviens plus fort — tu pourras retenter dans **{wait}** "
                     f"(ou tout de suite avec un sceau du second souffle, chez Sorn)."
                 ),
                 color=discord.Color.dark_red(),

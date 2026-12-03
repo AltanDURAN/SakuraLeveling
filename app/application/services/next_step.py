@@ -75,6 +75,10 @@ def next_step(session, player_id: int) -> str | None:
     if progression.stat_points > 0:
         n = progression.stat_points
         return f"👉 **Prochaine étape** : tu as {n} point{'s' if n > 1 else ''} de stats à placer — `/stats`."
+    special = getattr(progression, "special_available", 0)
+    if special > 0:
+        return (f"👉 **Prochaine étape** : tu as {special} point{'s' if special > 1 else ''} "
+                f"spécia{'ux' if special > 1 else 'l'} à placer — `/stats`.")
     if progression.skill_points > 0:
         n = progression.skill_points
         return f"👉 **Prochaine étape** : tu as {n} point{'s' if n > 1 else ''} d'arbre à investir — `/arbre`."

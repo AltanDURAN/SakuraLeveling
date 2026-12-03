@@ -339,6 +339,8 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                         continue
                     p["absorbed"] = True
                     p["absorbed_by"] = E["i"]
+                    # Pour la vidéo : le joueur s'envole vers le slime (03/12/2026).
+                    self._emit("absorb", self.pk(p), source=f"e{E['i']}")
                     E["bonus_atk"] += p["stats"].attack * pct
                     E["bonus_def"] += p["stats"].defense * pct
                     gained_hp += int(p["max_hp"] * pct)

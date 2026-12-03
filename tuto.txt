@@ -85,6 +85,17 @@ LA PROGRESSION
     POURCENTAGES de ce socle (voir 1.4). Un point placé ne se reprend pas…
     sauf avec un PARCHEMIN D'OUBLI (Sorn, /marchand) : il rend tous tes
     points d'un coup.
+    POINTS SPÉCIAUX : tous les 10 niveaux, un point à placer (menu sous la
+    feuille) dans une stat secondaire, au choix :
+        +3 % de chance de critique · +15 points de dégâts critiques ·
+        +3 % d'esquive · +15 de mana max · +3 de régénération de mana par
+        minute · +15 de régénération de PV par minute
+    Pas de vitesse : +1 de vitesse donne 20 % d'actions en plus, bien plus
+    que le reste. Le parchemin d'oubli les rend aussi. Chaque palier de 10
+    niveaux est annoncé dans le salon général.
+    SEMAINE DE LANCEMENT : jusqu'au mardi 8 décembre inclus, chaque jour à
+    minuit, tu reçois un Parchemin d'oubli et un Jeton de réinitialisation
+    d'arbre si tu n'en as plus (un de chaque au plus).
 
 /profil [joueur]
     (Sur ton propre profil, une ligne « Prochaine étape » te dit quoi
@@ -119,7 +130,7 @@ LA PROGRESSION
     Les seuils suivent la puissance d'un joueur équilibré au niveau du rang
     (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100) : un spécialiste
     bien construit les atteint un peu plus tôt, et réussit son rôle. En cas
-    d'échec, tu ne perds aucun PV réel, mais tu attends 6 h avant de
+    d'échec, tu ne perds aucun PV réel, mais tu attends 10 min avant de
     retenter (ou tu utilises un SCEAU DU SECOND SOUFFLE de ce rang, chez
     Sorn). On passe les rangs un par un. Potions et élixirs sont interdits :
     tout le monde part à PV et mana pleins.
@@ -151,7 +162,8 @@ LA PROGRESSION
         • Le talent est INCONNU (❓) tant que YSALINE, LA VOYANTE, ne l'a pas
           lu (/voyante, ou le bouton dans /affinites). Une lecture = un
           élément, payée et révélée d'un coup. La première est offerte, chaque
-          suivante coûte plus cher.
+          suivante coûte plus cher. Un talent lu donne +25 % d'essences dans
+          son élément.
         • Voir 1.5 pour l'effet en combat.
 
 /or [joueur]
@@ -229,9 +241,14 @@ LA PROGRESSION
         • Si plusieurs liens arrivent sur une case, il faut en général
           TOUTES les cases reliées au maximum (c'est le cas des classes, aux
           jonctions de deux voies). Certaines cases n'en demandent qu'une.
-        • Chaque niveau d'une case a son propre coût en points : 3 points
-          pour une case de combat ou une classe de base, 2 pour une classe de
-          jonction ou une spécialisation, 1 pour l'entrée d'une voie. L'arbre de combat coûte environ 200 points et tu en gagnes 99
+        • Chaque niveau d'une case a son propre coût en points : une case
+          de STAT (attaque, défense, PV, vitesse, critiques, esquive,
+          régénération, mana) a 3 PALIERS d'1 point (ex. +0,5 % d'attaque par
+          palier, +1,5 % pour les 3) ; une case à effet spécial (Frappe large,
+          Résistant, Tenace…) ou une classe de base coûte 3 points d'un coup,
+          2 pour une classe de jonction ou une spécialisation, 1 pour
+          l'entrée d'une voie. La case suivante s'ouvre quand les 3 paliers
+          sont pris. L'arbre de combat coûte environ 200 points et tu en gagnes 99
           jusqu'au niveau 100 : tu n'en auras que la MOITIÉ, il faut choisir.
 
     TROIS NIVEAUX DE CLASSES
@@ -624,7 +641,9 @@ LE MANA DES COMPÉTENCES 💧
     de fin. Chaque étage oppose 1 à 4 monstres (de toutes les zones, parfois
     en combinaisons pensées pour te forcer à adapter ton build), et un BOSS
     t'attend tous les 10 étages. La commande montre l'étage suivant : ses
-    monstres, leur élément et leurs capacités.
+    monstres, leur élément et leurs capacités. Après un combat, s'il te
+    reste un ticket, l'image de l'étage suivant s'affiche au-dessus du
+    récapitulatif, avec le bouton pour le tenter.
     • Tu combats SEUL, à PV et mana PLEINS, sans potion ni élixir.
     • Le combat se joue en VIDÉO, comme en zone, puis son récapitulatif à
       3 pages : récompenses (record, ticket), détails (ce qu'il restait
@@ -684,7 +703,8 @@ LE MANA DES COMPÉTENCES 💧
     exacts sont réglés par les admins.)
 
 /offrande
-    L'OFFRANDE COMMUNE : tout le serveur verse de l'or dans une même jauge.
+    L'OFFRANDE COMMUNE : tout le serveur verse de l'or dans une même jauge
+    (rappelée chaque soir à minuit dans le salon général).
     Quand elle est pleine, une DIVINITÉ tirée au hasard (jamais la même deux
     fois de suite) bénit TOUT le serveur pendant 24 h :
         🌾 Aurélia   +1 matériau de fusion par victoire
@@ -708,8 +728,8 @@ LE MANA DES COMPÉTENCES 💧
     vient (aussi en tête du salon des événements, avec ses boutons) :
     • 🎄 CALENDRIER DE L'AVENT (1er → 24 décembre) : une case par jour, une
       petite surprise (or, potions, élixirs, matériaux, boosters offerts…).
-      On n'ouvre que la case DU JOUR : une case pas ouverte le jour même est
-      perdue.
+      Une case oubliée n'est pas perdue : elle s'ouvre en même temps que la
+      case du jour, avec ses récompenses.
     • 🎅 NOËL : le Père Noël passe dans la nuit du 24 au 25 décembre ; un
       cadeau pour chacun, à ouvrir du 25 au 31 décembre.
     • 🍬 SEMAINE DES SUCRES D'ORGE (18 → 24 décembre) : chaque monstre vaincu
@@ -864,7 +884,7 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
                                         C 1 500 ·         combat en cours (rang de la
                                         B 1 800 ·         zone requis, 1 h entre deux
                                         A 2 150           cors, une élite à la fois)
-        Sceau du second souffle         E 700 · D 1 500 · efface les 6 h d'attente après
+        Sceau du second souffle         E 700 · D 1 500 · efface les 10 min d'attente après
           (par rang)                    C 2 300 · B 3 000 un échec à l'épreuve de CE rang
                                         A 3 800 · S 4 500
                                         SS 5 300 · SSS 6 000
@@ -906,6 +926,8 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
     1re lecture offerte, puis 1 200 · 3 000 · 7 500 · 19 000 · 38 000 ·
     68 000 · 112 000 or. Ton corps protège ce secret, et cette protection se
     renforce à chaque découverte : chaque lecture coûte plus que la précédente.
+    Un talent lu S'ÉVEILLE : +25 % d'essences dans cet élément, pour toute la
+    saison (un élément mort le reste).
 
 /booster [nombre]
     LES CARTES À COLLECTIONNER : Sorn vend des boosters dans le salon des

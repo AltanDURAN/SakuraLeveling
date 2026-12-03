@@ -18,6 +18,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from app.application.use_cases import offering
+from app.bot import midnight_reminders
 from app.bot.cogs._mixins import BetaChannelOnlyMixin
 from app.domain.services import offering_service as osvc
 from app.infrastructure.config.settings import settings
@@ -107,7 +108,23 @@ def _profile(session, user):
 
 def _status(user):
     with get_db_session() as session:
-        return offering.status(session, _profile(session, user))
+        return offering.status(session, _profile(session, user) if user is not None else None)
+
+
+def build_reminder_embed(state: offering.OfferingStatus) -> discord.Embed:
+    """Le rappel de minuit : où en est la jauge, et à quoi elle sert."""
+    deities = " ".join(d.emoji for d in offering_loader.list_deities())
+    if state.open:
+        pct = round(100 * state.contributed / max(1, state.target))
+        gauge = (f"{_bar(state.contributed, state.target)}\n**{format_int(state.contributed)} / "
+                 f"{format_int(state.target)}** or ({pct} %)")
+        text = ("Une nouvelle journée commence : la jauge de l'offrande est ouverte. Pleine, elle "
+                f"invoque une divinité {deities} qui **bénit tout le serveur pendant 24 h**.\n\n"
+                f"{gauge}\n\nChaque pièce compte : `/offrande`.")
+    else:
+        text = "✅ La jauge du jour est déjà pleine grâce aux dons d'avance ! La suivante se prépare avec `/offrande`."
+    return discord.Embed(title="🙏 L'offrande du jour", description=text,
+                         color=discord.Color.from_rgb(214, 170, 74))
 
 
 def _give(user, amount: int):
@@ -192,6 +209,25 @@ class OfferingCog(BetaChannelOnlyMixin, commands.Cog):
                 await self.announce(deity, None)
         except Exception:
             _logger.exception("déclenchement de l'offrande échoué")
+        try:
+            await self.remind()
+        except Exception:
+            _logger.exception("rappel de l'offrande échoué")
+
+    async def remind(self) -> None:
+        """Chaque soir à minuit, la jauge du jour dans le général (03/12/2026,
+        demande de l'auteur : personne n'avait versé une pièce en 48 h)."""
+        if not settings.rank_announce_channel_id:
+            return
+        key = await asyncio.to_thread(midnight_reminders.due_key, "offering_reminder")
+        if key is None:
+            return
+        channel = self.bot.get_channel(settings.rank_announce_channel_id)
+        if channel is None:
+            return
+        state = await asyncio.to_thread(_status, None)
+        message = await channel.send(embed=build_reminder_embed(state))
+        await asyncio.to_thread(midnight_reminders.mark, key, channel.id, message.id)
 
     @release_loop.before_loop
     async def _before_release(self) -> None:

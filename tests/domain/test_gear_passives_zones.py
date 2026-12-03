@@ -85,7 +85,9 @@ def test_vol_nocturne_esquive_au_dessus_de_50_pourcent():
 
 
 def test_festin_de_chair_rend_25_pourcent_par_ennemi_vaincu():
-    a = mob(code="a", max_hp=100, current_hp=100, attack=1)
+    # Le 1er coup du joueur (90) tue « a » (le contrecoup, plafonné à l'ATK
+    # du monstre depuis le 03/12/2026, ne le fait plus).
+    a = mob(code="a", max_hp=80, current_hp=80, attack=1)
     b = mob(code="b", max_hp=10_000, current_hp=10_000, attack=1)
     party = [{**member(), "current_hp": 300}]
     res = pack(party, a, b, passives={1: gear("flesh_feast")}, max_turns=1)

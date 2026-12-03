@@ -193,6 +193,22 @@ class _Sprite:
     img: Image.Image
     pos: tuple[int, int]
     dim: Image.Image | None = None
+    #: Image et position d'origine (avant qu'un slime ne grossisse).
+    origin: tuple[Image.Image, tuple[int, int]] | None = None
+
+    def scaled(self, factor: float) -> tuple[Image.Image, tuple[int, int]]:
+        """Le monstre agrandi de `factor` par rapport à sa taille d'ORIGINE,
+        posé au même endroit (pieds au sol, centré)."""
+        img, (x, y) = self.origin or (self.img, self.pos)
+        w, h = max(1, int(img.width * factor)), max(1, int(img.height * factor))
+        big = img.resize((w, h), Image.BICUBIC)
+        return big, (int(x + img.width / 2 - w / 2), int(y + img.height - h))
+
+    def grow(self, factor: float) -> None:
+        if self.origin is None:
+            self.origin = (self.img, self.pos)
+        self.img, self.pos = self.scaled(factor)
+        self.dim = None
 
     def dimmed(self) -> Image.Image:
         if self.dim is None:
@@ -227,16 +243,51 @@ class Scene:
     anchors: dict[str, combat_fx.Anchor]
     dim_dead: bool = True
     _cache: dict = field(default_factory=dict)
+    #: Joueurs engloutis (avatar assombri, bulles) — slime, 03/12/2026.
+    covered: set = field(default_factory=set)
+    #: Change quand un monstre grossit : le cache du décor est alors refait.
+    _rev: int = 0
 
-    def static(self, dead: frozenset = frozenset()) -> Image.Image:
-        key = dead if self.dim_dead else frozenset()
+    def static(self, dead: frozenset = frozenset(), *, hide: frozenset = frozenset()) -> Image.Image:
+        """Le décor figé ; `hide` : monstres à ne pas dessiner (la vidéo les
+        colle elle-même, le temps d'une animation)."""
+        key = (dead if self.dim_dead else frozenset(), frozenset(self.covered), self._rev, hide)
         if key not in self._cache:
             img = self.bg.copy()
             for sprite in self.sprites:
-                img.alpha_composite(sprite.dimmed() if sprite.key in key else sprite.img, sprite.pos)
+                if sprite.key in hide:
+                    continue
+                img.alpha_composite(sprite.dimmed() if sprite.key in key[0] else sprite.img,
+                                    (max(0, sprite.pos[0]), max(0, sprite.pos[1])))
             img.alpha_composite(self.overlay)
+            for player in self.covered:
+                self._draw_swallowed(img, player)
             self._cache[key] = img
         return self._cache[key]
+
+    def sprite(self, key: str) -> _Sprite | None:
+        return next((s for s in self.sprites if s.key == key), None)
+
+    def grow_sprite(self, key: str, factor: float) -> None:
+        sprite = self.sprite(key)
+        if sprite is not None:
+            sprite.grow(factor)
+            self._rev += 1
+            self._cache.clear()
+
+    def _draw_swallowed(self, img: Image.Image, player: str) -> None:
+        """L'avatar d'un joueur englouti : assombri, verdi, quelques bulles."""
+        a = self.anchors.get(player)
+        if a is None:
+            return
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.ellipse([a.x, a.y, a.x + a.w, a.y + a.h], fill=(20, 60, 30, 175), outline=(150, 235, 120, 230), width=3)
+        r = max(4, a.w // 9)
+        for fx, fy, k in ((0.28, 0.32, 1.0), (0.62, 0.22, 0.7), (0.5, 0.62, 1.3), (0.76, 0.58, 0.8)):
+            cx, cy, rr = a.x + a.w * fx, a.y + a.h * fy, r * k
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(200, 255, 190, 235), width=2)
+        img.alpha_composite(layer)
 
     def draw_bars(self, img: Image.Image, enemies: dict[str, tuple], players: dict[str, tuple]) -> None:
         """`enemies` : {clé: (PV, PV max, bouclier)} ; `players` : {clé: (PV, PV max)}."""

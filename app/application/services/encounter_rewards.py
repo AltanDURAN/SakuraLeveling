@@ -585,12 +585,15 @@ class EncounterRewardsMixin:
         essences_map = essence_repository.get_essences(player_id)
         affinities_map = affinity_repository.get_affinities(player_id)
         talents = affinity_repository.get_talents(player_id)
+        revealed = affinity_repository.revealed_elements(player_id)
 
         gains: list[EssenceGain] = []
         for elem in elements:
             talent = talents.get(elem)
             # Talent : +10 % d'essences par point ; élément mort ⇒ rien.
-            gained = essence_gain(essences_per_kill, talent.talent if talent else 0)
+            # Talent lu par la voyante : × 1,25 (REVEALED_BONUS).
+            gained = essence_gain(essences_per_kill, talent.talent if talent else 0,
+                                  revealed=elem in revealed)
             if gained <= 0:
                 continue  # élément mort : même le Chasseur d'essences n'y peut rien
             gained += max(0, bonus_essences)

@@ -21,6 +21,13 @@ from app.infrastructure.monitoring.telemetry import record as record_event
 STARTING_ITEMS = (("potion_soin", 1),)
 
 
+def special_of(progression) -> dict[str, int]:
+    """Points spéciaux placés, lus sur le modèle (colonnes `special_<stat>`)."""
+    from app.domain.services.special_points import SPECIAL_STATS
+
+    return {s.key: int(getattr(progression, f"special_{s.key}", 0) or 0) for s in SPECIAL_STATS}
+
+
 class PlayerRepository:
     def __init__(self, session: Session):
         self.session = session
@@ -268,20 +275,54 @@ class PlayerRepository:
         commit_session(self.session)
         return True
 
+    def allocate_special_point(self, player_id: int, key: str) -> bool:
+        """Place un point SPÉCIAL dans `key`. Une écriture conditionnelle,
+        comme `allocate_stat_point` : le point n'est placé que s'il en reste
+        un (niveau // 10 > points déjà placés) au moment d'écrire."""
+        from app.domain.services.special_points import BY_KEY, EVERY, SPECIAL_STATS
+
+        if key not in BY_KEY:
+            return False
+        P = PlayerProgressionModel
+        column = getattr(P, f"special_{key}")
+        placed_total = sum((getattr(P, f"special_{s.key}") for s in SPECIAL_STATS[1:]),
+                           getattr(P, f"special_{SPECIAL_STATS[0].key}"))
+        self.session.flush()
+        placed = self.session.execute(
+            update(P)
+            .where(P.player_id == player_id, (P.level / EVERY) - placed_total >= 1)
+            .values({column: column + 1, P.updated_at: datetime.now(UTC)})
+            .execution_options(synchronize_session=False)
+        ).rowcount
+        if not placed:
+            return False
+        cached = self.session.get(P, player_id)
+        if cached is not None:
+            self.session.expire(cached)
+        commit_session(self.session)
+        return True
+
     def reset_stat_points(self, player_id: int) -> int:
         """Reprend TOUS les points de stats placés (parchemin d'oubli) : ils
         reviennent à placer. Renvoie le nombre de points repris."""
         progression = self.session.get(PlayerProgressionModel, player_id)
         if progression is None:
             return 0
+        from app.domain.services.special_points import SPECIAL_STATS
+
         refunded = (progression.points_attack or 0) + (progression.points_defense or 0) \
             + (progression.points_max_hp or 0)
-        if refunded:
+        # Les points spéciaux reviennent aussi (03/12/2026) : ils se déduisent
+        # du niveau, les remettre à 0 suffit.
+        special = sum(getattr(progression, f"special_{s.key}", 0) or 0 for s in SPECIAL_STATS)
+        if refunded or special:
             progression.points_attack = progression.points_defense = progression.points_max_hp = 0
+            for s in SPECIAL_STATS:
+                setattr(progression, f"special_{s.key}", 0)
             progression.stat_points = (progression.stat_points or 0) + refunded
             progression.updated_at = datetime.now(UTC)
             commit_session(self.session)
-        return refunded
+        return refunded + special
 
     def apply_progression(
         self,
@@ -357,6 +398,7 @@ class PlayerRepository:
             points_attack=player_model.progression.points_attack,
             points_defense=player_model.progression.points_defense,
             points_max_hp=player_model.progression.points_max_hp,
+            special=special_of(player_model.progression),
         )
 
         resources = PlayerResources(

@@ -44,6 +44,7 @@ SECONDARY = (
     ("dodge", "Esquive", "🌀", (180, 200, 255), " %"),
     ("hp_regeneration", "Régén. PV", "🌿", (120, 220, 130), "/min"),
     ("mana_max", "Mana", "🔷", (90, 150, 255), ""),
+    ("mana_regeneration", "Régén. mana", "💧", (120, 180, 255), "/min"),
 )
 
 
@@ -173,6 +174,12 @@ def compose_stats_sheet(output_path: str, data: dict, *, gains: dict[str, int], 
     else:
         _chip(img, _PAD, cy, "Aucun point à placer · un par niveau", f_chip,
               fill=(40, 32, 60, 220), outline=(150, 120, 210, 120), ink=_MUTED)
+    special = data.get("special_available", 0)
+    if special:
+        width = int(draw.textlength("Aucun point à placer · un par niveau", font=f_chip)) + 60
+        _chip(img, _PAD + width, cy, f"🌟 {special} point{'s' if special > 1 else ''} spécia"
+              f"{'ux' if special > 1 else 'l'} à placer", f_chip,
+              fill=(70, 30, 92, 235), outline=(214, 150, 255, 220), ink=(230, 190, 255, 255))
 
     # ------------------------------------------------------------- stats de base
     top = _PAD + header_h
@@ -185,7 +192,7 @@ def compose_stats_sheet(output_path: str, data: dict, *, gains: dict[str, int], 
     sy = top + card_h + _GAP
     _panel(img, (_PAD, sy), (WIDTH - 2 * _PAD, sec_h), radius=16, fill=(28, 24, 40, 205),
            outline=(120, 220, 200, 120))
-    draw_text_with_shadow(draw, (_PAD + 20, sy + 14), "STATS SECONDAIRES · arbre, équipement, titres",
+    draw_text_with_shadow(draw, (_PAD + 20, sy + 14), "STATS SECONDAIRES · arbre, équipement, titres, points spéciaux (1 tous les 10 niveaux)",
                           try_font(13, bold=True), fill=_DIM, shadow=_SHADOW)
     secondary = data.get("secondary") or {}
     col_w = (WIDTH - 2 * _PAD - 40) / len(SECONDARY)
@@ -193,7 +200,8 @@ def compose_stats_sheet(output_path: str, data: dict, *, gains: dict[str, int], 
     for i, (key, label, icon, color, unit) in enumerate(SECONDARY):
         cx = int(_PAD + 20 + i * col_w)
         value = secondary.get(key, 0)
-        text = f"{format_int(value)}{unit}"
+        value = round(value, 1) if isinstance(value, float) else value
+        text = f"{format_int(int(value)) if float(value).is_integer() else str(value).replace('.', ',')}{unit}"
         f_val = _fit(draw, text, 24, col_w - 40)
         draw_text_with_emojis(img, (cx, sy + 44), f"{icon}", try_font(24, bold=True), fill=_TEXT, emoji_size=22)
         draw_text_with_shadow(draw, (cx + 30, sy + 42 + (24 - f_val.size) // 2), text, f_val,

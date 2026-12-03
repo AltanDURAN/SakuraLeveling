@@ -31,6 +31,7 @@ from app.application.use_cases import seasonal
 from app.bot.cogs._mixins import BetaChannelOnlyMixin
 from app.bot.cogs.channel_guides_cog import pin_message
 from app.bot.cogs.rules_cog import same_panel
+from app.bot import midnight_reminders
 from app.bot.embeds import seasonal_embeds as se
 from app.bot.rendering.advent_calendar import render_advent
 from app.bot.views.seasonal_views import AdventView, GiftView, SeasonalPanelView, ShopView
@@ -140,7 +141,8 @@ class SeasonalCog(BetaChannelOnlyMixin, commands.Cog):
                                                      embed=None, attachments=[], view=None)
             return
         embed = se.build_advent_embed(status, interaction.user.display_name,
-                                      granted=result.granted if result and result.ok else None)
+                                      granted=result.granted if result and result.ok else None,
+                                      days=result.days if result and result.ok else ())
         await interaction.edit_original_response(
             content=None if result is None or result.ok else result.message, embed=embed,
             attachments=[discord.File(io.BytesIO(image), filename=ADVENT_FILE)],
@@ -316,6 +318,31 @@ class SeasonalCog(BetaChannelOnlyMixin, commands.Cog):
         self._panel_checked = now
         return outcome
 
+    async def remind_advent(self, channel, content: ss.SeasonalContent, now: datetime) -> None:
+        """Chaque jour à minuit : la case du jour est prête (03/12/2026, demande
+        de l'auteur — 5 cases ouvertes en 3 jours par 5 joueurs)."""
+        advent = content.advent
+        day = advent.day_of(ss.paris_day(now)) if advent is not None else None
+        if day is None:
+            return
+        key = await asyncio.to_thread(midnight_reminders.due_key, "advent_reminder", now)
+        if key is None:
+            return
+        channel_id, message_id = await asyncio.to_thread(self._panel_message_id)
+        where = (f"le bouton du panneau épinglé (https://discord.com/channels/{channel.guild.id}/"
+                 f"{channel_id}/{message_id}) ou `/evenement`" if message_id else "`/evenement`")
+        embed = discord.Embed(
+            title=f"🎄 La case {day} du calendrier de l'Avent est prête !",
+            description=(f"Viens l'ouvrir : {where}.\nUne case oubliée n'est pas perdue : "
+                         "elle s'ouvre avec celle du jour."),
+            color=se.COLOR)
+        try:
+            message = await channel.send(embed=embed)
+        except discord.HTTPException:
+            _logger.warning("rappel de l'Avent impossible", exc_info=True)
+            return
+        await asyncio.to_thread(midnight_reminders.mark, key, channel.id, message.id)
+
     @tasks.loop(minutes=1)
     async def tick(self) -> None:
         try:
@@ -326,6 +353,7 @@ class SeasonalCog(BetaChannelOnlyMixin, commands.Cog):
             if channel is None:
                 return
             now = datetime.now(UTC)
+            await self.remind_advent(channel, content, now)
             if await self.post_announcements(channel, content, now):
                 await self.keep_panel(channel, content, now, force=True)
             else:

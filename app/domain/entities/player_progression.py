@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -25,7 +25,15 @@ class PlayerProgression:
     points_attack: int = 0
     points_defense: int = 0
     points_max_hp: int = 0
+    #: Points SPÉCIAUX placés, par stat (cf. `special_points`).
+    special: dict[str, int] = field(default_factory=dict)
 
     @property
     def spent_stat_points(self) -> int:
         return self.points_attack + self.points_defense + self.points_max_hp
+
+    @property
+    def special_available(self) -> int:
+        from app.domain.services.special_points import available
+
+        return available(self.level, self.special)

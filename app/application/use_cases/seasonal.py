@@ -51,6 +51,10 @@ class Granted:
     """Une récompense reçue, prête à afficher."""
     emoji: str
     text: str
+    #: Pour additionner plusieurs cases : or reçu, ou objet et quantité.
+    gold: int = 0
+    item: str = ""
+    qty: int = 0
 
 
 def item_names(session: Session, codes) -> dict[str, str]:
@@ -79,12 +83,12 @@ def grant(session: Session, player_id: int, level: int, rewards, source: str = "
                 _logger.warning("récompense d'événement ignorée : objet %s introuvable", reward.item)
                 continue
             inventory.add_item(player_id, item.id, reward.qty, commit=False)
-            given.append(Granted("🎁", f"{reward.qty} × {item.name}"))
+            given.append(Granted("🎁", f"{reward.qty} × {item.name}", item=item.name, qty=reward.qty))
         else:
             gold = reward.gold(level)
             if gold > 0:
                 players.add_gold(player_id, gold, commit=False, source=source)
-                given.append(Granted("💰", f"{format_int(gold)} or"))
+                given.append(Granted("💰", f"{format_int(gold)} or", gold=gold))
     return given
 
 
@@ -147,10 +151,27 @@ class ClaimResult:
     granted: list[Granted] = field(default_factory=list)
     day: int | None = None
     kindness: ss.Kindness | None = None
+    #: Cases ouvertes par ce clic : celle du jour et les manquées d'avant.
+    days: tuple[int, ...] = ()
+
+
+def merge_granted(granted: list[Granted]) -> list[Granted]:
+    """Les mêmes objets additionnés, l'or en une ligne : plusieurs cases
+    ouvertes d'un coup restent lisibles."""
+    gold = sum(g.gold for g in granted)
+    items: dict[str, int] = {}
+    for g in granted:
+        if g.item:
+            items[g.item] = items.get(g.item, 0) + g.qty
+    out = [Granted("💰", f"{format_int(gold)} or", gold=gold)] if gold else []
+    out += [Granted("🎁", f"{qty} × {name}", item=name, qty=qty) for name, qty in items.items()]
+    return out
 
 
 def open_advent_door(session: Session, player_id: int, now: datetime | None = None) -> ClaimResult:
-    """Ouvre la case du jour : on n'ouvre QUE celle du jour."""
+    """Ouvre la case du jour, ET les cases d'avant pas encore ouvertes (03/12/2026,
+    demande de l'auteur : le calendrier est fait pour donner, une case manquée
+    n'est plus perdue — elle s'ouvre avec la suivante)."""
     now = _now(now)
     advent = content().advent
     if advent is None or not advent.enabled:
@@ -165,15 +186,19 @@ def open_advent_door(session: Session, player_id: int, now: datetime | None = No
         with atomic(session):
             if repo.has_claimed(player_id, ADVENT, key):
                 return ClaimResult(False, f"✅ Tu as déjà ouvert la case **{day}** — reviens demain !", day=day)
+            claimed = repo.claim_keys(player_id, ADVENT)
+            days = tuple(n for n in range(1, day + 1) if _door_key(advent, n) not in claimed)
             level = _level(session, player_id)
-            granted = grant(session, player_id, level, advent.rewards(day))
-            repo.add_claim(player_id, ADVENT, key, {"day": day}, now)
-            record_event(session, kinds.SEASONAL, player_id=player_id, ref=f"advent:{day}",
-                         gold=sum(r.gold(level) for r in advent.rewards(day)))
+            granted: list[Granted] = []
+            for n in days:
+                granted += grant(session, player_id, level, advent.rewards(n))
+                repo.add_claim(player_id, ADVENT, _door_key(advent, n), {"day": n, "late": n != day}, now)
+                record_event(session, kinds.SEASONAL, player_id=player_id, ref=f"advent:{n}",
+                             gold=sum(r.gold(level) for r in advent.rewards(n)))
     except IntegrityError:      # deux clics en même temps : un seul passe
         session.rollback()
         return ClaimResult(False, f"✅ Tu as déjà ouvert la case **{day}** — reviens demain !", day=day)
-    return ClaimResult(True, f"🎄 Case **{day}** ouverte !", granted, day)
+    return ClaimResult(True, f"🎄 Case **{day}** ouverte !", merge_granted(granted), day, days=days)
 
 
 # ------------------------------------------------------------------ Noël

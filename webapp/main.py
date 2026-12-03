@@ -281,8 +281,13 @@ def _nodes_payload(state, definition) -> list[dict]:
                     node.max_level if node.start else state.allocations.get(node.code, 0)
                 ),
                 "unlock_rule": node.unlock_rule,
-                # Ce que donne la case, lisible (« +1 % d'attaque »).
-                "effects_text": effect_lines(node) + mana_lines(node),
+                # Ce que donne la case, lisible (« +1,5 % d'attaque »), au niveau
+                # max et par palier ; le coût en mana à part. La fiche montre la
+                # description de l'auteur OU les effets, jamais les deux (ils
+                # disaient la même chose deux fois — signalé le 03/12/2026).
+                "effects_text": effect_lines(node),
+                "per_level_text": effect_lines(node, 1) if node.max_level > 1 else [],
+                "mana_text": mana_lines(node),
                 "state": service.compute_node_state(state.allocations, node.code),
                 "costs": node.costs,
                 "prerequisites": node.prerequisites,
@@ -512,8 +517,13 @@ async def skill_api(discord_id: int):
                     node.max_level if node.start else state.allocations.get(node.code, 0)
                 ),
                 "unlock_rule": node.unlock_rule,
-                # Ce que donne la case, lisible (« +1 % d'attaque »).
-                "effects_text": effect_lines(node) + mana_lines(node),
+                # Ce que donne la case, lisible (« +1,5 % d'attaque »), au niveau
+                # max et par palier ; le coût en mana à part. La fiche montre la
+                # description de l'auteur OU les effets, jamais les deux (ils
+                # disaient la même chose deux fois — signalé le 03/12/2026).
+                "effects_text": effect_lines(node),
+                "per_level_text": effect_lines(node, 1) if node.max_level > 1 else [],
+                "mana_text": mana_lines(node),
                 "state": service.compute_node_state(state.allocations, node.code),
             }
             for node in definition.skills.values()

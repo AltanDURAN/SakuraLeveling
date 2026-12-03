@@ -21,6 +21,7 @@ from discord.ext import commands
 from app.application.services.player_stats_resolver import resolve_player_stats
 from app.bot.cogs._mixins import BetaChannelOnlyMixin
 from app.domain.services.combat_passives import TACTICS, normalize_tactic
+from app.domain.services import special_points as sp
 from app.domain.services.progression_service import LEVEL_CAP, ProgressionService
 from app.domain.services.stats_service import StatsService
 from app.domain.value_objects.base_stats import STAT_POINT_GAIN, STAT_POINT_TARGETS
@@ -69,7 +70,10 @@ def _load(discord_id: int, username: str, display_name: str) -> dict:
             "secondary": {
                 "speed": final.speed, "crit_chance": final.crit_chance, "crit_damage": final.crit_damage,
                 "dodge": final.dodge, "hp_regeneration": final.hp_regeneration, "mana_max": final.mana_max,
+                "mana_regeneration": final.mana_regeneration,
             },
+            "special": dict(progression.special),
+            "special_available": progression.special_available,
         }
 
 
@@ -169,6 +173,45 @@ class _AllocateButton(discord.ui.Button):
         await parent.refresh(interaction)
 
 
+class _SpecialSelect(discord.ui.Select):
+    """Les points SPÉCIAUX (1 tous les 10 niveaux) : un menu, six stats."""
+
+    def __init__(self, view: "StatsView") -> None:
+        available = view.data.get("special_available", 0)
+        placed = view.data.get("special") or {}
+        options = [
+            discord.SelectOption(
+                label=sp.describe(stat)[:100], value=stat.key, emoji=stat.emoji,
+                description=(f"Déjà placé : {placed.get(stat.key, 0)} point(s)"
+                             if placed.get(stat.key) else None),
+            )
+            for stat in sp.SPECIAL_STATS
+        ]
+        if available:
+            placeholder = f"🌟 Placer un point spécial ({available} disponible{'s' if available > 1 else ''})"
+        else:
+            nxt = (view.data["level"] // sp.EVERY + 1) * sp.EVERY
+            placeholder = f"🌟 Points spéciaux : le prochain au niveau {nxt}"
+        super().__init__(placeholder=placeholder, options=options, disabled=available <= 0, row=1)
+        self._owner = view
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        parent = self._owner
+        if interaction.user.id != parent.owner_id:
+            await interaction.response.send_message("❌ Ce n'est pas ta feuille.", ephemeral=True)
+            return
+        key = self.values[0]
+
+        def _invest() -> bool:
+            with get_db_session() as session:
+                return PlayerRepository(session).allocate_special_point(parent.data["player_id"], key)
+
+        if not await asyncio.to_thread(_invest):
+            await interaction.response.send_message("❌ Plus aucun point spécial disponible.", ephemeral=True)
+            return
+        await parent.refresh(interaction)
+
+
 class StatsView(ExpiringView):
     def __init__(self, data: dict, owner_id: int, timeout: float = 180.0) -> None:
         super().__init__(timeout=timeout)
@@ -180,6 +223,8 @@ class StatsView(ExpiringView):
         self.clear_items()
         for target in STAT_POINT_TARGETS:
             self.add_item(_AllocateButton(self, target))
+        if self.data["level"] >= sp.EVERY or self.data.get("special_available"):
+            self.add_item(_SpecialSelect(self))
 
     async def refresh(self, interaction: discord.Interaction) -> None:
         self.data = await asyncio.to_thread(

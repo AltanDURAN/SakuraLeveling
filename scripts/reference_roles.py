@@ -158,7 +158,10 @@ def _future(role: str, code: str, depth: int = 4, seen: frozenset = frozenset())
         node = svc.definition.get(child)
         if child in seen or node is None:
             continue
-        best = max(best, _gain(role, node) * node.max_level
+        # Une case vaut une case, à 1 ou 3 paliers (seules les cases
+        # d'utilité ont de vrais niveaux, comptés comme avant le 03/12/2026).
+        levels = node.max_level if node.node_type == "utilite" else 1
+        best = max(best, _gain(role, node) * levels
                    + 0.7 * _future(role, child, depth - 1, seen | {child}))
     return best
 
@@ -177,7 +180,12 @@ def allocate(role: str, points: int) -> dict[str, int]:
             cls = _class_of(node)
             if cls and cls not in CLASS_OK[role]:
                 continue
-            value = _gain(role, node) + 0.7 * _future(role, node.code)
+            # Un PALIER vaut sa part de la case (03/12/2026 : les cases de
+            # stats passent de 1 niveau à 3 points à 3 paliers d'1 point ;
+            # compté entier, chaque palier valait une case et le glouton se
+            # dispersait — Soigneur au niveau 45 au lieu de 33).
+            share = 1 / node.max_level if node.max_level > 1 else 1.0
+            value = _gain(role, node) * share + 0.7 * _future(role, node.code)
             if value > best_value:
                 best, best_value = node, value
         if best is None:

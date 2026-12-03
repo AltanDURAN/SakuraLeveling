@@ -1,7 +1,7 @@
 """Le calendrier de l'Avent d'un joueur, en image (décembre 2026).
 
 24 portes sur une nuit d'hiver : celles déjà ouvertes montrent leur
-récompense, celle du jour brille, les manquées sont grisées, les suivantes
+récompense, celle du jour brille, les manquées sont grisées (« à rattraper » : elles s'ouvrent avec la case du jour), les suivantes
 attendent, rouges et vertes. ~50 ms, PNG.
 """
 
@@ -151,7 +151,7 @@ def _door(layer: Image.Image, box, n: int, state: str, rewards) -> None:
     elif state == ss.MISSED:
         draw.rounded_rectangle(box, 14, fill=(52, 54, 66), outline=(90, 92, 106), width=2)
         _centered(draw, (x0, y0, x1, y1), str(n), _bangers(56), (120, 122, 136), None)
-        _centered(draw, (x0, y1 - 30, x1, y1 - 6), "manquée", try_font(16), (150, 150, 165), None)
+        _centered(draw, (x0, y1 - 30, x1, y1 - 6), "à rattraper", try_font(16), (150, 150, 165), None)
     else:
         color = RED if n % 2 else GREEN
         draw.rounded_rectangle(box, 14, fill=color, outline=(*GOLD, 255), width=2)

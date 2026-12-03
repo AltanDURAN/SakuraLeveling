@@ -23,6 +23,14 @@ class PlayerProgressionModel(Base):
     points_attack: Mapped[int] = mapped_column(Integer, default=0)
     points_defense: Mapped[int] = mapped_column(Integer, default=0)
     points_max_hp: Mapped[int] = mapped_column(Integer, default=0)
+    #: Points SPÉCIAUX placés (1 tous les 10 niveaux, cf. special_points) ;
+    #: les disponibles se déduisent du niveau.
+    special_crit_chance: Mapped[int] = mapped_column(Integer, default=0)
+    special_crit_damage: Mapped[int] = mapped_column(Integer, default=0)
+    special_dodge: Mapped[int] = mapped_column(Integer, default=0)
+    special_mana_max: Mapped[int] = mapped_column(Integer, default=0)
+    special_mana_regeneration: Mapped[int] = mapped_column(Integer, default=0)
+    special_hp_regeneration: Mapped[int] = mapped_column(Integer, default=0)
 
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))

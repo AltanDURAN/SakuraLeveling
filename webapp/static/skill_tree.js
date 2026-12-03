@@ -47,8 +47,14 @@
         tooltipTitle.textContent = `${skill.icon} ${skill.name}`;
         tooltipState.textContent = STATE_LABELS[skill.state] || skill.state;
         tooltipState.className = 'tooltip-state ' + skill.state;
-        const effects = (skill.effects_text || []).join(' · ');
-        tooltipDescription.textContent = [skill.description, effects].filter(Boolean).join('\n');
+        // La description de l'auteur OU le texte des effets (pas les deux :
+        // ils disaient la même chose) ; « par palier » pour une case à paliers.
+        let main = skill.description || (skill.effects_text || []).join(' · ');
+        const perLevel = (skill.per_level_text || []).join(' · ');
+        if (!skill.description && perLevel && skill.max_level > 1) {
+            main = `${perLevel} par palier (${main} au total)`;
+        }
+        tooltipDescription.textContent = [main, ...(skill.mana_text || [])].filter(Boolean).join('\n');
         tooltipDescription.style.whiteSpace = 'pre-line';
         tooltipLevel.textContent = `Niveau : ${skill.current_level} / ${skill.max_level}`;
 

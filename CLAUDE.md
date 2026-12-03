@@ -80,7 +80,7 @@ Ordre de lecture conseillé avant patch : `pyproject.toml` → `alembic.ini` →
   - 3 stats de BASE (ATK, DEF, PV) montées par les points de stats (1 par niveau : +2 / +2 / +50) — seule source de puissance brute.
   - Équipement, arbre, panoplies, élixirs = POURCENTAGES du socle, ADDITIONNÉS puis appliqués UNE fois (`MAX_PERCENT_BONUS`). Stats secondaires plates.
   - XP quadratique (`kills = 8 + 0,547 × niveau`), XP ×2 sous le niveau 10, `LEVEL_CAP = 100`.
-  - FORMULE DE DÉGÂTS UNIQUE `resolve_hit` ([`damage_formula.py`](app/domain/services/damage_formula.py)) : `max(1, max(ATK − DEF, 25 % ATK))` + contrecoup `max(0, DEF − 75 % ATK)`. Ne jamais réécrire `max(1, ATK − DEF)` à la main.
+  - FORMULE DE DÉGÂTS UNIQUE `resolve_hit` ([`damage_formula.py`](app/domain/services/damage_formula.py)) : `max(1, max(ATK − DEF, 25 % ATK))` + contrecoup `max(0, min(ATK, DEF − 75 % ATK))` (plafonné à l'ATK du coup depuis le 03/12/2026 : un tank sans attaque faisait 48 % des dégâts de son groupe sur les monstres faibles). Ne jamais réécrire `max(1, ATK − DEF)` à la main.
   - UN SEUL joueur de référence ([`reference_player.py`](app/domain/services/reference_player.py)) calibre tout ; l'ATK d'un monstre se calcule sur la DEF et les PV du joueur, jamais sur son ATK.
   - Quêtes adaptées à chaque joueur, récompenses indexées sur le niveau, reset de saison TOUT OU RIEN (`/admin lancer_saison`).
 
@@ -111,7 +111,7 @@ Noms FRANÇAIS (sans accents) — c'est ce que le joueur tape. Liste tirée du c
 | `/demarrer`, `/help [commande]`, `/ping` | `onboarding_cog`, `help_cog`, `profile_cog` | Guide débutant (crée le profil + rôle Rang F), aide paginée par catégorie (`CATEGORIES` dans `help_cog`), ping |
 | `/tuto` | `tutorial_cog` | Tutoriel RP de Hana (salon tutoriel + salons de commandes) : suivre ou passer, actions vérifiées, 3 potions 100 % PV à la fin |
 | `/profil [joueur]`, `/or [joueur]`, `/cd [joueur]`, `/affinites [joueur]` | `profile_cog` | Consultatives — `joueur` optionnel (défaut : soi). `/profil` = bannière PNG |
-| `/stats` | `stats_cog` | **Saison 1** — feuille de perso en IMAGE ([`stats_sheet.py`](app/bot/rendering/stats_sheet.py), DA de `/affinites`, 20/11/2026 ; embed texte en repli), placer les points de stats (+2 ATK / +2 DEF / +50 PV) |
+| `/stats` | `stats_cog` | **Saison 1** — feuille de perso en IMAGE ([`stats_sheet.py`](app/bot/rendering/stats_sheet.py), DA de `/affinites`, 20/11/2026 ; embed texte en repli), placer les points de stats (+2 ATK / +2 DEF / +50 PV) et les POINTS SPÉCIAUX (1 tous les 10 niveaux, menu : +3 % critique, +15 dégâts crit., +3 % esquive, +15 mana, +3 régén. mana, +15 régén. PV — pas de vitesse ; [`special_points.py`](app/domain/services/special_points.py), disponibles = niveau // 10 − placés, colonnes `special_*`, rendus par le parchemin d'oubli ; palier annoncé dans le général par `season_news_cog`) |
 | `/arbre [joueur]` | `skill_cog` | Arbre de compétences (image + Investir / Vue web / Reset 7 j) |
 | `/epreuve` | `rank_trial_cog` | Épreuve du rang suivant (seuil de puissance puis épreuve de SON rôle face au gardien, annonce dans le général) |
 | `/daily`, `/quetes`, `/quetes_hebdo` | `economy_cog`, `daily_quest_cog`, `weekly_quest_cog` | Récompense quotidienne, 3 quêtes/jour, 3 quêtes/semaine |

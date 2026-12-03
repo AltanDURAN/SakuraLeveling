@@ -128,7 +128,78 @@ def _shaken_static(scene: Scene, dead: frozenset, shaken: set, offset: tuple[int
         img.alpha_composite(sprite.dimmed() if (scene.dim_dead and sprite.key in dead) else sprite.img,
                             (max(0, x), max(0, y)))
     img.alpha_composite(scene.overlay)
+    for player in scene.covered:
+        scene._draw_swallowed(img, player)
     return img
+
+
+#: Le slime grossit de tant par joueur avalé (plafond `SWALLOW_MAX_GROWTH`).
+SWALLOW_GROWTH = 0.14
+SWALLOW_MAX_GROWTH = 1.45
+SWALLOW_FLIGHT = 8             # images de vol d'un joueur vers le slime
+SWALLOW_STAGGER = 3            # décalage entre deux joueurs
+
+
+def _swallow_frames(scene: Scene, events: list[dict], dead: frozenset, enemies: dict, players: dict):
+    """L'engloutissement (slime, 03/12/2026, demande de l'auteur) : chaque
+    joueur avalé quitte sa place en arc, rétrécit et plonge dans le slime, qui
+    gonfle d'une bouchée à chaque arrivée (petit rebond), puis reste plus gros
+    pour la suite du combat. Les avatars avalés restent assombris jusqu'à leur
+    libération. Renvoie les images, à 10 par seconde."""
+    swallowed = [e for e in events if e["kind"] == "absorb" and e["target"] in scene.anchors]
+    if not swallowed:
+        return []
+    source = swallowed[0].get("source", "e0")
+    sprite = scene.sprite(source)
+    anchor = scene.anchors.get(source)
+    if sprite is None or anchor is None:
+        return []
+    current = (sprite.img.width / sprite.origin[0].width) if sprite.origin else 1.0
+    final = min(SWALLOW_MAX_GROWTH, current + SWALLOW_GROWTH * len(swallowed))
+    # Les avatars qui s'envolent, découpés dans le bandeau des joueurs.
+    flyers = []
+    for i, event in enumerate(swallowed):
+        a = scene.anchors[event["target"]]
+        face = scene.overlay.crop((a.x, a.y, a.x + a.w, a.y + a.h))
+        flyers.append((event["target"], face, (a.x + a.w / 2, a.y + a.h / 2), i * SWALLOW_STAGGER))
+    mouth = (anchor.x + anchor.w / 2, anchor.y + anchor.h * 0.42)
+    total = SWALLOW_STAGGER * (len(flyers) - 1) + SWALLOW_FLIGHT + 6
+    frames = []
+    gone: set[str] = set()
+    for k in range(total):
+        arrived = sum(1 for _, _, _, start in flyers if k >= start + SWALLOW_FLIGHT)
+        size = current + (final - current) * arrived / len(flyers)
+        # Rebond d'une bouchée : +8 % puis retour, juste après chaque arrivée.
+        bump = any(0 <= k - (start + SWALLOW_FLIGHT) < 2 for _, _, _, start in flyers)
+        hidden = frozenset({source})
+        frame = scene.static(dead, hide=hidden).copy()
+        img, pos = sprite.scaled(size * (1.08 if bump else 1.0))
+        frame.alpha_composite(img, (max(0, pos[0]), max(0, pos[1])))
+        for key, face, (sx, sy), start in flyers:
+            t = (k - start) / SWALLOW_FLIGHT
+            if t >= 1:
+                gone.add(key)
+            if not 0 <= t < 1:
+                continue
+            # Arc : départ de l'avatar, sommet au-dessus, arrivée dans la bouche.
+            ease = t * t * (3 - 2 * t)
+            x = sx + (mouth[0] - sx) * ease
+            y = sy + (mouth[1] - sy) * ease - 230 * 4 * t * (1 - t)
+            scale = 1.7 - 1.35 * ease          # grossi pour se voir, avalé tout petit
+            small = face.resize((max(1, int(face.width * scale)), max(1, int(face.height * scale))), Image.BILINEAR)
+            combat_fx._paste_center(frame, _with_alpha(small, 1.0 - 0.4 * ease), x, y)
+        if bump:
+            gulp = combat_fx._text_layer("GLOUPS !", 64, (170, 230, 70))
+            combat_fx._paste_center(frame, gulp, mouth[0], max(gulp.height, anchor.y - gulp.height * 0.7), -6)
+        # Place vide : assombrie dès que le joueur est parti.
+        for key, _, _, start in flyers:
+            if k >= start:
+                scene._draw_swallowed(frame, key)
+        scene.draw_bars(frame, enemies, players)
+        frames.append(frame)
+    scene.grow_sprite(source, final)
+    scene.covered.update(key for key, _, _, _ in flyers)
+    return frames
 
 
 def _palette(sample: Image.Image) -> tuple[Image.Image, list[int]]:
@@ -229,6 +300,9 @@ def animate_fight(scene: Scene, start_enemies: dict, start_players: dict, logs: 
         if interlude is not None:
             for img, ms in interlude(log) or ():
                 push(img, ms)
+        for img in _swallow_frames(scene, events, dead, enemies, players):
+            push(img)
+        scene.covered.difference_update(e["target"] for e in events if e["kind"] == "release")
         items = combat_fx.collect_fx(events, scene.anchors, (FRAME_W, FRAME_H), seed=log.turn_number)
         crit = any(e["kind"] in ("crit", "execute") for e in events)
         # Le monstre frappé d'un critique tremble (lui seul : faire trembler

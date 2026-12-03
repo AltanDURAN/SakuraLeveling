@@ -106,9 +106,11 @@ class EncounterVideoMixin:
         out.unlink(missing_ok=True)
         return None
 
-    async def _play_fight_video(self, channel_id: int, encounter, message, result, background_path) -> None:
+    async def _play_fight_video(self, channel_id: int, encounter, message, result, background_path) -> bool:
         """Joue la vidéo du combat dans le message du monstre, le temps qu'elle
-        dure (best effort : sans vidéo, on passe directement au récapitulatif)."""
+        dure (best effort : sans vidéo, on passe directement au récapitulatif).
+        Renvoie True si la vidéo est restée attachée au message : depuis le
+        03/12/2026 (demande de l'auteur) elle reste sous le récapitulatif."""
         try:
             await message.edit(embed=discord.Embed(
                 title=f"⚔️ Le combat s'engage — {encounter.mob_names}",
@@ -120,24 +122,42 @@ class EncounterVideoMixin:
             async with video_slot() as granted:
                 if not granted:
                     _logger.warning("file des vidéos trop longue : combat sans vidéo")
-                    return
+                    return False
                 anim = await asyncio.to_thread(self._render_fight_video, channel_id, encounter, result,
                                                background_path)
         except Exception:
             _logger.exception("vidéo du combat échouée")
-            return
+            return False
         if anim is None:
-            return
+            return False
         embed = discord.Embed(title=f"⚔️ {encounter.mob_names}", color=discord.Color.orange())
         embed.set_image(url=f"attachment://{anim.path.name}")
         try:
             await message.edit(embed=embed, attachments=[discord.File(anim.path, filename=anim.path.name)],
                                view=None)
             await asyncio.sleep(anim.duration_s + 1.0)
+            return True
         except discord.HTTPException:
             _logger.warning("envoi de la vidéo du combat échoué", exc_info=True)
+            return False
         finally:
             anim.path.unlink(missing_ok=True)   # Discord garde sa copie
+
+    async def _keep_only_last_video(self, channel_id: int, message) -> None:
+        """Une vidéo par zone : celle du DERNIER combat reste sous son
+        récapitulatif, celle d'avant est retirée (les GIF pèsent 2 à 3 Mo,
+        un salon qui en garde des centaines devient lourd à faire défiler)."""
+        last = getattr(self, "_zone_video_message", None)
+        if last is None:
+            last = self._zone_video_message = {}
+        previous = last.get(channel_id)
+        last[channel_id] = message
+        if previous is None or previous.id == message.id:
+            return
+        try:
+            await previous.edit(attachments=[])
+        except discord.HTTPException:
+            pass                                  # message supprimé entre-temps
 
     async def refresh_encounter_scene(self, channel_id: int) -> None:
         encounter = self.active_encounters.get(channel_id)

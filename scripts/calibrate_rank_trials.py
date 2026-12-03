@@ -156,9 +156,9 @@ def main() -> None:
                 "(mêmes épreuves que /defi, au niveau `level` du rang). Calibré par "
                 "simulation (scripts/calibrate_rank_trials.py) : le spécialiste qui vient "
                 "d'atteindre le seuil réussit environ deux fois sur trois. "
-                "`retry_cooldown_hours` = attente après un échec."
+                "`retry_cooldown_minutes` = attente après un échec (10 min depuis le 03/12/2026)."
             ),
-            "retry_cooldown_hours": 6,
+            "retry_cooldown_minutes": 10,
             "trials": trials,
         }
         CONTENT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

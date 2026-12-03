@@ -84,19 +84,38 @@ def _give(session, pid, code, qty):
     InventoryRepository(session).add_item(pid, ItemRepository(session).get_by_code(code).id, qty)
 
 
-def test_une_case_de_l_avent_par_jour_le_jour_meme(session):
+def _advent_gold(level: int, days) -> int:
+    advent = seasonal.content().advent
+    return sum(r.gold(level) for n in days for r in advent.rewards(n) if r.kind != ss.ITEM)
+
+
+def test_une_case_par_jour_et_les_cases_manquees_sont_rattrapees(session):
+    """03/12/2026, demande de l'auteur : une case oubliée n'est plus perdue,
+    elle s'ouvre avec celle du jour."""
     pid = _player(session, level=7)
     early = seasonal.open_advent_door(session, pid, _paris(2026, 11, 30))
     assert not early.ok and "01/12" in early.message
+    status = seasonal.advent_status(session, pid, _paris(2026, 12, 5))
+    assert status.states[3] == ss.MISSED and status.can_open          # avant : 4 cases à rattraper
     first = seasonal.open_advent_door(session, pid, _paris(2026, 12, 5))
-    assert first.ok and first.day == 5 and _gold(session, pid) == 70          # 10 × niveau 7
+    assert first.ok and first.day == 5 and first.days == (1, 2, 3, 4, 5)
+    assert _gold(session, pid) == _advent_gold(7, range(1, 6))
     again = seasonal.open_advent_door(session, pid, _paris(2026, 12, 5, 23))
-    assert not again.ok and "déjà" in again.message and _gold(session, pid) == 70
+    assert not again.ok and "déjà" in again.message and _gold(session, pid) == _advent_gold(7, range(1, 6))
+    nxt = seasonal.open_advent_door(session, pid, _paris(2026, 12, 6))
+    assert nxt.ok and nxt.days == (6,)                                  # le lendemain : la case du jour seule
     last = seasonal.open_advent_door(session, pid, _paris(2026, 12, 24))
-    assert last.ok and _qty(session, pid, "potion_soin") == 3 and _gold(session, pid) == 570
+    assert last.ok and last.days == tuple(range(7, 25))
+    assert _gold(session, pid) == _advent_gold(7, range(1, 25))
     status = seasonal.advent_status(session, pid, _paris(2026, 12, 24))
-    assert status.opened == {5, 24} and not status.can_open
-    assert status.states[3] == ss.MISSED and status.states[4] == ss.OPENED
+    assert status.opened == set(range(1, 25)) and not status.can_open
+
+
+def test_les_recompenses_de_plusieurs_cases_sont_additionnees():
+    G = seasonal.Granted
+    merged = seasonal.merge_granted([G("🎁", "3 × Potion", item="Potion", qty=3), G("💰", "70 or", gold=70),
+                                     G("🎁", "2 × Potion", item="Potion", qty=2), G("💰", "30 or", gold=30)])
+    assert [g.text for g in merged] == ["100 or", "5 × Potion"]
 
 
 def _little_girl(session, pid, choice, when):

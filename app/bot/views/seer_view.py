@@ -171,6 +171,8 @@ class SeerView(ExpiringView):
                 ),
             )
             paid = "offerte" if reading.price == 0 else f"{format_int(reading.price)} or"
+            if not talent.dead:
+                result.description += "\n\n✨ Ce talent s'éveille : **+25 % d'essences** de cet élément, pour toute la saison."
             result.set_footer(text=f"Lecture {paid} · tes talents sont aussi dans /affinites")
             embeds.append(result)
         elif self.price is not None:
@@ -179,6 +181,8 @@ class SeerView(ExpiringView):
                     "Chacun naît avec un **talent caché** par élément : il décide à "
                     "quelle vitesse tes essences tombent. Certains éléments te sont "
                     "peut-être fermés… d'autres plus généreux que tu ne l'imagines.\n\n"
+                    "✨ **Un talent lu s'éveille** : les essences de cet élément tombent "
+                    "**25 % plus vite**, pour toute la saison.\n\n"
                     f"*« {self.definition.price_story} »*\n"
                     f"Prochaine lecture : **{reading_price_label(self.price)}** — "
                     "chaque lecture coûte plus cher que la précédente."

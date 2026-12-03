@@ -66,6 +66,7 @@ _COG_MODULES = [
     "app.bot.cogs.notification_cog",
     "app.bot.cogs.cosmetic_cog",
     "app.bot.cogs.monitoring_cog",
+    "app.bot.cogs.season_news_cog",
 ]
 
 

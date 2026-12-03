@@ -614,7 +614,7 @@
   {
     "code": "parchemin_oubli",
     "name": "Parchemin d'oubli",
-    "description": "Reprend TOUS tes points de stats (attaque, défense, PV) : replace-les ensuite avec /stats.",
+    "description": "Reprend TOUS tes points de stats (attaque, défense, PV, et tes points spéciaux) : replace-les ensuite avec /stats.",
     "category": "consumable",
     "rarity": "common",
     "stackable": true,

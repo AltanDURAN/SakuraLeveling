@@ -73,8 +73,14 @@ def roll_talents(rng: random.Random | None = None) -> dict[str, ElementTalent]:
     }
 
 
-def essence_gain(base: int, talent: int, rng: random.Random | None = None) -> int:
-    """Essences réellement gagnées : base × (1 + talent × 10 %).
+#: Bonus d'un talent LU par la voyante (03/12/2026, décision de l'auteur) :
+#: les essences de cet élément × 1,25, pour toute la saison.
+REVEALED_BONUS = 1.25
+
+
+def essence_gain(base: int, talent: int, rng: random.Random | None = None, revealed: bool = False) -> int:
+    """Essences réellement gagnées : base × (1 + talent × 10 %), × 1,25 si
+    Ysaline a lu ce talent (`REVEALED_BONUS`).
 
     Pas de décimales stockées : la partie fractionnaire devient une chance
     d'essence en plus (1,3 ⇒ 1, et 2 une fois sur trois). Juste en moyenne.
@@ -83,7 +89,7 @@ def essence_gain(base: int, talent: int, rng: random.Random | None = None) -> in
     if talent <= 0 or base <= 0:
         return 0
     rng = rng or random
-    expected = base * (1 + talent / 10)
+    expected = base * (1 + talent / 10) * (REVEALED_BONUS if revealed else 1)
     whole = int(expected)
     return whole + (1 if rng.random() < expected - whole else 0)
 

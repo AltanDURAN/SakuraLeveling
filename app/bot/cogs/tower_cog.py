@@ -336,12 +336,18 @@ class TowerCog(BetaChannelOnlyMixin, commands.Cog):
                 anim.path.unlink(missing_ok=True)   # Discord garde sa copie
 
         nxt = ts.next_floor(outcome.best_floor)
+        next_data = tower_loader.get_floor(nxt) if nxt else None
         view = TowerSummaryView(self, build_tower_summary(outcome, names), interaction.user.id,
-                                nxt if nxt and tower_loader.get_floor(nxt) else None,
-                                outcome.tickets_left, panel)
+                                nxt if next_data else None, outcome.tickets_left, panel)
         view.message = message
+        # L'étage suivant en image, au-dessus du récapitulatif, quand le bouton
+        # pour le tenter est là : on voit contre quoi on part (03/12/2026,
+        # demande de l'auteur).
+        upcoming = (await asyncio.to_thread(_floor_image, next_data)
+                    if next_data and outcome.tickets_left > 0 else None)
         try:
-            await message.edit(embed=view.current_embed, attachments=[], view=view)
+            await message.edit(content=(f"🔜 **Étage {nxt}** : voici ce qui t'attend." if upcoming else None),
+                               embed=view.current_embed, attachments=[upcoming] if upcoming else [], view=view)
         except discord.HTTPException:
             _logger.exception("récapitulatif de la tour refusé par Discord")
             await interaction.followup.send(

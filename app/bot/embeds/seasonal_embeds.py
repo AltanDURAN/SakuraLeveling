@@ -79,12 +79,22 @@ def build_panel_embed(content: ss.SeasonalContent, now_happening: ss.Happening) 
 
 
 # ---------------------------------------------------------------- l'Avent
-def build_advent_embed(status, player_name: str, granted=None) -> discord.Embed:
+def _days_text(days) -> str:
+    days = list(days)
+    if len(days) == 1:
+        return f"Case **{days[0]}** ouverte"
+    return "Cases " + ", ".join(f"**{d}**" for d in days[:-1]) + f" et **{days[-1]}** ouvertes"
+
+
+def build_advent_embed(status, player_name: str, granted=None, days=()) -> discord.Embed:
     advent = status.advent
     day = status.today_day
     embed = discord.Embed(title=f"🎄 {advent.name}", color=COLOR)
     if granted:
-        embed.description = f"Case **{day}** ouverte ! Tu reçois :\n{_lines(granted)}\n\nÀ demain pour la suivante !"
+        late = len(days) > 1
+        embed.description = (f"{_days_text(days or [day])} ! Tu reçois :\n{_lines(granted)}\n\n"
+                             + ("Les cases que tu avais manquées sont rattrapées. " if late else "")
+                             + "À demain pour la suivante !")
     elif day is None:
         if ss.paris_day() < advent.start:
             embed.description = f"Le calendrier s'ouvre le **{format_date_fr(advent.start)}**."
@@ -94,8 +104,11 @@ def build_advent_embed(status, player_name: str, granted=None) -> discord.Embed:
         embed.description = (f"✅ Tu as ouvert la case **{day}** aujourd'hui :\n{_lines(status.lines(day))}\n\n"
                              "Reviens demain pour la suivante.")
     else:
-        embed.description = (f"Aujourd'hui, la case **{day}** t'attend. On n'ouvre que la case du jour : "
-                             "une case pas ouverte le jour même est perdue.")
+        missed = [n for n in range(1, day) if n not in status.opened]
+        embed.description = (f"Aujourd'hui, la case **{day}** t'attend."
+                             + (f" Les {len(missed)} case{'s' if len(missed) > 1 else ''} manquée"
+                                f"{'s' if len(missed) > 1 else ''} s'ouvrir{'ont' if len(missed) > 1 else 'a'} avec elle !"
+                                if missed else ""))
     embed.set_image(url="attachment://avent.png")
     embed.set_footer(text=f"{player_name} · {len(status.opened)} / {advent.size} cases ouvertes")
     return embed
@@ -150,8 +163,8 @@ def build_advent_announcement(advent: ss.Advent) -> discord.Embed:
     embed = discord.Embed(
         title=f"🎄 Le {advent.name.lower()} est ouvert !",
         description=(f"Du **{_day(advent.start)}** au **{_day(advent.end)}**, une case par jour : une petite "
-                     "surprise pour bien commencer l'aventure. On n'ouvre que la case du jour — ne la "
-                     "laisse pas passer !\n\nBouton **Calendrier de l'Avent** ci-dessous, ou `/evenement`."),
+                     "surprise pour bien commencer l'aventure. Une case oubliée n'est pas perdue : elle "
+                     "s'ouvre avec la suivante.\n\nBouton **Calendrier de l'Avent** ci-dessous, ou `/evenement`."),
         color=COLOR)
     embed.set_footer(text=PANEL_FOOTER)
     return embed

@@ -455,15 +455,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_max_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -482,15 +486,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -509,15 +517,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -536,15 +548,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_max_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -563,15 +579,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_max_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -590,15 +610,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_max_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -617,15 +641,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_max_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -644,15 +672,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "def_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -671,15 +703,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "atk_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -698,15 +734,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "atk_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -725,15 +765,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "atk_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -752,15 +796,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -779,15 +827,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "atk_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -806,15 +858,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -833,15 +889,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "atk_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -860,15 +920,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -887,15 +951,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -914,15 +982,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "def_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -941,15 +1013,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "def_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -968,15 +1044,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -995,15 +1075,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "def_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1022,15 +1106,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "speed_flat",
           "values": [
-            0.5
+            0.25,
+            0.5,
+            0.75
           ]
         }
       ],
@@ -1049,15 +1137,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1076,15 +1168,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1103,15 +1199,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "def_percent",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1130,15 +1230,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1157,15 +1261,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1244,15 +1352,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_chance_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1271,15 +1383,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_max_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1298,15 +1414,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1325,15 +1445,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1412,15 +1536,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_max_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1439,15 +1567,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "dodge_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1466,15 +1598,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1493,15 +1629,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1586,15 +1726,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_chance_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1613,15 +1757,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "dodge_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1640,15 +1788,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1667,15 +1819,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1694,15 +1850,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_max_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1721,15 +1881,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_max_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1802,15 +1966,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1829,15 +1997,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "mana_regeneration_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1856,15 +2028,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "dodge_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1883,15 +2059,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "dodge_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -1952,15 +2132,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -1979,15 +2163,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "hp_regeneration_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -2006,15 +2194,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_chance_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],
@@ -2033,15 +2225,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -2102,15 +2298,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_damage_flat",
           "values": [
-            5
+            2.5,
+            5,
+            7.5
           ]
         }
       ],
@@ -2129,15 +2329,19 @@
       "unlock_rule": "all",
       "exclusive_group": "",
       "voie_requirement": null,
-      "max_level": 1,
+      "max_level": 3,
       "costs": [
-        3
+        1,
+        1,
+        1
       ],
       "effects": [
         {
           "type": "crit_chance_flat",
           "values": [
-            1
+            0.5,
+            1,
+            1.5
           ]
         }
       ],

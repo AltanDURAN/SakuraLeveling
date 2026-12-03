@@ -49,5 +49,19 @@ def list_trials() -> list[RankTrial]:
     return out
 
 
-def retry_cooldown_hours() -> int:
-    return int(_raw().get("retry_cooldown_hours", 6))
+def retry_cooldown_minutes() -> int:
+    """Attente après un échec. 10 min depuis le 03/12/2026 (demande de
+    l'auteur, avant 6 h) ; `retry_cooldown_hours` reste lu par compatibilité."""
+    raw = _raw()
+    if "retry_cooldown_minutes" in raw:
+        return int(raw["retry_cooldown_minutes"])
+    return int(raw.get("retry_cooldown_hours", 6)) * 60
+
+
+def retry_cooldown_label() -> str:
+    """« 10 min », « 6 h », « 1 h 30 »."""
+    minutes = retry_cooldown_minutes()
+    if minutes < 60:
+        return f"{minutes} min"
+    hours, rest = divmod(minutes, 60)
+    return f"{hours} h" + (f" {rest:02d}" if rest else "")

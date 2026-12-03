@@ -834,7 +834,7 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, commands.Cog):
         # boucle pas, puis le message passe au récapitulatif. Il remplace les
         # images toutes les 1,5 s et le message « combat en cours » (le
         # déroulé est la 3e page du récapitulatif).
-        await self._play_fight_video(channel_id, encounter, message, result, background_path)
+        kept_video = await self._play_fight_video(channel_id, encounter, message, result, background_path)
 
         if announce is not None:
             await self._delete_quietly(announce)
@@ -844,7 +844,12 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, commands.Cog):
         summary_view = BattleSummaryView(battle_summary, timeout=600.0)
         summary_view.message = message
         try:
-            await message.edit(embed=summary_view.current_embed, attachments=[], view=summary_view)
+            if kept_video:
+                # La vidéo reste attachée, sous le récapitulatif (03/12/2026).
+                await message.edit(embed=summary_view.current_embed, view=summary_view)
+                await self._keep_only_last_video(channel_id, message)
+            else:
+                await message.edit(embed=summary_view.current_embed, attachments=[], view=summary_view)
         except discord.HTTPException:
             # Les récompenses sont déjà données : le joueur doit au moins le savoir.
             _logger.exception("récapitulatif du combat refusé par Discord")
@@ -852,28 +857,9 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, commands.Cog):
                                               "les récompenses sont distribuées (/profil, /inventaire).")
 
         await self._announce_mythics(channel, battle_summary, getattr(message, "jump_url", None))
-        await self._announce_milestones(battle_summary)
+        # Paliers de niveau : annoncés par SeasonNewsCog (03/12/2026), avec le
+        # point spécial et quelle que soit la façon de monter.
         await self._announce_firsts(battle_summary, encounter.mob_state.code)
-
-
-    async def _announce_milestones(self, summary) -> None:
-        """Les paliers de niveau (tous les 10) sont annoncés à tout le serveur,
-        sans mentionner personne (le joueur l'a déjà vu dans son récapitulatif)."""
-        lines = []
-        for reward in getattr(summary, "rewards", None) or []:
-            before, after = reward.level_before, reward.level_after
-            if before and after // LEVEL_MILESTONE > before // LEVEL_MILESTONE:
-                lines.append(f"🌸 **{discord.utils.escape_markdown(reward.name)}** atteint le "
-                             f"**niveau {after // LEVEL_MILESTONE * LEVEL_MILESTONE}** !")
-        if not lines:
-            return
-        channel = self.bot.get_channel(settings.rank_announce_channel_id)
-        if channel is None:
-            return
-        try:
-            await channel.send("\n".join(lines), allowed_mentions=discord.AllowedMentions.none())
-        except discord.HTTPException:
-            _logger.warning("annonce de palier impossible", exc_info=True)
 
 
 async def setup(bot: commands.Bot) -> None:

@@ -224,6 +224,7 @@ class FoesMixin:
             if p["absorbed_by"] == E["i"] and p["hp"] > 0:
                 p["absorbed"] = False
                 p["absorbed_by"] = None
+                self._emit("release", self.pk(p), source=f"e{E['i']}")
         if self.charm_foe is E and self.charmed_id is not None:
             freed = self._charmed_member()
             if freed is not None:

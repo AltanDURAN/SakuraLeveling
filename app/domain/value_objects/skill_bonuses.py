@@ -1,6 +1,12 @@
+import math
 from dataclasses import dataclass
 
 from app.domain.value_objects.stats import Stats
+
+
+def _half_up(value: float) -> int:
+    """2,5 → 3 (le `round` de Python donnerait 2)."""
+    return int(math.floor(value + 0.5))
 
 
 @dataclass
@@ -26,13 +32,13 @@ class SkillBonuses:
     atk_percent: float = 0.0
     def_percent: float = 0.0
     hp_max_percent: float = 0.0
-    crit_chance_flat: int = 0
-    crit_damage_flat: int = 0
-    dodge_flat: int = 0
+    crit_chance_flat: float = 0
+    crit_damage_flat: float = 0
+    dodge_flat: float = 0
     speed_flat: float = 0  # 0,5 par case de vitesse : tronquée sur la stat finale
-    hp_regeneration_flat: int = 0
-    mana_max_flat: int = 0
-    mana_regeneration_flat: int = 0
+    hp_regeneration_flat: float = 0
+    mana_max_flat: float = 0
+    mana_regeneration_flat: float = 0
     xp_drop_percent: float = 0.0
     gold_drop_percent: float = 0.0
     drop_rate_multiplier: float = 1.0
@@ -65,9 +71,11 @@ class SkillBonuses:
         new_crit_damage = stats.crit_damage + self.crit_damage_flat
         new_dodge = stats.dodge + self.dodge_flat
         new_speed = int(stats.speed + self.speed_flat)
-        new_hp_regen = stats.hp_regeneration + self.hp_regeneration_flat
-        new_mana_max = stats.mana_max + self.mana_max_flat
-        new_mana_regen = stats.mana_regeneration + self.mana_regeneration_flat
+        # Demi-valeurs depuis le 03/12/2026 (cases à 3 paliers : +2,5 de
+        # régénération par palier) : arrondies ici, ces stats restent entières.
+        new_hp_regen = _half_up(stats.hp_regeneration + self.hp_regeneration_flat)
+        new_mana_max = _half_up(stats.mana_max + self.mana_max_flat)
+        new_mana_regen = _half_up(stats.mana_regeneration + self.mana_regeneration_flat)
 
         # Caps de cohérence (dupliqués pour ne pas dépendre de StatsService)
         new_crit_chance = min(new_crit_chance, 75)

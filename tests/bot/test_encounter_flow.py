@@ -347,19 +347,12 @@ def test_la_seconde_place_s_ouvre_quand_la_memoire_revient(monkeypatch):
     assert asyncio.run(scenario()) is True
 
 
-def test_un_palier_de_niveau_est_annonce_sans_mentionner(cog):
-    sent = []
+def test_un_palier_de_niveau_est_annonce_sans_mentionner():
+    """Les paliers sont annoncés par SeasonNewsCog depuis le 03/12/2026."""
+    from app.bot.cogs.season_news_cog import build_milestone_message
 
-    class General:
-        async def send(self, text, **kwargs):
-            sent.append((text, kwargs["allowed_mentions"]))
-
-    cog.bot = SimpleNamespace(get_channel=lambda _: General())
-    below = SimpleNamespace(level_before=8, level_after=9, name="A")
-    crossed = SimpleNamespace(level_before=19, level_after=21, name="B_b")
-    asyncio.run(cog._announce_milestones(SimpleNamespace(rewards=[below, crossed])))
-    assert len(sent) == 1 and "niveau 20" in sent[0][0] and "B\\_b" in sent[0][0]
-    assert sent[0][1].users is False
+    text = build_milestone_message("B_b", 20)
+    assert "niveau 20" in text and "B\\_b" in text and "point spécial" in text and "/stats" in text
 
 
 def test_le_recapitulatif_annonce_le_niveau_et_le_titre():

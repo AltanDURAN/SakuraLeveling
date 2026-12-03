@@ -130,21 +130,21 @@ class SkillTreeService:
                     case "hp_max_percent":
                         hp_max_percent += cumulative / 100.0
                     case "crit_chance_flat":
-                        crit_chance_flat += int(cumulative)
+                        crit_chance_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "crit_damage_flat":
-                        crit_damage_flat += int(cumulative)
+                        crit_damage_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "dodge_flat":
-                        dodge_flat += int(cumulative)
+                        dodge_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "speed_flat":
                         # Demi-points possibles (0,5 par case) : la vitesse
                         # FINALE est tronquée par StatsService.
                         speed_flat += float(cumulative)
                     case "hp_regeneration_flat":
-                        hp_regeneration_flat += int(cumulative)
+                        hp_regeneration_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "mana_max_flat":
-                        mana_max_flat += int(cumulative)
+                        mana_max_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "mana_regeneration_flat":
-                        mana_regeneration_flat += int(cumulative)
+                        mana_regeneration_flat += float(cumulative)   # demi-valeurs (paliers, 03/12/2026)
                     case "xp_drop_percent":
                         xp_drop_percent += cumulative / 100.0
                     case "gold_drop_percent":

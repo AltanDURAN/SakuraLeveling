@@ -310,14 +310,17 @@ class UseConsumableUseCase:
 
         if effect == tools.EFFECT_RESPEC:
             progression = profile.progression
+            from app.domain.services.special_points import spent as special_spent
+
             placed = (progression.points_attack or 0) + (progression.points_defense or 0) \
-                + (progression.points_max_hp or 0)
+                + (progression.points_max_hp or 0) + special_spent(getattr(progression, "special", None) or {})
             if not placed:
                 return fail("📜 Tu n'as aucun point de stats placé : le parchemin n'a pas servi.")
             if not self._consume(pid, item):
                 return fail(f"❌ Tu n'as pas de **{item.name}** en inventaire.")
             refunded = self.player_repository.reset_stat_points(pid)
-            return UseConsumableResult(True, f"📜 **{item.name}** : {refunded} point{'s' if refunded > 1 else ''} de stats repris. "
+            return UseConsumableResult(True, f"📜 **{item.name}** : {refunded} point{'s' if refunded > 1 else ''} de stats repris "
+                                             "(points spéciaux compris). "
                                              "Replace-les avec `/stats`.", item.name)
 
         if effect == tools.EFFECT_RESET_TREE:

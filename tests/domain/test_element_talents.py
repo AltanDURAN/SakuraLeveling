@@ -82,3 +82,17 @@ def test_prix_des_papiers():
     assert paper_price(1, prices) == 2000
     assert paper_price(5, prices) == 5000    # au-delà de la liste : dernier prix
     assert paper_price(8, prices) is None    # tout est découvert
+
+
+def test_un_talent_lu_donne_25_pourcent_d_essences_en_plus():
+    """03/12/2026, décision de l'auteur : la voyante rapporte, pas seulement
+    une information. Base 4, talent 5 : 6 sans lecture, 7,5 avec (moyenne)."""
+    import random as _random
+
+    from app.domain.services.element_talent_service import essence_gain
+
+    rng = _random.Random(3)
+    plain = sum(essence_gain(4, 5, rng) for _ in range(4000)) / 4000
+    read = sum(essence_gain(4, 5, rng, revealed=True) for _ in range(4000)) / 4000
+    assert abs(plain - 6) < 0.05 and abs(read - 7.5) < 0.05
+    assert essence_gain(4, 0, rng, revealed=True) == 0          # un élément mort le reste

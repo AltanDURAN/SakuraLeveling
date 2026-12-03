@@ -35,7 +35,9 @@ def _contrib(result, pid):
     (100, 40, 60, 0),     # sous 75 % : exactement l'ancien ATK − DEF
     (100, 75, 25, 0),     # pile au plafond : 25 % passent, rien ne revient
     (100, 100, 25, 25),   # ATK = DEF : 25 % passent, 25 reviennent
-    (100, 300, 25, 225),  # mur : toujours 25 %, le surplus revient
+    (100, 160, 25, 85),   # mur : toujours 25 %, le surplus revient
+    (100, 300, 25, 100),  # plafond (03/12/2026) : jamais plus que l'ATK du coup
+    (10, 50, 2, 10),      # le tank de la V1 contre un gobelin : 42 avant le plafond
     (1, 0, 1, 0),         # plancher absolu de 1
 ])
 def test_formule_unique(atk, dfn, dmg, recoil):
@@ -52,16 +54,16 @@ def test_epines_dix_pour_cent_de_contrecoup_en_plus():
 def test_le_contrecoup_ne_compte_pas_comme_une_action():
     random.seed(0)
     mob = build_mob(current_hp=10**6, max_hp=10**6, attack=100, defense=0, speed=10)
-    tank = _stats(hp=100_000, atk=1, dfn=300, speed=1)
+    tank = _stats(hp=100_000, atk=1, dfn=150, speed=1)
     result = PartyCombatService().fight_party_vs_mob([_member(1, tank)], mob, max_turns=10)
     hits = [t for t in result.turn_logs if "contrecoup" in t.mob_action]
     assert hits, "le tank renvoie le surplus de sa défense"
-    # 300 − 75 = 225 renvoyés par coup, dans la ligne du coup du monstre :
+    # 150 − 75 = 75 renvoyés par coup, dans la ligne du coup du monstre :
     # aucune entrée de journal ni action en plus.
-    assert all("🔁 225 en contrecoup" in t.mob_action for t in hits)
+    assert all("🔁 75 en contrecoup" in t.mob_action for t in hits)
     assert result.turns == len(result.turn_logs)
     # Hors contrecoup, le tank (ATK 1, vitesse 1) n'inflige presque rien.
-    assert 225 * len(hits) <= _contrib(result, 1).damage_dealt <= 225 * len(hits) + 2
+    assert 75 * len(hits) <= _contrib(result, 1).damage_dealt <= 75 * len(hits) + 2
 
 
 def test_le_contrecoup_ne_declenche_pas_d_effet():
@@ -105,10 +107,10 @@ def test_charme_meme_formule_contrecoup_compris():
     contributions = {1: type("C", (), {"damage_tanked": 0, "dodges": 0})(),
                      2: type("C", (), {"damage_tanked": 0, "dodges": 0})()}
     a = {"player_id": 1, "stats": _stats(atk=100), "hp": 1000, "max_hp": 1000, "shield": 0}
-    b = {"player_id": 2, "stats": _stats(dfn=200), "hp": 1000, "max_hp": 1000, "shield": 0}
+    b = {"player_id": 2, "stats": _stats(dfn=150), "hp": 1000, "max_hp": 1000, "shield": 0}
     dmg, _, dodged, recoil = svc._pvp_hit(a, b, contributions)
-    assert (dmg, dodged, recoil) == (25, False, 125)
-    assert a["hp"] == 1000 - 125
+    assert (dmg, dodged, recoil) == (25, False, 75)
+    assert a["hp"] == 1000 - 75
 
 
 # ---------------------------------------------------------------- aggro --
