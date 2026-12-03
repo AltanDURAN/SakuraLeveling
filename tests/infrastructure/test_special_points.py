@@ -26,8 +26,10 @@ def _player(session, discord_id=1, level=1):
 def _patch_session(monkeypatch, session, *modules):
     @contextmanager
     def fake(*_a, **_k):
+        # Comme la vraie : rien n'est validé en sortie. Ce qui n'est pas
+        # commité est annulé (le 03/12/2026, les marqueurs se perdaient).
         yield session
-        session.commit()
+        session.rollback()
     for module in modules:
         monkeypatch.setattr(module, "get_db_session", fake)
 

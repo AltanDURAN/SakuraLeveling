@@ -76,6 +76,7 @@ def mark_milestones(items: list[tuple[int, str, int]], extra: tuple[str, ...] = 
             repo.mark_announced(_special_key(season, pid, palier))
         for key in extra:
             repo.mark_announced(key)
+        session.commit()                   # la session ne valide pas seule
 
 
 def build_patch_embed(holders: list[tuple[str, int]]) -> discord.Embed:
@@ -126,6 +127,7 @@ def _refill(key: str) -> int:
     with get_db_session() as session:
         given = launch_week.refill(session)
         SeasonalRepository(session).mark_announced(key)
+        session.commit()
     return given
 
 

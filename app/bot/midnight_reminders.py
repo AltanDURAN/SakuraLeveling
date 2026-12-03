@@ -34,3 +34,4 @@ def due_key(name: str, now: datetime | None = None) -> str | None:
 def mark(key: str, channel_id: int | None = None, message_id: int | None = None) -> None:
     with get_db_session() as session:
         SeasonalRepository(session).mark_announced(key, channel_id, message_id)
+        session.commit()                   # la session ne valide pas seule
