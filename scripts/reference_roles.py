@@ -107,7 +107,7 @@ KITS: dict[str, list[dict]] = {
 }
 GEAR_PASSIVES: dict[str, list[str]] = {
     "dps": ["first_strike_crit", "double_strike", "rising_fury", "executioner"],
-    "tank": ["taunt_guard", "stone_skin", "thorns", "undying"],
+    "tank": ["taunt_guard", "stone_skin", "damned_aegis", "undying"],
     "support": ["healing_hands", "weakening_cry", "anti_heal", "blast_ward"],
     "general": ["double_strike", "stone_skin", "healing_hands", "rising_fury"],
 }

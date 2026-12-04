@@ -157,6 +157,15 @@ def gear_stats(base: dict | None, rarity: str, forge_level: int = 0) -> dict[str
     forge = 1 + FORGE_BONUS_PER_LEVEL * clamp_forge(forge_level)
     out: dict[str, float] = {}
     for key, value in base.items():
+        if isinstance(value, dict):
+            # Exception d'une pièce (04/12/2026, décision de l'auteur) : valeur
+            # FIXÉE par rareté, absente = 0 (Fendoir d'orage : Vitesse +2 au
+            # mythique seulement — aucune base de la courbe standard ne le donne).
+            fixed = value.get(rarity)
+            if isinstance(fixed, (int, float)) and not isinstance(fixed, bool) and fixed:
+                v = _round_secondary(key, fixed * forge) if key not in PRIMARY_KEYS else round(fixed * forge, 1)
+                out[key] = int(v) if float(v).is_integer() else v
+            continue
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             continue
         if key in PRIMARY_KEYS:

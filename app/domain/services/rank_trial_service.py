@@ -30,6 +30,12 @@ RAISE_POWER = ("Elle monte avec tes points de stats (`/stats`), ton équipement 
                "(`/equipement`, forge de Sorn) et ton arbre (`/arbre`).")
 
 
+#: Refus d'une épreuve fermée (texte joueur).
+CLOSED_REASON = ("Le gardien du rang {rank} n'ouvre pas encore sa porte : la zone qui "
+                 "t'attend derrière se prépare. Elle ouvrira avec une prochaine mise à jour, "
+                 "d'ici là, continue de te renforcer.")
+
+
 #: Ce que chaque rôle doit faire face au gardien (texte joueur).
 ROLE_GOALS: dict[str, str] = {
     "dps": "inflige {n} dégâts en 40 secondes — il ne riposte pas",
@@ -54,6 +60,9 @@ class RankTrial:
     #: Score requis par rôle (« dps », « tank », « soutien ») ; un rôle absent
     #: ou à 0 n'est pas proposé à ce rang (ex. Soutien avant de savoir soigner).
     thresholds: dict = None
+    #: Épreuve FERMÉE pour l'instant (`closed_ranks` de rank_trials.json) : la
+    #: zone qu'elle ouvre n'est pas prête (rang B, 04/12/2026, décision de l'auteur).
+    closed: bool = False
 
     def roles(self) -> list[str]:
         """Rôles proposés à ce rang, dans l'ordre DPS, Tank, Soutien."""
@@ -114,6 +123,12 @@ class RankTrialService:
         if trial is None:
             return TrialEligibility(
                 trial=None, current_rank=current_rank, power=power,
+            )
+
+        if trial.closed:
+            return TrialEligibility(
+                trial=trial, current_rank=current_rank, power=power,
+                blocked_reason=CLOSED_REASON.format(rank=trial.rank),
             )
 
         if on_cooldown_until:

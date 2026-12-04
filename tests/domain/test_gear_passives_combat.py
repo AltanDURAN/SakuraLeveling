@@ -95,7 +95,7 @@ def test_perce_armure_ignore_quinze_pour_cent_de_defense():
 
 def test_executeur_sous_cinquante_pour_cent():
     m = mob(max_hp=100_000, current_hp=40_000)
-    assert dealt(fight([member()], m, {1: gear("executioner")}, max_turns=1)) == round(90 * 1.2)
+    assert dealt(fight([member()], m, {1: gear("executioner")}, max_turns=1)) == round(90 * 1.25)   # +25 % (04/12/2026)
     healthy = mob()
     assert dealt(fight([member()], healthy, {1: gear("executioner")}, max_turns=1)) == 90
 
@@ -111,7 +111,7 @@ def test_fureur_montante_plafonnee():
     hits = [int(a.split("inflige ")[1].split()[0]) for t in res.turn_logs
             for a in t.player_actions if "inflige" in a]
     assert hits[0] == 90 and hits[1] == 91           # +1 % d'ATK
-    assert max(hits) == 120 - 10                      # plafond +20 %
+    assert max(hits) == 125 - 10                      # plafond +25 % (04/12/2026)
 
 
 def test_puissance_elementaire():
@@ -119,7 +119,16 @@ def test_puissance_elementaire():
     base = dealt(fight([member()], mob(), {1: gear()}, max_turns=1,
                        elemental_mult_by_player={1: 1.3}))
     boosted = dealt(fight([member()], mob(), p, max_turns=1, elemental_mult_by_player={1: 1.3}))
-    assert boosted == round(base * 1.10)
+    assert boosted == round(base * 1.20)              # +20 % (04/12/2026)
+
+
+def test_puissance_elementaire_resiste_aussi():
+    # 04/12/2026 (décision de l'auteur) : −20 % des dégâts élémentaires reçus.
+    m = mob(speed=100, attack=300)
+    plain = fight([member(speed=1)], m, max_turns=1, incoming_elemental_mult_by_player={1: 1.5})
+    res = fight([member(speed=1)], m, {1: gear("elemental_power")}, max_turns=1,
+                incoming_elemental_mult_by_player={1: 1.5})
+    assert tanked_hp(res) == round(tanked_hp(plain) * 0.80)
 
 
 def test_coup_double_environ_dix_pour_cent():
@@ -144,7 +153,7 @@ def test_bandelettes_reduisent_les_critiques_recus():
     m = mob(crit_chance=100, crit_damage=200, speed=100)
     with_ = fight([member(speed=1)], m, {1: gear("crit_ward")}, max_turns=1)
     without = fight([member(speed=1)], m, max_turns=1)
-    assert tanked_hp(with_) == round(tanked_hp(without) * 0.75)
+    assert tanked_hp(with_) == round(tanked_hp(without) * 0.50)   # −50 % (04/12/2026)
 
 
 def test_peau_de_pierre_fait_monter_la_defense():
@@ -152,16 +161,32 @@ def test_peau_de_pierre_fait_monter_la_defense():
                 {1: gear("stone_skin")}, max_turns=40)
     hits = [int(x.split("−")[1].split()[0]) for t in res.turn_logs
             for x in t.mob_action.split(" · ") if "−" in x]
-    assert hits[0] == 200 and hits[1] == 199 and min(hits) == 300 - 120   # DEF +20 % max
+    assert hits[0] == 200 and hits[1] == 199 and min(hits) == 300 - 125   # DEF +25 % max (04/12/2026)
 
 
-def test_epines_augmentent_le_contrecoup_de_dix_pour_cent():
-    # DEF 325 contre ATK 300 : 325 − 75 % × 300 = 100 de contrecoup, 110 avec Épines.
-    plain = fight([member(speed=1, defense=325)], mob(speed=100, attack=300), max_turns=3)
-    assert "🔁 100 en contrecoup" in logs(plain)
-    res = fight([member(speed=1, defense=325)], mob(speed=100, attack=300),
-                {1: gear("thorns")}, max_turns=3)
-    assert "🔁 110 en contrecoup" in logs(res) and dealt(res) >= 110
+def test_rempart_du_damne_double_la_defense_contre_la_premiere_attaque():
+    # 04/12/2026 (Égide du Damné, remplace Épines) : DEF 100 → 200 contre le
+    # premier coup (ATK 300 : 100 puis 200 de dégâts), puis normale.
+    m = mob(speed=100, attack=300)
+    res = fight([member(speed=1, defense=100, max_hp=100_000)], m, {1: gear("damned_aegis")}, max_turns=3)
+    hits = [int(x.split("−")[1].split()[0]) for t in res.turn_logs
+            for x in t.mob_action.split(" · ") if "−" in x]
+    assert hits[:2] == [100, 200]
+
+
+def test_premiere_attaque_un_seul_passif_dans_l_ordre():
+    # Pas de l'ombre > Garde de l'exil > Rempart du Damné (décision de l'auteur, 04/12/2026).
+    m = mob(speed=100, attack=300)
+    all3 = gear("shadow_step", "first_hit_ward", "damned_aegis")
+    res = fight([member(speed=1, defense=100, max_hp=100_000)], m, {1: all3}, max_turns=2)
+    hits = [x for t in res.turn_logs for x in t.mob_action.split(" · ")]
+    # 1re esquivée ; la 2e ni gardée ni doublée, juste −25 % (Pas de l'ombre après une esquive).
+    assert "esquive" in hits[0] and "−150" in hits[1]
+    two = gear("first_hit_ward", "damned_aegis")
+    member_ = member(speed=1, defense=100, max_hp=100_000)
+    member_["current_hp"] = 50_000
+    res = fight([member_], m, {1: two}, max_turns=2)
+    assert res.contributions[0].final_hp == 50_000 + 100 - 200   # garde : soin de 50 % de 200, puis coup plein
 
 
 def test_riposte_environ_dix_pour_cent():
@@ -196,7 +221,7 @@ def test_pare_souffle_divise_les_degats_de_zone():
     m = mob(speed=100)
     with_ = fight(party, m, {1: gear("blast_ward")}, max_turns=1, mob_abilities={"aoe": {}})
     without = fight(party, m, max_turns=1, mob_abilities={"aoe": {}})
-    assert tanked_hp(with_, 1) == round(tanked_hp(without, 1) * 0.5)
+    assert tanked_hp(with_, 1) == round(tanked_hp(without, 1) * 0.35)   # −65 % (04/12/2026)
     assert tanked_hp(with_, 2) == tanked_hp(without, 2)
 
 
@@ -230,8 +255,8 @@ def test_cri_affaiblissant_non_cumulable():
     one = fight(party, mob(speed=100, attack=220), {1: gear("weakening_cry")}, max_turns=1)
     two = fight(party, mob(speed=100, attack=220),
                 {1: gear("weakening_cry"), 2: gear("weakening_cry")}, max_turns=1)
-    assert tanked_hp(one, 1) + tanked_hp(one, 2) == 209 - 20
-    assert tanked_hp(two, 1) + tanked_hp(two, 2) == 209 - 20   # pas −10 %
+    assert tanked_hp(one, 1) + tanked_hp(one, 2) == 187 - 20   # −15 % (04/12/2026)
+    assert tanked_hp(two, 1) + tanked_hp(two, 2) == 187 - 20   # pas −30 %
 
 
 def test_anti_soin_divise_le_soin_du_chaman():
@@ -246,5 +271,5 @@ def test_mains_guerisseuses_frappent_l_ennemi():
     party = [member(1, attack=100, speed=10), member(2, speed=1)]
     party[1]["current_hp"] = 100
     res = fight(party, mob(speed=1), {1: healer}, max_turns=1)
-    # Soin de base 50 % de l'ATK, +10 % ⇒ 55 PV ; 10 % frappent le monstre.
-    assert dealt(res, 1) == round(55 * 0.10)
+    # Soin de base 50 % de l'ATK, +10 % ⇒ 55 PV ; 50 % frappent le monstre (04/12/2026).
+    assert dealt(res, 1) == round(55 * 0.50)

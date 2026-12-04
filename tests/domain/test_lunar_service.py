@@ -90,8 +90,12 @@ def test_la_puissance_annoncee_est_celle_du_score_affiche():
                 guess = ls.stat_factor(m["max_hp"] * pack, m["defense"], power)
                 f = ls.fit_power(lambda x: score(m, pack * x), power, guess)
                 # Au plus 2 % d'écart : l'ATK monte par points entiers (ATK 8 du slime…).
+                # Un monstre à très petite ATK et grosse DEF (golem de mousse, ATK 10,
+                # DEF 170 depuis le 04/12/2026) : ses PV pèsent peu, et un point d'ATK
+                # vaut ~1/ATK du score — l'écart ne descend pas sous ce pas.
                 gap = abs(score(m, pack * f) - power * score(m, pack))
-                assert gap <= max(power, 0.02 * power * score(m, pack)), (m["code"], power, pack, gap)
+                step = power * score(m, pack) / max(1, m["attack"] * pack * f)
+                assert gap <= max(power, 0.02 * power * score(m, pack), step), (m["code"], power, pack, gap)
         # Défense lunaire relevée : elle compte dans la puissance annoncée.
         f = ls.stat_factor(m["max_hp"], m["defense"], 3, defense_factor=2)
         assert abs(score(m, f, 2) / score(m, 1) / 3 - 1) < 0.03 or f == 1.0

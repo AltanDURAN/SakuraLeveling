@@ -104,21 +104,22 @@ def test_opening_strike_is_priority_and_always_crit():
 
 def test_opening_kill_streak_escalates_then_stops():
     svc = PartyCombatService()
-    # attack 100, crit ×2. Strikes : ×1=200, ×2=400, ×3=600 (dégâts).
+    # attack 100, crit ×2, SUPER-critique (crit compté deux fois, 04/12/2026) :
+    # ×1=400, ×2=800, ×4=1600 (dégâts).
     # Mob à 1 PV : le survivant (P3, rapide) le tue juste après l'ouverture,
     # ce qui isole la mécanique de série (pas de combat normal prolongé).
     mob = _mob(hp=1, attack=100, crit_damage=200, speed=1)
     party = [
-        _player(1, hp=150, attack=1, speed=1),        # + faible → strike1 (200) tue
-        _player(2, hp=350, attack=1, speed=1),        # strike2 (400) tue
-        _player(3, hp=5000, attack=999, speed=99),    # strike3 (600) NE tue pas → stop
+        _player(1, hp=150, attack=1, speed=1),        # + faible → strike1 (400) tue
+        _player(2, hp=750, attack=1, speed=1),        # strike2 (800) tue
+        _player(3, hp=5000, attack=999, speed=99),    # strike3 (1600) NE tue pas → stop
     ]
     r = svc.fight_party_vs_mob(party=party, mob=mob, mob_abilities=ASSASSIN)
 
     assert _contrib(r, 1).survived is False   # exécuté (le + faible en 1er)
     assert _contrib(r, 2).survived is False   # exécuté en série (×2)
-    # P3 a encaissé le 3e coup (600) mais survit (5000) → la série s'arrête.
-    assert _contrib(r, 3).final_hp == 5000 - 600
+    # P3 a encaissé le 3e coup (1600) mais survit (5000) → la série s'arrête.
+    assert _contrib(r, 3).final_hp == 5000 - 1600
     assert _contrib(r, 3).survived is True
 
 
@@ -130,7 +131,7 @@ def test_opening_targets_weakest_first():
     party = [_player(1, hp=5000, attack=999, speed=99), _player(2, hp=150, attack=1, speed=1)]
     r = svc.fight_party_vs_mob(party=party, mob=mob, mob_abilities=ASSASSIN)
     assert _contrib(r, 2).survived is False
-    assert _contrib(r, 1).final_hp == 5000 - 400   # seulement le strike2 (×2) encaissé
+    assert _contrib(r, 1).final_hp == 5000 - 800   # seulement le strike2 (×2, super-critique) encaissé
 
 
 CHARM = {"charm": {}}

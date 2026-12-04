@@ -111,9 +111,14 @@ def _quantile(scores: list[int]) -> int:
 BUILDS = ("dps", "tank", "support", "general")
 
 
+#: Seuils de puissance relevés de 10 % le 04/12/2026 (décision de l'auteur : « augmente
+#: un peu les paliers ») — les premiers joueurs de la saison 1 passaient les rangs vite.
+GATE_MARGIN = 1.10
+
+
 def calibrate(rank: str, level: int) -> dict:
     roles = _roles()
-    gate = roles.gate_power(level)
+    gate = round(roles.gate_power(level) * GATE_MARGIN)
     at = {b: gate_level(b, gate, level) for b in BUILDS}
     at["general"] = level
     thresholds = {}
@@ -149,6 +154,7 @@ def main() -> None:
         trials.append(entry)
 
     if write:
+        previous = json.loads(CONTENT.read_text(encoding="utf-8")) if CONTENT.exists() else {}
         payload = {
             "_comment": (
                 "Épreuves de rang. `required_power` ouvre l'épreuve ; le joueur choisit "
@@ -156,9 +162,11 @@ def main() -> None:
                 "(mêmes épreuves que /defi, au niveau `level` du rang). Calibré par "
                 "simulation (scripts/calibrate_rank_trials.py) : le spécialiste qui vient "
                 "d'atteindre le seuil réussit environ deux fois sur trois. "
-                "`retry_cooldown_minutes` = attente après un échec (10 min depuis le 03/12/2026)."
+                "`retry_cooldown_minutes` = attente après un échec (10 min depuis le 03/12/2026). "
+                "`closed_ranks` = épreuves fermées pour l'instant (zone pas prête)."
             ),
             "retry_cooldown_minutes": 10,
+            "closed_ranks": previous.get("closed_ranks", []),
             "trials": trials,
         }
         CONTENT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

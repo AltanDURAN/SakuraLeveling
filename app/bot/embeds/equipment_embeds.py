@@ -29,7 +29,7 @@ def _format_stat_bonuses(stat_bonuses: dict | None) -> str:
     parts = [
         f"+{value} {short_labels.get(key, key)}"
         for key, value in stat_bonuses.items()
-        if value
+        if value and isinstance(value, (int, float)) and not isinstance(value, bool)
     ]
     return " · ".join(parts)
 

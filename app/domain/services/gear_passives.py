@@ -10,6 +10,10 @@ Règles de cumul (décidées avec l'auteur) :
   • effets « UNE FOIS PAR COMBAT » (annuler la 1re attaque, ténacité,
     résurrection) : une fois par joueur et par combat, même si l'arbre de
     compétences donne le même effet ;
+  • PREMIÈRE ATTAQUE REÇUE (04/12/2026, décision de l'auteur) : un seul
+    passif la traite, dans cet ordre — Pas de l'ombre (esquive), puis Garde
+    de l'exil (annulée, soigne de 50 %), puis Rempart du Damné (défense
+    doublée) ;
   • effets CROISSANTS en combat : plafonnés ;
   • pas de RÉACTION EN CHAÎNE : une contre-attaque ou une double attaque ne
     déclenche jamais un autre de ces effets ;
@@ -47,47 +51,50 @@ PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
     GearPassive("armor_pierce", "Perce-armure",
                 "Tes coups ignorent 15 % de la défense ennemie.", "offense"),
     GearPassive("healing_hands", "Mains guérisseuses",
-                "Tes soins donnés sont augmentés de 10 %, et 10 % des soins que tu "
-                "donnes à un allié frappent aussi l'ennemi.", "support"),
+                "Les soins que tu donnes et que tu reçois sont augmentés de 10 %, et "
+                "chaque soin que tu donnes à un allié inflige à l'ennemi 50 % des PV "
+                "rendus.", "support"),
     GearPassive("executioner", "Exécuteur",
-                "+20 % de dégâts contre un ennemi sous 50 % de ses PV.", "offense"),
+                "+25 % de dégâts contre un ennemi sous 50 % de ses PV.", "offense"),
     GearPassive("double_strike", "Coup double",
                 "10 % de chance d'attaquer deux fois d'affilée.", "offense"),
     GearPassive("boss_slayer", "Tueur de boss",
                 "+15 % de dégâts contre les boss.", "offense"),
     GearPassive("rising_fury", "Fureur montante",
-                "Chaque attaque augmente ton attaque de 1 % pour le combat (max +20 %).", "offense"),
-    GearPassive("thorns", "Épines",
-                "Ton contrecoup est augmenté de 10 % (la défense qui dépasse 75 % de "
-                "l'attaque adverse revient à l'attaquant en dégâts).", "defense"),
+                "Chaque attaque augmente ton attaque de 1 % pour le combat (max +25 %).", "offense"),
+    GearPassive("damned_aegis", "Rempart du Damné",
+                "Ta défense est doublée contre la première attaque que tu reçois.", "defense"),
     GearPassive("stone_skin", "Peau de pierre",
-                "Chaque coup subi augmente ta défense de 1 % pour le combat (max +20 %).", "defense"),
+                "Chaque coup subi augmente ta défense de 1 % pour le combat (max +25 %).", "defense"),
     GearPassive("counter_attack", "Riposte",
                 "10 % de chance de contre-attaquer à chaque coup subi.", "defense"),
     GearPassive("undying", "Revenant",
                 "La première fois que tu meurs, tu reviens à la vie avec 50 % de tes PV.", "defense"),
     GearPassive("crit_ward", "Bandelettes protectrices",
-                "Les dégâts critiques que tu reçois sont réduits de 25 %.", "defense"),
+                "Les dégâts critiques que tu reçois sont réduits de 50 %.", "defense"),
     GearPassive("shadow_step", "Pas de l'ombre",
-                "Après une esquive : ta prochaine action fait 10 % de plus, et le "
-                "prochain coup que tu reçois 10 % de moins.", "defense"),
+                "Tu esquives la première attaque que tu reçois. Après chaque esquive : "
+                "ta prochaine action fait 25 % de plus, et le prochain coup que tu "
+                "reçois 25 % de moins.", "defense"),
     GearPassive("first_hit_ward", "Garde de l'exil",
-                "La première attaque que tu reçois est annulée.", "defense"),
+                "La première attaque que tu reçois ne t'inflige aucun dégât et te soigne "
+                "de 50 % des dégâts qu'elle t'aurait infligés.", "defense"),
     GearPassive("anti_heal", "Anti-soin",
-                "Les soins de l'ennemi sont divisés par deux.", "enemy"),
+                "Les soins de l'ennemi sont divisés par cinq.", "enemy"),
     GearPassive("taunt_guard", "Défi",
                 "Tu commences le combat en provocation, et tu subis 15 % de dégâts "
                 "en moins tant qu'elle dure.", "defense"),
     GearPassive("weakening_cry", "Cri affaiblissant",
-                "L'attaque de l'ennemi est réduite de 5 %.", "enemy"),
+                "L'attaque de l'ennemi est réduite de 15 %.", "enemy"),
     GearPassive("lucky_find", "Trouvaille",
                 "Tes chances de butin d'équipement sont augmentées de 10 % "
                 "(1 % devient 1,1 %), pour les raretés INFÉRIEURES à celle de "
                 "cette pièce — jamais pour le mythique.", "economy"),
     GearPassive("blast_ward", "Pare-souffle",
-                "Les dégâts de zone que tu reçois sont réduits de 50 %.", "defense"),
+                "Les dégâts de zone que tu reçois sont réduits de 65 %.", "defense"),
     GearPassive("elemental_power", "Puissance élémentaire",
-                "Tes dégâts élémentaires sont augmentés de 10 %.", "offense"),
+                "Tes dégâts élémentaires sont augmentés de 20 %, et les dégâts "
+                "élémentaires que tu reçois réduits de 20 %.", "offense"),
     GearPassive("essence_hunter", "Chasseur d'essences",
                 "Chaque monstre tué te donne 1 essence de plus de son élément.", "economy"),
     GearPassive("tenacity", "Ténacité",
@@ -98,12 +105,12 @@ PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
     # fort, plus son passif reprend SA mécanique ; l'élite a une signature.
     # Sanctuaire primordial (C)
     GearPassive("pack_instinct", "Instinct de meute",
-                "+3 % de dégâts par allié encore debout (max +9 %).", "offense"),
+                "+3 % de dégâts par allié encore debout (max +15 %).", "offense"),
     GearPassive("kind_antlers", "Ramure bienveillante",
                 "Tout le groupe reçoit 15 % de soins en plus (une seule ramure par groupe).", "support"),
     GearPassive("root_venom", "Sève vénéneuse",
                 "Tes coups empoisonnent l'ennemi : 1 % de ses PV max à chacune de ses "
-                "actions pendant 3 actions, au plus 25 % de ton attaque (non cumulable).", "enemy"),
+                "actions pendant 3 actions, au plus 50 % de ton attaque (non cumulable).", "enemy"),
     GearPassive("crushing_paw", "Coup de patte brisant",
                 "Chaque coup réduit la défense de l'ennemi de 3 % pour le combat (max −15 %, "
                 "non cumulable).", "enemy"),

@@ -7,11 +7,23 @@ du combat en cours vit sur l'instance (une par combat)."""
 
 import random
 
-from app.domain.services.damage_formula import resolve_hit, thorns_recoil
+from app.domain.services.damage_formula import resolve_hit
 from app.domain.value_objects.stats import Stats
 
 
-from app.domain.services.party_combat_rules import ROOT_VENOM_ATK_CAP_PCT, ROOT_VENOM_PCT
+from app.domain.services.party_combat_rules import (
+    BLAST_WARD_PCT,
+    CRIT_WARD_PCT,
+    ELEMENTAL_POWER_PCT,
+    EXECUTIONER_PCT,
+    EXILE_WARD_HEAL_PCT,
+    PACK_INSTINCT_MAX_ALLIES,
+    RISING_FURY_MAX,
+    ROOT_VENOM_ATK_CAP_PCT,
+    ROOT_VENOM_PCT,
+    SHADOW_STEP_PCT,
+    STONE_SKIN_MAX,
+)
 
 
 class StrikeMixin:
@@ -43,7 +55,7 @@ class StrikeMixin:
         mob = E["mob"]
         raw_attack = stats.attack
         if mine.has("rising_fury") and player["fury"]:
-            raw_attack = int(raw_attack * (1 + min(20, player["fury"]) / 100))
+            raw_attack = int(raw_attack * (1 + min(RISING_FURY_MAX, player["fury"]) / 100))
         if mine.has("lunar_rage") and player["hp"] < player["max_hp"] * 0.5:
             raw_attack = round(raw_attack * 1.15)   # Rage lunaire
         crit = False
@@ -87,6 +99,9 @@ class StrikeMixin:
         elem_mult = E["out"].get(player["player_id"], 1.0)
         if elem_mult != 1.0:
             damage = max(1, round(damage * elem_mult))
+        resist = (E["ab"].get("seasoned") or {}).get("elemental_resist", 0)
+        if resist and elem_mult > 1.0:   # aguerri : résiste aux dégâts élémentaires
+            damage = max(1, round(damage * (1 - resist / 100)))
 
         aura = self._aura_pct()
         if aura:  # Soigneur dans l'équipe
@@ -94,19 +109,19 @@ class StrikeMixin:
         if mine.damage_dealt_pct:  # Titan
             damage = max(1, round(damage * (1 + mine.damage_dealt_pct / 100)))
         if mine.has("elemental_power") and elem_mult > 1.0:
-            damage = max(1, round(damage * 1.10))
+            damage = max(1, round(damage * (1 + ELEMENTAL_POWER_PCT / 100)))
         if mine.has("executioner") and E["hp"] < E["max_hp"] * 0.5:
-            damage = max(1, round(damage * 1.20))
+            damage = max(1, round(damage * (1 + EXECUTIONER_PCT / 100)))
         if mine.has("boss_slayer") and E["is_boss"]:
             damage = max(1, round(damage * 1.15))
-        if mine.has("pack_instinct"):   # Instinct de meute : +3 % par allié debout (max 3)
-            allies = min(3, self._living_allies(player))
+        if mine.has("pack_instinct"):   # Instinct de meute : +3 % par allié debout (max +15 %)
+            allies = min(PACK_INSTINCT_MAX_ALLIES, self._living_allies(player))
             if allies:
                 damage = max(1, round(damage * (1 + 0.03 * allies)))
         if mine.has("ambush") and not E["acted"]:   # Embuscade
             damage = max(1, round(damage * 1.25))
-        if player["shadow"]:  # Pas de l'ombre : prochaine action +10 %
-            damage = max(1, round(damage * 1.10))
+        if player["shadow"]:  # Pas de l'ombre : prochaine action +25 %
+            damage = max(1, round(damage * (1 + SHADOW_STEP_PCT / 100)))
             player["shadow"] = False
 
         damage = self._guarded(E, damage)     # boss protégé par ses gardes
@@ -271,10 +286,24 @@ class StrikeMixin:
         tstats: Stats = target["stats"]
         gear = self._p(target)
 
+        # Première attaque reçue (04/12/2026, décision de l'auteur) : UN seul
+        # passif la traite, dans cet ordre — Pas de l'ombre (esquivée), Garde
+        # de l'exil (annulée, soigne de 50 %), Rempart du Damné (DEF ×2).
+        first = not target.get("first_hit_taken")
+        target["first_hit_taken"] = True
+        first_effect = None
+        if first:
+            if gear.has("shadow_step") and can_dodge:
+                first_effect = "shadow"
+            elif gear.has("first_hit_ward"):
+                first_effect = "ward"         # le mana est payé si le coup arrive
+            elif gear.has("damned_aegis"):
+                first_effect = "aegis"
+
         dodge = tstats.dodge
         if gear.has("night_flight") and target["hp"] > target["max_hp"] * 0.5:
             dodge += 5   # Vol nocturne
-        if can_dodge and dodge > 0 and random.random() < (dodge / 100):
+        if first_effect == "shadow" or (can_dodge and dodge > 0 and random.random() < (dodge / 100)):
             contributions[target["player_id"]].dodges += 1
             if gear.has("shadow_step"):
                 target["shadow"] = True
@@ -282,13 +311,8 @@ class StrikeMixin:
             if gear.has("bloody_waltz"):
                 target["waltz"] = True
             return 0, False, True
-
-        # Garde de l'exil : la première attaque reçue est annulée.
-        if gear.has("first_hit_ward") and not target.get("warded"):
-            target["warded"] = True
-            if self._spend(target, "first_hit_ward"):
-                target["_ward"] = True
-                return 0, False, False
+        if first_effect == "ward" and not self._spend(target, "first_hit_ward"):
+            first_effect = "aegis" if gear.has("damned_aegis") else None   # réserve vide
         # Échos du vide : l'écho absorbe le coup suivant.
         if target.get("void_ward"):
             target["void_ward"] = False
@@ -305,11 +329,16 @@ class StrikeMixin:
 
         defense = tstats.defense
         if gear.has("stone_skin") and target.get("stone"):
-            defense = round(defense * (1 + min(20, target["stone"]) / 100))
+            defense = round(defense * (1 + min(STONE_SKIN_MAX, target["stone"]) / 100))
         if target.get("armor_break"):
             defense = round(defense * (1 - target["armor_break"] / 100))
+        pierce = getattr(self, "_mob_pierce", {}).get(mob.code, 0)
+        if pierce:   # aguerri : ignore une part de l'armure
+            defense = round(defense * (1 - pierce / 100))
+        if first_effect == "aegis":   # Rempart du Damné
+            defense *= 2
         after_defense, recoil = resolve_hit(raw_attack, defense)
-        target["_recoil"] = thorns_recoil(recoil, gear.has("thorns"))
+        target["_recoil"] = recoil
         if gear.has("stone_skin"):
             target["stone"] = target.get("stone", 0) + 1
 
@@ -327,12 +356,14 @@ class StrikeMixin:
 
         if mob_damage > 0:
             mult = 1.0
+            if gear.has("elemental_power") and incoming_mult > 1.0:
+                mult *= 1 - ELEMENTAL_POWER_PCT / 100   # Puissance élémentaire : résistance
             if crit and gear.has("crit_ward"):
-                mult *= 0.75
+                mult *= 1 - CRIT_WARD_PCT / 100
             if is_aoe and gear.has("blast_ward"):
-                mult *= 0.50
+                mult *= 1 - BLAST_WARD_PCT / 100
             if target.get("shadow_guard"):
-                mult *= 0.90
+                mult *= 1 - SHADOW_STEP_PCT / 100
                 target["shadow_guard"] = False
             if target.get("taunt_guard"):  # Défi : −15 % tant que la provocation dure
                 mult *= 0.85
@@ -342,6 +373,17 @@ class StrikeMixin:
                 mob_damage = max(1, round(mob_damage * mult))
 
         mob_damage = self._reduced(target, mob_damage) if mob_damage > 0 else 0
+
+        # Garde de l'exil : aucun dégât, et soigne de 50 % de ceux du coup
+        # (ni contrecoup : le coup n'a pas porté).
+        if first_effect == "ward":
+            target["_recoil"] = 0
+            target["_ward"] = True
+            mended = min(target["max_hp"] - target["hp"], round(mob_damage * EXILE_WARD_HEAL_PCT / 100))
+            if mended > 0:
+                target["hp"] += mended
+                self._emit("heal", self.pk(target), mended, source=self.pk(target))
+            return 0, False, False
 
         # Rempart : un allié encaisse une part du coup à la place de la cible.
         guard = self._guardian_for(target)
@@ -382,6 +424,5 @@ class StrikeMixin:
         dmg = self._reduced(target, dmg)
         dmg = self._apply_player_damage(target, dmg)
         contributions[target["player_id"]].damage_tanked += raw
-        recoil = thorns_recoil(recoil, self._p(target).has("thorns"))
         taken = self._apply_player_damage(attacker, recoil, use_shield=False) if recoil else 0
         return dmg, crit, False, taken

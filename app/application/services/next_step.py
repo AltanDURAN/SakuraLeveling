@@ -54,7 +54,7 @@ def _trial_ready(session, profile) -> str | None:
 
         ranks = ("F", "E", "D", "C", "B", "A", "S", "SS", "SSS")
         trial = RankTrialService(list_trials(), ranks).trial_for(profile.player.earned_rank or "F")
-        if trial is None:
+        if trial is None or trial.closed:
             return None
         cooldown = CooldownRepository(session).get_by_player_and_action(profile.player.id, "rank_trial")
         if cooldown is not None and cooldown.next_available_at.replace(

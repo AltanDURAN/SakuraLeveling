@@ -34,10 +34,27 @@ THREAT_DEF_WEIGHT = 25
 THREAT_EXPONENT = 3
 
 #: Sève vénéneuse : le poison d'un tour vaut 1 % des PV max de l'ennemi,
-#: plafonné à 25 % de l'ATK du porteur — sans plafond, contre un boss ou une
-#: élite à ×20 PV, il frappait plus fort que le porteur lui-même.
+#: plafonné à 50 % de l'ATK du porteur (25 % avant le 04/12/2026, décision de
+#: l'auteur) — sans plafond, contre un boss ou une élite à ×20 PV, il frappait
+#: plus fort que le porteur lui-même.
 ROOT_VENOM_PCT = 1
-ROOT_VENOM_ATK_CAP_PCT = 25
+ROOT_VENOM_ATK_CAP_PCT = 50
+
+#: Passifs d'équipement, valeurs du 04/12/2026 (rééquilibrage de l'auteur,
+#: monstre par monstre) — cf. `gear_passives` pour les textes.
+EXECUTIONER_PCT = 25          # Exécuteur (20 avant)
+RISING_FURY_MAX = 25          # Fureur montante (+20 % max avant)
+STONE_SKIN_MAX = 25           # Peau de pierre (+20 % max avant)
+CRIT_WARD_PCT = 50            # Bandelettes protectrices (25 avant)
+BLAST_WARD_PCT = 65           # Pare-souffle (50 avant)
+SHADOW_STEP_PCT = 25          # Pas de l'ombre (10 avant), + esquive de la 1re attaque
+ELEMENTAL_POWER_PCT = 20      # Puissance élémentaire : dégâts ET résistance (10 % de dégâts avant)
+PACK_INSTINCT_MAX_ALLIES = 5  # Instinct de meute : +3 % par allié, max +15 % (+9 % avant)
+EXILE_WARD_HEAL_PCT = 50      # Garde de l'exil : soin = 50 % des dégâts annulés
+WEAKENING_CRY_PCT = 15        # Cri affaiblissant (5 avant), un seul par combat
+ANTI_HEAL_DIVISOR = 5         # Anti-soin : soins de l'ennemi ÷5 (÷2 avant)
+HEALING_HANDS_PCT = 10        # Mains guérisseuses : soins donnés et reçus
+HEALING_HANDS_SMITE_PCT = 50  # … et 50 % des PV rendus à un allié frappent l'ennemi (10 avant)
 
 
 def escalation_multiplier(mob_actions: int) -> float:

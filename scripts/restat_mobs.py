@@ -273,13 +273,26 @@ if zones_v2_open():
         ASSIGN[_code] = (_level, ASSIGN[_code][1])
 
 
+#: Monstres réglés À LA MAIN par l'auteur (rééquilibrage monstre par monstre du
+#: 04/12/2026, zones F → C, difficulté VOULUE) : le script ne les recalcule
+#: plus — `--write` effaçait ses valeurs. Leurs stats vivent dans mobs.json.
+HAND_TUNED: frozenset[str] = frozenset({
+    "slime", "gobelin", "gobelin_combattant", "gobelin_chaman", "gobelin_ballon", "gobelin_geant",
+    "gobelin_runique", "gobelin_assassin", "gobelin_superieur",
+    "squelette", "zombie", "momie", "fantome", "gargouille", "banshee", "liche_maudite",
+    "diablotin", "demon_cornu", "ogre_demoniaque", "cerbere", "succube", "ange_dechu", "archidemon",
+    "loup_sacre", "cerf_esprit", "serpent_des_racines", "ours_colosse", "golem_de_mousse",
+    "aigle_tempete",
+})
+
+
 def apply(write: bool) -> list[dict]:
     """Recalcule les stats de chaque monstre d'après ASSIGN (et ELITE_MULT) ;
     `write` : les écrit dans mobs.json. Renvoie les monstres (triés par niveau)."""
     mobs = json.load(open(P, encoding="utf-8"))
     for m in mobs:
         a = ASSIGN.get(m["code"])
-        if not a:
+        if not a or m["code"] in HAND_TUNED:
             continue
         L, arch = a
         s = restat(L, arch, m["code"])

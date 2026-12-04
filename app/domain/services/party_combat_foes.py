@@ -272,6 +272,11 @@ class FoesMixin:
         infligés. Miroir d'éclipse : 15 % des dégâts reçus, de même."""
         recoil = defender.pop("_recoil", 0)
         mirror = defender.pop("_mirror", 0)
+        if "recoil_immune" in E["ab"]:   # fantôme (04/12/2026) : insensible au contrecoup
+            recoil = 0
+        resist = (E["ab"].get("seasoned") or {}).get("recoil_resist", 0)
+        if recoil > 0 and resist:        # aguerri : résiste à une part du contrecoup
+            recoil = round(recoil * (1 - resist / 100))
         for amount, key in ((recoil, "_recoil_dealt"), (mirror, "_mirror_dealt")):
             if amount <= 0 or E["hp"] <= 0:
                 continue

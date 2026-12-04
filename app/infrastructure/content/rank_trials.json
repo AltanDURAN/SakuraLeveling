@@ -1,10 +1,13 @@
 {
-  "_comment": "Épreuves de rang. `required_power` ouvre l'épreuve ; le joueur choisit son rôle et doit atteindre le score `thresholds[rôle]` face au gardien (mêmes épreuves que /defi, au niveau `level` du rang). Calibré par simulation (scripts/calibrate_rank_trials.py) : le spécialiste qui vient d'atteindre le seuil réussit environ deux fois sur trois. `retry_cooldown_minutes` = attente après un échec (10 min depuis le 03/12/2026).",
+  "_comment": "Épreuves de rang. `required_power` ouvre l'épreuve ; le joueur choisit son rôle et doit atteindre le score `thresholds[rôle]` face au gardien (mêmes épreuves que /defi, au niveau `level` du rang). Calibré par simulation (scripts/calibrate_rank_trials.py) : le spécialiste qui vient d'atteindre le seuil réussit environ deux fois sur trois. `retry_cooldown_minutes` = attente après un échec (10 min depuis le 03/12/2026). `closed_ranks` = épreuves fermées pour l'instant (zone pas prête).",
   "retry_cooldown_minutes": 10,
+  "closed_ranks": [
+    "B"
+  ],
   "trials": [
     {
       "rank": "E",
-      "required_power": 451,
+      "required_power": 494,
       "level": 12,
       "guardian": {
         "name": "Sentinelle Ébréchée",
@@ -17,13 +20,13 @@
       },
       "_mesure": {
         "dps": {
-          "niveau": 13,
+          "niveau": 15,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 13,
+          "niveau": 14,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
@@ -44,33 +47,33 @@
     },
     {
       "rank": "D",
-      "required_power": 1370,
+      "required_power": 1502,
       "level": 25,
       "guardian": {
         "name": "Veilleur de Cendres",
         "lore": "Il garde la porte depuis que la cendre est chaude."
       },
       "thresholds": {
-        "dps": 746,
+        "dps": 776,
         "tank": 1032,
         "soutien": 125
       },
       "_mesure": {
         "dps": {
-          "niveau": 27,
+          "niveau": 28,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 26,
+          "niveau": 29,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 28,
-          "dps": 0.95,
+          "niveau": 30,
+          "dps": 1.0,
           "tank": 1.0,
           "soutien": 0.0
         },
@@ -84,56 +87,56 @@
     },
     {
       "rank": "C",
-      "required_power": 3045,
+      "required_power": 3379,
       "level": 38,
       "guardian": {
         "name": "Colosse d'Ossements",
         "lore": "Chaque os qu'il porte fut un candidat."
       },
       "thresholds": {
-        "dps": 1112,
+        "dps": 1362,
         "tank": 1677,
-        "soutien": 177
+        "soutien": 238
       },
       "_mesure": {
         "dps": {
-          "niveau": 36,
+          "niveau": 38,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 41,
+          "niveau": 44,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 35,
-          "dps": 0.8,
+          "niveau": 37,
+          "dps": 0.0,
           "tank": 0.0,
           "soutien": 1.0
         },
         "general": {
           "niveau": 38,
-          "dps": 0.86,
+          "dps": 0.77,
           "tank": 1.0,
-          "soutien": 0.8
+          "soutien": 0.85
         }
       }
     },
     {
       "rank": "B",
-      "required_power": 6076,
+      "required_power": 6776,
       "level": 50,
       "guardian": {
         "name": "Héraut du Silence",
         "lore": "Il ne parle pas. Il n'a jamais eu besoin."
       },
       "thresholds": {
-        "dps": 3142,
+        "dps": 3615,
         "tank": 2301,
-        "soutien": 617
+        "soutien": 781
       },
       "_mesure": {
         "dps": {
@@ -156,47 +159,47 @@
         },
         "general": {
           "niveau": 50,
-          "dps": 0.74,
+          "dps": 0.7,
           "tank": 1.0,
-          "soutien": 0.69
+          "soutien": 0.67
         }
       }
     },
     {
       "rank": "A",
-      "required_power": 9207,
+      "required_power": 10284,
       "level": 63,
       "guardian": {
         "name": "Juge de Fer",
         "lore": "Il pèse ta force et rend son verdict en coups."
       },
       "thresholds": {
-        "dps": 3905,
+        "dps": 4643,
         "tank": 2618,
-        "soutien": 617
+        "soutien": 763
       },
       "_mesure": {
         "dps": {
-          "niveau": 57,
+          "niveau": 58,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 55,
+          "niveau": 59,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 58,
+          "niveau": 61,
           "dps": 0.0,
-          "tank": 0.0,
+          "tank": 1.0,
           "soutien": 1.0
         },
         "general": {
           "niveau": 63,
-          "dps": 0.74,
+          "dps": 0.7,
           "tank": 1.0,
           "soutien": 0.67
         }
@@ -204,32 +207,32 @@
     },
     {
       "rank": "S",
-      "required_power": 15299,
+      "required_power": 17446,
       "level": 75,
       "guardian": {
         "name": "Archonte Déchu",
         "lore": "Il a tenu ce rang. Il te fera mériter le tien."
       },
       "thresholds": {
-        "dps": 5229,
-        "tank": 3679,
-        "soutien": 861
+        "dps": 6346,
+        "tank": 3962,
+        "soutien": 1132
       },
       "_mesure": {
         "dps": {
-          "niveau": 65,
+          "niveau": 66,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 65,
+          "niveau": 69,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 70,
+          "niveau": 74,
           "dps": 0.0,
           "tank": 0.0,
           "soutien": 1.0
@@ -238,22 +241,22 @@
           "niveau": 75,
           "dps": 0.75,
           "tank": 1.0,
-          "soutien": 0.66
+          "soutien": 0.68
         }
       }
     },
     {
       "rank": "SS",
-      "required_power": 20836,
+      "required_power": 23788,
       "level": 88,
       "guardian": {
         "name": "Effigie du Vide",
         "lore": "Ce qui reste quand un rang a été arraché."
       },
       "thresholds": {
-        "dps": 6037,
-        "tank": 4620,
-        "soutien": 978
+        "dps": 7587,
+        "tank": 4950,
+        "soutien": 1390
       },
       "_mesure": {
         "dps": {
@@ -263,13 +266,13 @@
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 76,
+          "niveau": 79,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 82,
+          "niveau": 86,
           "dps": 0.0,
           "tank": 0.0,
           "soutien": 1.0
@@ -284,32 +287,32 @@
     },
     {
       "rank": "SSS",
-      "required_power": 26506,
+      "required_power": 30488,
       "level": 100,
       "guardian": {
         "name": "Le Dernier Gardien",
         "lore": "Au-delà, il n'y a plus personne pour t'arrêter."
       },
       "thresholds": {
-        "dps": 7114,
+        "dps": 8460,
         "tank": 5968,
-        "soutien": 1155
+        "soutien": 1513
       },
       "_mesure": {
         "dps": {
-          "niveau": 85,
+          "niveau": 86,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
         },
         "tank": {
-          "niveau": 86,
+          "niveau": 90,
           "dps": 0.0,
           "tank": 1.0,
           "soutien": 0.0
         },
         "support": {
-          "niveau": 93,
+          "niveau": 99,
           "dps": 0.0,
           "tank": 0.0,
           "soutien": 1.0
@@ -318,7 +321,7 @@
           "niveau": 100,
           "dps": 0.75,
           "tank": 1.0,
-          "soutien": 0.66
+          "soutien": 0.67
         }
       }
     }

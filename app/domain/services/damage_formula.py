@@ -35,10 +35,6 @@ from __future__ import annotations
 #: plus 75 %).
 ARMOR_FLOOR = 0.25
 
-#: Passif d'équipement Épines : contrecoup augmenté de 10 %.
-THORNS_RECOIL_BONUS = 0.10
-
-
 def resolve_hit(attack: float, defense: float) -> tuple[int, int]:
     """(dégâts infligés au défenseur, contrecoup renvoyé à l'attaquant)."""
     attack = max(0.0, float(attack))
@@ -47,9 +43,3 @@ def resolve_hit(attack: float, defense: float) -> tuple[int, int]:
     recoil = max(0, round(min(attack, defense - attack * (1 - ARMOR_FLOOR))))
     return damage, recoil
 
-
-def thorns_recoil(recoil: int, has_thorns: bool) -> int:
-    """Contrecoup après le passif Épines du défenseur."""
-    if recoil <= 0 or not has_thorns:
-        return recoil
-    return round(recoil * (1 + THORNS_RECOIL_BONUS))

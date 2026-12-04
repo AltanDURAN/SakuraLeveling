@@ -103,7 +103,11 @@ def _num(v):
 def _stats_from_row(row):
     out = {}
     for col, key in _STAT_COLS.items():
-        val = _num(row.get(col))
+        cell = row.get(col)
+        if isinstance(cell, str) and cell.strip().startswith("{"):
+            out[key] = json.loads(cell)   # valeur fixée par rareté (exception)
+            continue
+        val = _num(cell)
         if val:
             out[key] = val
     return out

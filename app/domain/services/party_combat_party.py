@@ -18,7 +18,13 @@ from app.domain.services.combat_passives import (
 )
 
 
-from app.domain.services.party_combat_rules import THREAT_DEF_WEIGHT, THREAT_EXPONENT
+from app.domain.services.party_combat_rules import (
+    HEALING_HANDS_PCT,
+    HEALING_HANDS_SMITE_PCT,
+    SHADOW_STEP_PCT,
+    THREAT_DEF_WEIGHT,
+    THREAT_EXPONENT,
+)
 
 
 class PartyMixin:
@@ -82,16 +88,17 @@ class PartyMixin:
     def _heal(self, healer, target, amount: float, allow_buff: bool = True) -> int:
         """Soigne `target` : soins reçus (Paladin), Buff (cible + soigneur).
         Seuls les soins donnés aux ALLIÉS comptent dans la contribution.
-        Mains guérisseuses : soins donnés +10 %, et 10 % des soins donnés à
-        un allié frappent l'ennemi. Pas de l'ombre : prochain soin +10 %.
+        Mains guérisseuses : soins donnés ET reçus +10 % (une fois), et 50 %
+        des PV rendus à un allié frappent l'ennemi. Pas de l'ombre : prochain
+        soin +25 %.
         Ramure bienveillante : +15 % de soins reçus pour tout le groupe
         (une seule aura)."""
         if amount <= 0 or target["hp"] <= 0:
             return 0
-        if self.P(healer).has("healing_hands"):
-            amount *= 1.10
+        if self.P(healer).has("healing_hands") or self.P(target).has("healing_hands"):
+            amount *= 1 + HEALING_HANDS_PCT / 100
         if allow_buff and healer["shadow"]:
-            amount *= 1.10
+            amount *= 1 + SHADOW_STEP_PCT / 100
             healer["shadow"] = False
         amount *= 1 + self.P(target).heal_received_pct / 100
         if any(self.P(m).has("kind_antlers") and m["hp"] > 0 for m in self.alive_party):
@@ -104,7 +111,8 @@ class PartyMixin:
         if healer["player_id"] != target["player_id"]:
             self.contributions[healer["player_id"]].hp_healed += healed
             if self.P(healer).has("healing_hands") and healed > 0 and self._foes_alive():
-                self._hurt_foe(self._player_target(), max(1, round(healed * 0.10)), healer, style="holy")
+                self._hurt_foe(self._player_target(), max(1, round(healed * HEALING_HANDS_SMITE_PCT / 100)),
+                               healer, style="holy")
         if allow_buff and self.P(healer).heal_buff_pct > 0:
             self._buff(target, self.P(healer).heal_buff_pct)
             self._buff(healer, self.P(healer).heal_buff_pct)
@@ -142,6 +150,18 @@ class PartyMixin:
             for m in pool
         ]
         return random.choices(pool, weights=weights, k=1)[0]
+
+    def _venom_target(self, pool):
+        """Cible du serpent des racines (04/12/2026, décision de l'auteur) : il
+        ignore la provocation et cherche à empoisonner tout le monde — d'abord
+        un joueur sans poison (selon l'aggro), sinon celui dont le poison
+        finit le plus tôt, pour le relancer."""
+        clean = [m for m in pool if not m.get("poison")]
+        if clean:
+            weights = [((m["stats"].max_hp + m["stats"].defense * THREAT_DEF_WEIGHT)
+                        * (1 + self.P(m).threat_pct / 100)) ** THREAT_EXPONENT for m in clean]
+            return random.choices(clean, weights=weights, k=1)[0]
+        return min(pool, key=lambda m: m["poison"]["turns"])
 
     def _aura_pct(self) -> float:
         """Aura du Soigneur : +X % de dégâts pour toute l'équipe tant qu'il

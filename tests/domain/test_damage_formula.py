@@ -9,7 +9,7 @@ import random
 import pytest
 
 from app.domain.services.combat_passives import CombatPassives
-from app.domain.services.damage_formula import resolve_hit, thorns_recoil
+from app.domain.services.damage_formula import resolve_hit
 from app.domain.services.party_combat_service import PartyCombatService
 from app.domain.value_objects.stats import Stats
 from tests.domain.test_party_combat_service import build_mob
@@ -42,12 +42,6 @@ def _contrib(result, pid):
 ])
 def test_formule_unique(atk, dfn, dmg, recoil):
     assert resolve_hit(atk, dfn) == (dmg, recoil)
-
-
-def test_epines_dix_pour_cent_de_contrecoup_en_plus():
-    assert thorns_recoil(100, True) == 110
-    assert thorns_recoil(100, False) == 100
-    assert thorns_recoil(0, True) == 0
 
 
 # ------------------------------------------------------------ contrecoup --

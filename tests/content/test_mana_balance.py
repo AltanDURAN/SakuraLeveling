@@ -52,7 +52,9 @@ def _elite(code: str):
 
 def test_une_elite_vide_la_reserve_du_soigneur_sans_changer_l_issue():
     spent = []
-    for code in GROUP_ELITES:
+    # Élites encore calibrées par le script (les zones F → C sont réglées à la
+    # main depuis le 04/12/2026, difficulté voulue par l'auteur).
+    for code in GROUP_ELITES - RESTAT.HAND_TUNED:
         level = RESTAT.ASSIGN[code][0]
         results = _fights("DTS", level, _elite(code), get_mob_abilities(code), n=10)
         assert sum(r.victory for r in results) / len(results) >= 0.9, code
@@ -62,7 +64,10 @@ def test_une_elite_vide_la_reserve_du_soigneur_sans_changer_l_issue():
     # 0,51 au calibrage ; 0,40 depuis l'arbre à paliers (03/12/2026, cases de
     # stats ×1,5 au total) : les builds de référence prennent leurs cases
     # dans un autre ordre (Clerc plus tôt) — puissance typique +4 % au plus.
-    assert statistics.median(spent) >= 0.35, spent
+    # 0,33 depuis le 04/12/2026 : seules les 3 élites des zones B → S restent
+    # calibrées (F → C réglées à la main), et Mains guérisseuses / Anti-soin
+    # renforcés écourtent leurs combats.
+    assert statistics.median(spent) >= 0.30, spent
 
 
 @pytest.mark.parametrize("level", (30, 60, 100))

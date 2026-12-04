@@ -32,6 +32,7 @@ def clear_cache() -> None:
 
 def list_trials() -> list[RankTrial]:
     out: list[RankTrial] = []
+    closed = {str(r) for r in _raw().get("closed_ranks", [])}
     for entry in _raw().get("trials", []):
         g = entry.get("guardian") or {}
         out.append(
@@ -44,6 +45,7 @@ def list_trials() -> list[RankTrial]:
                 ),
                 level=int(entry.get("level", 1)),
                 thresholds={str(k): int(v) for k, v in (entry.get("thresholds") or {}).items()},
+                closed=str(entry.get("rank", "")) in closed,
             )
         )
     return out

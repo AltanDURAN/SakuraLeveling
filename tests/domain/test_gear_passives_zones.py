@@ -47,7 +47,7 @@ def test_ramure_bienveillante_soins_recus_plus_15():
 
 def test_seve_veneneuse_plafonnee_par_l_attaque():
     res = fight([member(max_hp=100_000)], mob(speed=10), {1: gear("root_venom")}, max_turns=6)
-    assert "🐍 Sève : −25" in logs(res)            # 1 % de 100 000 = 1 000 → plafond 25 % ATK
+    assert "🐍 Sève : −50" in logs(res)            # 1 % de 100 000 = 1 000 → plafond 50 % ATK (04/12/2026)
     small = fight([member(max_hp=100_000)], mob(max_hp=1000, current_hp=1000, speed=10),
                   {1: gear("root_venom")}, max_turns=6)
     assert "🐍 Sève : −10" in logs(small)          # 1 % de 1 000, sous le plafond

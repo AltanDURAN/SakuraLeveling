@@ -1404,7 +1404,7 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "attack_pct": 8,
+      "attack_pct": 12,
       "crit_chance": 2
     },
     "equipment_slot": "arme",
@@ -1446,8 +1446,7 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "attack_pct": 20,
-      "speed": -1
+      "attack_pct": 15
     },
     "equipment_slot": "arme",
     "requires_two_hands": true,
@@ -1488,8 +1487,10 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "attack_pct": 8,
-      "speed": 1
+      "attack_pct": 10,
+      "speed": {
+        "mythic": 2
+      }
     },
     "equipment_slot": "arme",
     "requires_two_hands": false,
@@ -1537,7 +1538,7 @@
     "requires_two_hands": false,
     "family": "",
     "level_requirement": 1,
-    "passive": "thorns"
+    "passive": "damned_aegis"
   },
   {
     "code": "pavois_de_granit",
@@ -1614,8 +1615,8 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "defense_pct": 6,
-      "max_hp_pct": 6
+      "defense_pct": 4,
+      "max_hp_pct": 10
     },
     "equipment_slot": "corps",
     "requires_two_hands": false,
@@ -1698,8 +1699,7 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "max_hp_pct": 6,
-      "crit_chance": 2
+      "max_hp_pct": 13
     },
     "equipment_slot": "tete",
     "requires_two_hands": false,
@@ -1840,7 +1840,7 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "crit_chance": 3
+      "crit_chance": 4
     },
     "equipment_slot": "accessoire",
     "requires_two_hands": false,
@@ -1878,7 +1878,8 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "crit_chance": 3
+      "crit_chance": 3,
+      "crit_damage": 5
     },
     "equipment_slot": "accessoire",
     "requires_two_hands": false,
@@ -1939,8 +1940,7 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "defense_pct": 6,
-      "max_hp_pct": 6
+      "max_hp_pct": 15
     },
     "equipment_slot": "corps",
     "requires_two_hands": false,

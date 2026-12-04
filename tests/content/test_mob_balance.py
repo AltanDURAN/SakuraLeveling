@@ -37,7 +37,11 @@ def _load(name: str):
     return module
 
 
-ASSIGN = _load("restat_mobs").ASSIGN
+RESTAT = _load("restat_mobs")
+ASSIGN = RESTAT.ASSIGN
+#: Réglés à la main par l'auteur le 04/12/2026 (difficulté voulue, zones F → C) :
+#: ils ne sont plus tenus d'être battus par le joueur de référence de leur palier.
+HAND_TUNED = RESTAT.HAND_TUNED
 ROLES = _load("reference_roles")
 
 MOBS = {
@@ -82,7 +86,8 @@ def test_un_compte_neuf_bat_le_premier_monstre():
     assert _win_rate(naked, _mob(first)) >= 0.9
 
 
-@pytest.mark.parametrize("code", sorted(c for c in ASSIGN if c in MOBS and not is_group_elite(c)))
+@pytest.mark.parametrize("code", sorted(c for c in ASSIGN if c in MOBS and not is_group_elite(c)
+                                         and c not in HAND_TUNED))
 def test_chaque_monstre_est_battu_a_son_palier(code):
     level, archetype = ASSIGN[code]
     assert _win_rate(reference_stats(level), _mob(code)) >= 0.8, (
@@ -90,7 +95,7 @@ def test_chaque_monstre_est_battu_a_son_palier(code):
     )
 
 
-@pytest.mark.parametrize("code", sorted(GROUP_ELITES))
+@pytest.mark.parametrize("code", sorted(GROUP_ELITES - HAND_TUNED))
 def test_chaque_elite_est_battue_par_le_trio_mais_pas_en_solo(code):
     level, _ = ASSIGN[code]
     mob, abilities = _mob(code), get_mob_abilities(code)
@@ -98,3 +103,11 @@ def test_chaque_elite_est_battue_par_le_trio_mais_pas_en_solo(code):
     assert trio["win"] >= 0.9, f"{code} : le trio de son niveau ne gagne que {trio['win']:.0%}"
     solo = ROLES.fight("D", level, mob, abilities, n=10)
     assert solo["win"] <= 0.2, f"{code} : un DPS seul gagne {solo['win']:.0%} — ce n'est pas une élite"
+
+
+def test_le_script_ne_touche_pas_aux_monstres_regles_a_la_main():
+    """`restat_mobs --write` effaçait le rééquilibrage de l'auteur (04/12/2026)."""
+    for m in RESTAT.apply(write=False):
+        if m["code"] in HAND_TUNED:
+            src = MOBS[m["code"]]
+            assert (m["max_hp"], m["attack"], m["defense"]) == (src["max_hp"], src["attack"], src["defense"])

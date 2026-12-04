@@ -86,6 +86,8 @@ Ordre de lecture conseillé avant patch : `pyproject.toml` → `alembic.ini` →
 
 - **V2 — stats & progression** : ANCIEN modèle, remplacé par la saison 1 ; gardé pour mémoire dans [fondations](docs/systemes/fondations.md#v2).
 
+- **Rééquilibrage de l'auteur (04/12/2026)** : monstres des zones F → C réglés À LA MAIN, difficulté VOULUE (`restat_mobs.HAND_TUNED` : jamais recalculés) ; monstres AGUERRIS en E/D/C (`seasoned`) ; épreuve du rang B FERMÉE (`closed_ranks`) et seuils +10 % ; pas de limite de temps de jeu (décision de l'auteur). Détail : [zones](docs/systemes/zones.md), [équipement](docs/systemes/equipement.md), [épreuves](docs/systemes/epreuves.md).
+
 - **Éléments** : 8 éléments, graphe ASYMÉTRIQUE voulu ; affinités montées par les ESSENCES au rythme du TALENT caché (Ysaline le révèle) ; l'INFUSION choisit l'élément coup par coup ; la faiblesse ouvre la porte, la MAÎTRISE décide du gain. Plus de compétences élémentaires équipables. Détail : [fondations](docs/systemes/fondations.md#elements).
 
 - **Corrections d'audit de juin 2026** (`/gather` retiré, quêtes « legacy » non câblées, pas de combat solo dédié, `/daily` saison 1…) : [fondations](docs/systemes/fondations.md#audit-juin-2026).

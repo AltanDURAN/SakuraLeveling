@@ -128,8 +128,11 @@ LA PROGRESSION
            L'écran affiche le score requis de chaque rôle. Choisis celui que
            ton build sait faire : un tank n'a aucune chance en DPS.
     Les seuils suivent la puissance d'un joueur équilibré au niveau du rang
-    (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100) : un spécialiste
-    bien construit les atteint un peu plus tôt, et réussit son rôle. En cas
+    (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100), plus 10 % depuis
+    le 04/12/2026 : E 494, D 1 502, C 3 379, B 6 776. Un spécialiste
+    bien construit les atteint un peu plus tôt, et réussit son rôle.
+    L'épreuve du rang B est FERMÉE pour l'instant : sa zone (Éclipse
+    éternelle) se prépare, le gardien n'ouvre pas encore sa porte. En cas
     d'échec, tu ne perds aucun PV réel, mais tu attends 10 min avant de
     retenter. On passe les rangs un par un. Potions et élixirs sont interdits :
     tout le monde part à PV et mana pleins.
@@ -381,7 +384,11 @@ LE PASSIF
     Chaque pièce a son passif, unique (aucune autre pièce ne l'a). Il ne
     s'active qu'à partir de l'ÉPIQUE et ne change plus ensuite. Règles :
         • un effet sur l'ennemi ne se cumule pas (deux « Cri affaiblissant »
-          dans un groupe = −5 %, pas −10 %) ;
+          dans un groupe = −15 %, pas −30 %) ;
+        • la première attaque que tu reçois n'est traitée que par UN passif,
+          dans cet ordre : Pas de l'ombre (esquivée), Garde de l'exil
+          (annulée, et tu récupères 50 % de ses dégâts), Rempart du Damné
+          (défense doublée) ;
         • un effet « une fois par combat » ne se déclenche qu'une fois ;
         • un effet qui grandit pendant le combat est plafonné ;
         • une riposte ou un coup double ne déclenche pas d'autre effet ;
@@ -530,7 +537,8 @@ LA DÉFENSE ET LE CONTRECOUP
     (100 − 60). Le contrecoup n'est pas une action, ne déclenche aucun effet
     (riposte, vol de vie…) et ne revient jamais : pas de ping-pong. Il marche
     dans les deux sens : frapper un monstre bien plus blindé que ton attaque
-    te coûte des PV. Le passif d'équipement Épines l'augmente de 10 %.
+    te coûte des PV. Le fantôme y est insensible, et les monstres aguerris
+    (zones E, D et C) en ignorent une part.
 
 QUI LE MONSTRE VISE
     Un monstre frappe de préférence le joueur le plus SOLIDE (PV max + 25 ×
@@ -542,6 +550,13 @@ QUI LE MONSTRE VISE
     DPS, un tank et un soigneur. Seul, on y meurt ; trois DPS y souffrent.
     Elle rapporte trois fois l'XP (à chacun) et l'or d'un monstre de son
     niveau. Le bot te prévient quand tu en rejoins une.
+
+MONSTRES AGUERRIS 🎖️
+    Les monstres des zones E, D et C sont aguerris, de plus en plus fort de
+    zone en zone (×1 en E, ×2 en D, ×3 en C) : +5 % de critique, +1 %
+    d'esquive et +5 de dégâts critiques, et leurs coups ignorent 5 % de ton
+    armure ; ils résistent à 5 % du contrecoup et de tes dégâts
+    élémentaires. Le bestiaire l'indique.
 
 MEUTES 🐺
     De temps en temps (environ 1 apparition sur 7), ce n'est pas un monstre
@@ -1312,7 +1327,8 @@ Rang F (cf. /admin acces) ; une nouvelle version ne ferme aucun salon.
     3. dégâts = attaque brute − défense, au moins 25 % de l'attaque brute
        (et au moins 1) ;
        contrecoup = défense − 75 % de l'attaque brute, s'il est positif,
-       renvoyé à l'attaquant (×1,1 avec Épines) ;
+       renvoyé à l'attaquant (−5 / −10 / −15 % contre un monstre aguerri
+       des zones E / D / C) ;
     4. multiplicateurs : élément, titres de famille, aura du Soigneur
        (+25 %), Titan… ;
     5. esquive de la cible (au hasard) → 0 dégât, pas de contrecoup.

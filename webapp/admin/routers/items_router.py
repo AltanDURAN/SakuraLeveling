@@ -459,8 +459,10 @@ async def items_update(
                 or (fields["category"] == "cosmetic" and kept.get("cosmetic"))):
             fields["stat_bonuses"] = kept
         else:
-            # Une clé que le formulaire ne connaît pas n'est jamais effacée.
-            unknown = {k: v for k, v in kept.items() if k not in SUPPORTED_STATS}
+            # Une clé que le formulaire ne connaît pas n'est jamais effacée, ni une
+            # valeur fixée par rareté (Fendoir d'orage : Vitesse +2 au mythique).
+            unknown = {k: v for k, v in kept.items()
+                       if k not in SUPPORTED_STATS or isinstance(v, dict)}
             if unknown:
                 fields["stat_bonuses"] = {**unknown, **(fields["stat_bonuses"] or {})}
         repo.update_by_code(**fields)

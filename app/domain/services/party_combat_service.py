@@ -48,6 +48,8 @@ from app.domain.services.party_combat_rules import (  # noqa: F401 — réexport
     escalation_multiplier,
     EnemySetup,
     ULTIMATE_SINGLE_MULT,
+    ANTI_HEAL_DIVISOR,
+    WEAKENING_CRY_PCT,
 )
 from app.domain.services.party_combat_foes import FoesMixin
 from app.domain.services.party_combat_party import PartyMixin
@@ -163,7 +165,8 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                 "gauge": 0,
                 "shield": 0,        # bouclier (compétences défensives/support)
                 "stunned": False,   # étourdi (gobelin géant / banshee)
-                "slow": 0,          # stacks de ralentissement (momie)
+                "slow": 0,          # stacks de ralentissement (momie) : actions ralenties
+                "slow_pct": 0,      # … et de combien (50 % kraken, 75 % momie)
                 "bleeds": [],       # saignements actifs (ogre) : [{dmg, turns}]
                 "poison": None,     # empoisonnement : {dmg, turns} (non cumulable)
                 "armor_break": 0,   # % de DEF brisée pour le combat (plafonné)
@@ -200,7 +203,8 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
         # Effets sur l'ennemi : UN exemplaire actif, quel que soit le nombre
         # de porteurs (dix joueurs à −5 % d'ATK, ça reste −5 %).
         anti_heal = any(self.P(m).has("anti_heal") for m in self.alive_party)
-        self._mob_atk_mult = 0.95 if any(self.P(m).has("weakening_cry") for m in self.alive_party) else 1.0
+        self._mob_atk_mult = (1 - WEAKENING_CRY_PCT / 100
+                              if any(self.P(m).has("weakening_cry") for m in self.alive_party) else 1.0)
         self.contributions: dict[int, PlayerContribution] = {
             member["player_id"]: PlayerContribution(
                 player_id=member["player_id"],
@@ -220,6 +224,9 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
 
 
         self.decisive_foes = [E for E in self.foes if E["decisive"]]
+        # Aguerri (zones E → C) : part de l'armure ignorée par les coups de chaque monstre.
+        self._mob_pierce = {E["mob"].code: (E["ab"].get("seasoned") or {}).get("armor_pierce", 0)
+                            for E in self.foes}
 
 
         # ── État du charme (succube) ──
@@ -272,9 +279,14 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                 target = min((p for p in self.alive_party if p["hp"] > 0),
                              key=lambda p: (p["hp"], p["max_hp"]))
                 shield_before = target["shield"]
+                # 04/12/2026 (décision de l'auteur) : chaque coup est un
+                # SUPER-critique (le critique compté deux fois), et la chaîne
+                # monte ×2, ×4, ×6… tant qu'il tue.
+                chain = 1 if streak == 1 else 2 * (streak - 1)
                 dmg, crit, dodged = self._resolve_mob_hit(
                     E["mob"], target, self.contributions, self.title_bonuses_by_player,
-                    E["in"], E["family"], extra_multiplier=streak, force_crit=True)
+                    E["in"], E["family"], extra_multiplier=chain * E["mob"].crit_damage / 100,
+                    force_crit=True)
                 self._mob_hit_fx(target, E, dmg, crit, dodged, "assassinate", shield_before)
                 target.pop("_freeze", None)
                 self._recoil_to_mob(target, E)
@@ -282,14 +294,26 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                 if dodged:
                     action = f"⚡ {E['mob'].name} fond sur {target['name']} (assassinat) — esquivé !"
                 else:
-                    mult = f" ×{streak}" if streak > 1 else ""
-                    action = f"⚡ {E['mob'].name} assassine {target['name']} : {dmg} dégâts (CRIT{mult})"
+                    mult = f" ×{chain}" if chain > 1 else ""
+                    action = f"⚡ {E['mob'].name} assassine {target['name']} : {dmg} dégâts (SUPER-CRIT{mult})"
                     if target["hp"] <= 0:
                         action += " — 💀 exécuté !"
                     action += self._tags(target)
                 self.turn_logs.append(self.snap(action, focus=E))
                 if dodged or target["hp"] > 0 or E["hp"] <= 0:
                     break
+
+        # ─── Malédiction lente (momie) : tout le groupe commence ralenti ───
+        for E in self.foes:
+            slow = E["ab"].get("slow") or {}
+            if E["hp"] > 0 and slow.get("on_start"):
+                for p in self.alive_party:
+                    if p["hp"] > 0:
+                        p["slow"] += 1
+                        p["slow_pct"] = max(p["slow_pct"], int(slow.get("pct", 50)))
+                self.turn_logs.append(self.snap(
+                    f"🐌 {E['mob'].name} étend ses bandelettes : tout le groupe est ralenti de "
+                    f"{int(slow.get('pct', 50))} % !", focus=E))
 
         # ─── Défi : le porteur commence en provocation ───
         guard_holder = next((m for m in self.alive_party if self.P(m).has("taunt_guard") and m["hp"] > 0
@@ -366,8 +390,8 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                     fill = player["stats"].speed
                     if self.P(player).has("lunar_rage") and player["hp"] < player["max_hp"] * 0.5:
                         fill = round(fill * 1.15)    # Rage lunaire
-                    if player["slow"] > 0:
-                        fill = max(1, fill // 2)   # ralenti (momie) : jauge à 50%
+                    if player["slow"] > 0:   # ralenti (momie, kraken)
+                        fill = max(1, round(fill * (1 - (player["slow_pct"] or 50) / 100)))
                     player["gauge"] += fill
 
             for E in self._living_foes():
@@ -622,7 +646,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                         E["chaman_pending"] = False
                         before = E["hp"]
                         if anti_heal:
-                            E["hp"] += (E["max_hp"] - E["hp"]) // 2
+                            E["hp"] += (E["max_hp"] - E["hp"]) // ANTI_HEAL_DIVISOR
                             self.turn_logs.append(self.snap(f"✨ {E['mob'].name} canalise… le soin est entravé (Anti-soin) !",
                                                   focus=E))
                         else:
@@ -649,7 +673,12 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                         pool = self._mob_targets()
                         if not pool or E["hp"] <= 0:   # un contrecoup a pu l'achever
                             break
-                        targets = pool if aoe else [self._single_target(pool, E)]
+                        if aoe:
+                            targets = pool
+                        elif (ab.get("poison") or {}).get("spread"):
+                            targets = [self._venom_target(pool)]   # serpent des racines
+                        else:
+                            targets = [self._single_target(pool, E)]
                         parts = []
                         for target in targets:
                             shield_before = target["shield"]
@@ -664,7 +693,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                             if not dodged and dmg > 0 and "lifesteal" in ab and E["hp"] > 0:
                                 heal = round(dmg * ab["lifesteal"].get("pct", 0) / 100)
                                 if anti_heal:
-                                    heal //= 2
+                                    heal //= ANTI_HEAL_DIVISOR
                                 if heal > 0:
                                     before = E["hp"]
                                     E["hp"] = min(E["max_hp"], E["hp"] + heal)
@@ -693,6 +722,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                             # Ralentissement (momie, mono-cible) — +1 stack de durée
                             if not dodged and not aoe and "slow" in ab:
                                 target["slow"] += 1
+                                target["slow_pct"] = max(target["slow_pct"], int(ab["slow"].get("pct", 50)))
                             # Saignement (ogre) : +1 stack (10% des dégâts / tour, 3 tours, max 3).
                             if not dodged and dmg > 0 and "bleed" in ab:
                                 bc = ab["bleed"]
@@ -711,8 +741,11 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                             # Brise-armure : la DEF de la cible baisse pour le combat.
                             if not dodged and dmg > 0 and "armor_break" in ab:
                                 ac = ab["armor_break"]
-                                target["armor_break"] = min(
-                                    ac.get("max_pct", 30), target["armor_break"] + ac.get("pct", 10))
+                                if ac.get("halve"):   # ours colosse : la DEF restante ÷2, sans limite
+                                    target["armor_break"] = 100 - (100 - target["armor_break"]) / 2
+                                else:
+                                    target["armor_break"] = min(
+                                        ac.get("max_pct", 30), target["armor_break"] + ac.get("pct", 10))
                             # Kill → recharge du bouclier (gobelin supérieur)
                             if target["hp"] <= 0 and ab.get("shield", {}).get("reset_on_kill"):
                                 E["shield"] = E["max_hp"]
@@ -724,7 +757,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                                 tag += " 🐌" if (not aoe and "slow" in ab) else ""
                                 tag += " 🩸" if "bleed" in ab else ""
                                 tag += " ☠️" if "poison" in ab else ""
-                                tag += f" 🔨−{target['armor_break']}%" if "armor_break" in ab else ""
+                                tag += f" 🔨−{round(target['armor_break'])}%" if "armor_break" in ab else ""
                                 tag += " 💀" if target["hp"] <= 0 else ""
                                 tag += f" ❄️ {E['mob'].name} gelé" if frozen_now else ""
                                 tag += self._tags(target)
@@ -795,13 +828,13 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                     # Régénération (monstres des zones hautes) : % des PV max par action.
                     if "regen" in ab and E["hp"] < E["max_hp"]:
                         heal = round(E["max_hp"] * ab["regen"].get("pct", 3) / 100)
-                        heal = heal // 2 if anti_heal else heal
+                        heal = heal // ANTI_HEAL_DIVISOR if anti_heal else heal
                         before = E["hp"]
                         E["hp"] = min(E["max_hp"], E["hp"] + heal)
                         self._emit("heal", self.ek(E), E["hp"] - before)
                     # Auto-soin du boss.
                     if E["heal_per_turn"] > 0:
-                        heal = E["heal_per_turn"] // 2 if anti_heal else E["heal_per_turn"]
+                        heal = E["heal_per_turn"] // ANTI_HEAL_DIVISOR if anti_heal else E["heal_per_turn"]
                         before = E["hp"]
                         E["hp"] = min(E["max_hp"], E["hp"] + heal)
                         self._emit("heal", self.ek(E), E["hp"] - before)

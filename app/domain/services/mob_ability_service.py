@@ -22,18 +22,18 @@ MOB_ABILITIES: dict[str, dict] = {
     "archidemon":        {"enrage": {"tiers": [[75, 50], [50, 100], [25, 300]]}},
     "gobelin_superieur": {"shield": {"reset_on_kill": True}},   # bouclier = 100% PV max
     "gobelin_geant":     {"aoe": {}, "stun": {"chance": 40}},
-    "banshee":           {"aoe": {}, "stun": {"chance": 50}},
-    "fantome":           {"first_hit_dodge": {}},
-    "gargouille":        {"lifesteal": {"pct": 20}},
+    "banshee":           {"aoe": {}, "stun": {"chance": 60}},
+    "fantome":           {"first_hit_dodge": {}, "recoil_immune": {}},
+    "gargouille":        {"lifesteal": {"pct": 40}},
     "liche_maudite":     {"alternating": {"single_multiplier": 3}},
-    "momie":             {"slow": {"pct": 50}},
+    "momie":             {"slow": {"pct": 75, "on_start": True}},
     "gobelin_chaman":    {"heal_once_below": {"hp_pct": 50}},
-    "ogre_demoniaque":   {"bleed": {"pct": 10, "turns": 3, "max_stacks": 3}},
-    "gobelin_ballon":    {"aoe": {}, "chain_replicate": {"chance": 20}},
+    "ogre_demoniaque":   {"bleed": {"pct": 25, "turns": 3, "max_stacks": 3}},
+    "gobelin_ballon":    {"aoe": {}, "chain_replicate": {"chance": 25}},
     "slime":             {"absorb": {"chance": 10, "stat_pct": 50}},
     # --- Zones C → S (prévues, pas encore ouvertes)
-    "serpent_des_racines": {"poison": {"pct_max_hp": 3, "turns": 4}},
-    "ours_colosse": {"armor_break": {"pct": 10, "max_pct": 30}},
+    "serpent_des_racines": {"poison": {"pct_max_hp": 3, "turns": 4, "spread": True}},
+    "ours_colosse": {"armor_break": {"halve": True}},
     "golem_de_mousse": {"regen": {"pct": 2}},
     "aigle_tempete": {"aoe": {}, "stun": {"chance": 30}},
     "loup_garou": {"enrage": {"tiers": [[50, 25], [25, 50]]}},
@@ -56,25 +56,25 @@ MOB_ABILITIES: dict[str, dict] = {
 # Résumé lisible (bestiaire / badges admin).
 MOB_ABILITY_SUMMARY: dict[str, str] = {
     "gobelin_runique":   "Explosion mortelle : à sa mort, inflige 3× son attaque à chaque joueur (esquivable).",
-    "gobelin_assassin":  "Assassinat : frappe d'ouverture prioritaire, toujours critique sur le plus faible, enchaîne sur chaque kill (×2, ×3…).",
-    "succube":           "Charme : retourne le joueur le plus puissant contre son équipe ; intouchable tant qu'il vit.",
+    "gobelin_assassin":  "Assassinat : frappe d'ouverture prioritaire en super-critique sur le plus faible ; tant qu'il tue, il enchaîne, de plus en plus fort (×2, ×4, ×6…).",
+    "succube":           "Charme : retourne le joueur le plus puissant contre son équipe ; intouchable tant qu'il vit. Seul et charmé, on perd aussitôt (Volonté de fer protège).",
     "ange_dechu":        "Résurrection : revient une fois à la vie à 100% PV avec +100% d'attaque.",
     "cerbere":           "Trois têtes : chaque attaque frappe 3 fois.",
     "archidemon":        "Furie : plus ses PV sont bas, plus il frappe fort (+50% / +100% / +300% d'attaque à 75% / 50% / 25% PV).",
     "gobelin_superieur": "Bouclier : démarre avec un bouclier de 100% des PV max ; il se recharge à chaque joueur tué.",
     "gobelin_geant":     "Frappe de zone : touche tous les joueurs et peut étourdir la cible (40%).",
-    "banshee":           "Cri de zone : touche tous les joueurs et peut étourdir la cible (50%).",
-    "fantome":           "Insaisissable : esquive garantie la toute première attaque de chaque joueur.",
-    "gargouille":        "Vol de vie : récupère 20% des dégâts qu'elle inflige (sans dépasser ses PV max).",
+    "banshee":           "Cri de zone : touche tous les joueurs et peut étourdir la cible (60 %).",
+    "fantome":           "Insaisissable : esquive garantie la toute première attaque de chaque joueur, et insensible au contrecoup.",
+    "gargouille":        "Vol de vie : récupère 40 % des dégâts qu'elle inflige (sans dépasser ses PV max).",
     "liche_maudite":     "Sorts alternés : alterne zone et mono-cible ; l'attaque mono-cible fait ×3 dégâts.",
-    "momie":             "Malédiction lente : ses coups ralentissent le joueur de 50% (non cumulable en %, cumulable en durée).",
+    "momie":             "Malédiction lente : tout le groupe commence ralenti de 75 %, et ses coups ralentissent encore de 75 % (non cumulable en %, cumulable en durée).",
     "gobelin_chaman":    "Incantation : la première fois qu'il passe sous 50% PV, il se soigne à 100% au tour suivant.",
-    "ogre_demoniaque":   "Saignement : ses coups font saigner (10% des dégâts par tour pendant 3 tours, cumulable jusqu'à 3 fois).",
-    "gobelin_ballon":    "Explosion en chaîne : frappe tous les joueurs et a 20% de se répliquer (en cascade, chaque réplique peut relancer).",
+    "ogre_demoniaque":   "Saignement : ses coups font saigner (25 % des dégâts par tour pendant 3 tours, cumulable jusqu'à 3 fois).",
+    "gobelin_ballon":    "Explosion en chaîne : frappe tous les joueurs et a 25 % de chance de se répliquer (en cascade, chaque réplique peut relancer).",
     "slime":             "Absorption : 10% au début d'engloutir tous les joueurs sauf le plus fort, se renforçant de 50% de leurs statistiques.",
     # --- Zones C → S
-    "serpent_des_racines": "Venin : ses coups empoisonnent (3 % des PV max par tour pendant 4 tours, ignore la défense, non cumulable).",
-    "ours_colosse": "Brise-armure : chaque coup réduit la défense de la cible de 10 % pour le combat (max 30 %).",
+    "serpent_des_racines": "Venin : ses coups empoisonnent (3 % des PV max par tour pendant 4 tours, ignore la défense, non cumulable). Il ignore la provocation et vise d'abord ceux qui ne sont pas empoisonnés.",
+    "ours_colosse": "Brise-armure : chaque coup divise par deux la défense de la cible pour le combat, sans limite.",
     "golem_de_mousse": "Régénération : récupère 2 % de ses PV max à chaque action.",
     "aigle_tempete": "Frappe de zone : touche tous les joueurs et peut étourdir (30 %).",
     "loup_garou": "Furie : plus ses PV baissent, plus il frappe fort (+25 % sous 50 % / +50 % sous 25 %).",
@@ -108,19 +108,54 @@ GROUP_ELITES: frozenset[str] = frozenset({
 ELITE_LABEL = "👑 Élite de groupe — prévue pour un DPS, un tank et un soigneur."
 
 
+#: AGUERRIS (04/12/2026, décision de l'auteur) : les monstres des zones E, D et
+#: C gagnent, par palier (×1 en E, ×2 en D, ×3 en C), +5 % de critique, +1 %
+#: d'esquive et +5 de dégâts critiques (dans mobs.json) et ces trois effets de
+#: combat : leurs coups ignorent 5 % de l'armure, ils résistent à 5 % du
+#: contrecoup et à 5 % des dégâts élémentaires.
+ZONE_TIER: dict[str, int] = {
+    **dict.fromkeys(("squelette", "zombie", "momie", "fantome", "gargouille", "banshee",
+                     "liche_maudite"), 1),
+    **dict.fromkeys(("diablotin", "demon_cornu", "ogre_demoniaque", "cerbere", "succube",
+                     "ange_dechu", "archidemon"), 2),
+    **dict.fromkeys(("loup_sacre", "cerf_esprit", "serpent_des_racines", "ours_colosse",
+                     "golem_de_mousse", "aigle_tempete"), 3),
+}
+SEASONED_PCT = 5
+
+
+def seasoned(mob_code: str | None) -> dict:
+    """Effets d'« aguerri » du monstre (dict vide hors zones E → C)."""
+    tier = ZONE_TIER.get(mob_code or "", 0)
+    if not tier:
+        return {}
+    pct = SEASONED_PCT * tier
+    return {"armor_pierce": pct, "recoil_resist": pct, "elemental_resist": pct}
+
+
 def is_group_elite(mob_code: str | None) -> bool:
     return (mob_code or "") in GROUP_ELITES
 
 
 def get_mob_abilities(mob_code: str | None) -> dict:
-    """Capacités spéciales du monstre (dict vide si aucune)."""
-    return dict(MOB_ABILITIES.get(mob_code or "", {}))
+    """Capacités spéciales du monstre (dict vide si aucune), aguerri compris."""
+    abilities = dict(MOB_ABILITIES.get(mob_code or "", {}))
+    edge = seasoned(mob_code)
+    if edge:
+        abilities["seasoned"] = edge
+    return abilities
 
 
 def get_mob_ability_summary(mob_code: str | None) -> str | None:
     """Résumé FR de la spécialité du monstre (élite de groupe signalée en
     tête), ou None s'il n'en a pas."""
     summary = MOB_ABILITY_SUMMARY.get(mob_code or "")
+    edge = seasoned(mob_code)
+    if edge:
+        pct = edge["armor_pierce"]
+        line = (f"Aguerri : ses coups ignorent {pct} % de l'armure, il résiste à {pct} % du "
+                f"contrecoup et des dégâts élémentaires.")
+        summary = f"{summary} {line}" if summary else line
     if is_group_elite(mob_code):
         return f"{ELITE_LABEL} {summary}" if summary else ELITE_LABEL
     return summary

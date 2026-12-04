@@ -60,6 +60,12 @@ EQUIPMENT_TYPES = {
 }
 
 
+def _cell(value):
+    """Une valeur fixée par rareté (exception d'une pièce, ex. Fendoir d'orage)
+    s'écrit en JSON : la feuille la relit telle quelle."""
+    return json.dumps(value) if isinstance(value, dict) else value
+
+
 def _load(name: str):
     return json.loads((CONTENT_DIR / name).read_text(encoding="utf-8"))
 
@@ -257,7 +263,7 @@ def write_equipment_sheet(wb: Workbook) -> None:
             "oui" if it.get("requires_two_hands") else "non",
             b.get("attack_pct", 0), b.get("defense_pct", 0), b.get("max_hp_pct", 0),
             b.get("crit_chance", 0), b.get("crit_damage", 0),
-            b.get("dodge", 0), b.get("speed", 0), b.get("hp_regeneration", 0),
+            b.get("dodge", 0), _cell(b.get("speed", 0)), b.get("hp_regeneration", 0),
             b.get("mana_max", 0), b.get("mana_regeneration", 0),
             power.marginal_power(b, 30),
             it.get("description", ""),
