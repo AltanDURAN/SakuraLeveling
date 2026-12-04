@@ -206,6 +206,15 @@ def test_revenant_revient_a_cinquante_pour_cent_une_fois():
     assert logs(res).count("revient à la vie") == 1
 
 
+def test_revenant_moitie_des_pv_du_debut_du_combat():
+    # Entré à 40 PV sur 1 000 : il revient à 20, pas à 500 (04/12/2026).
+    p = member(speed=1, max_hp=1000, defense=0)
+    p["current_hp"] = 40
+    res = fight([p], mob(speed=100, attack=150), {1: gear("undying")}, max_turns=2)
+    hps = [s["current_hp"] for t in res.turn_logs for s in t.players_state]
+    assert 20 in hps and max(hps) <= 40
+
+
 def test_tenacite_partage_le_drapeau_de_tenace():
     from app.application.services.combat_passives_resolver import with_gear_passives
 

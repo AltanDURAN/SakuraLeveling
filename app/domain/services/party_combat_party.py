@@ -356,11 +356,13 @@ class PartyMixin:
             self._emit("hold", f"p{member['player_id']}")
             damage = member["hp"] - 1
         member["hp"] = max(0, member["hp"] - damage)
-        # Revenant : la première mort ramène à 50 % des PV.
+        # Revenant : la première mort ramène à 50 % des PV qu'il avait EN
+        # ENTRANT dans le combat (04/12/2026, décision de l'auteur : à 50 % des
+        # PV max, un joueur entré à 1 PV en ressortait plus vaillant).
         if (member["hp"] <= 0 and self._p(member).has("undying") and not member.get("gear_revived")
                 and self._spend(member, "undying")):
             member["gear_revived"] = True
-            member["hp"] = max(1, member["max_hp"] // 2)
+            member["hp"] = max(1, min(member["max_hp"], member.get("start_hp", member["max_hp"])) // 2)
             member["_revived"] = True
             self._emit("revive", f"p{member['player_id']}")
         party = getattr(self, "_party", None) or []

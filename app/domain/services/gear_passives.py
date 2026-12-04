@@ -69,7 +69,8 @@ PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
     GearPassive("counter_attack", "Riposte",
                 "10 % de chance de contre-attaquer à chaque coup subi.", "defense"),
     GearPassive("undying", "Revenant",
-                "La première fois que tu meurs, tu reviens à la vie avec 50 % de tes PV.", "defense"),
+                "La première fois que tu meurs, tu reviens à la vie avec la moitié des PV avec "
+                "lesquels tu as commencé le combat.", "defense"),
     GearPassive("crit_ward", "Bandelettes protectrices",
                 "Les dégâts critiques que tu reçois sont réduits de 50 %.", "defense"),
     GearPassive("shadow_step", "Pas de l'ombre",

@@ -157,6 +157,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                 "avatar_url": player["avatar_url"],
                 "stats": player["stats"],
                 "hp": player["current_hp"],
+                "start_hp": player["current_hp"],   # PV en entrant au combat (Revenant)
                 "max_hp": player["max_hp"],
                 # Mana courant inconnu ⇒ réserve pleine.
                 "mana": player.get("current_mana", player.get("mana_max", player["stats"].mana_max)),
