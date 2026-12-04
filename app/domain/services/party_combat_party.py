@@ -20,6 +20,8 @@ from app.domain.services.combat_passives import (
     NO_PASSIVES,
     CombatPassives,
     normalize_tactic,
+    pick_tactic,
+    HEAL_DECAY,
 )
 
 
@@ -130,7 +132,7 @@ class PartyMixin:
         celui qui encaisse le plus ; All-in = celui qui inflige le plus (à
         égalité : le plus blessé) ; Empathique = le plus bas en % de ses PV
         max (lui-même compris)."""
-        tactic = normalize_tactic(self.tactics_by_player.get(healer["player_id"]))
+        tactic = pick_tactic(self.tactics_by_player.get(healer["player_id"]))
         if tactic == "egoiste":
             return healer
         team = [m for m in self.alive_party
@@ -156,12 +158,23 @@ class PartyMixin:
         if not self._spend(healer, "heal_spell"):
             return f"💧 {name} n'a plus de mana : il se recueille ({healer['mana']}/{healer['mana_max']})."
         amount = heal_amount(healer["max_hp"], healer["mana_max"], self.P(healer).heal_power_multiplier)
+        # Dégressif : chaque soin sur la même personne vaut moitié moins.
+        given = healer.setdefault("heals_on", {})
+        times = given.get(target["player_id"], 0)
+        given[target["player_id"]] = times + 1
+        amount *= HEAL_DECAY ** times
+        # Critique : chances et dégâts critiques du healer.
+        st = healer["stats"]
+        crit = random.random() < st.crit_chance / 100
+        if crit:
+            amount *= st.crit_damage / 100
+        tag = " (CRIT)" if crit else ""
         mana = f" (💧 {healer['mana']}/{healer['mana_max']})" + self._dry_note(healer)
         if target is healer:
             self._last_heal = 0
             healed = self._heal(healer, healer, amount)
             overflow = max(0, self._last_heal - healed)
-            text = f"💚 {name} se soigne : +{healed} PV"
+            text = f"💚 {name} se soigne : +{healed} PV{tag}"
             if overflow > 0 and self._foes_alive():
                 E = self._player_target()
                 raw = overflow * SELF_OVERFLOW_DAMAGE_PCT / 100
@@ -170,7 +183,7 @@ class PartyMixin:
                 text += f" ✨ le surplus frappe {E['mob'].name} : {dealt} dégâts"
             return text + mana
         healed = self._heal(healer, target, amount)
-        text = f"💚 {name} soigne {target['name']} : +{healed} PV"
+        text = f"💚 {name} soigne {target['name']} : +{healed} PV{tag}"
         if self.P(healer).has("soul_link"):   # Lien d'âme : +2 mana par soin sur un allié
             healer["mana"] = min(healer["mana_max"], healer["mana"] + SOUL_LINK_MANA)
         back = round(healed * ALLY_HEAL_RETURN_PCT / 100)

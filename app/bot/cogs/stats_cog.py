@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from app.application.services.player_stats_resolver import resolve_player_stats
 from app.bot.cogs._mixins import BetaChannelOnlyMixin
-from app.domain.services.combat_passives import TACTICS, normalize_tactic
+from app.domain.services.combat_passives import TACTICS, describe_tactic, make_mix, normalize_tactic
 from app.domain.services import special_points as sp
 from app.domain.services.progression_service import LEVEL_CAP, ProgressionService
 from app.domain.services.stats_service import StatsService
@@ -258,16 +258,34 @@ class StatsCog(BetaChannelOnlyMixin, commands.Cog):
 
     @app_commands.command(
         name="tactique",
-        description="Ta tactique de combat (cible de tes soins) — figée pendant un combat",
+        description="Ta tactique de soin (healer) : qui tu soignes, simple ou avancée",
     )
-    @app_commands.describe(choix="Laisse vide pour voir ta tactique actuelle")
+    @app_commands.describe(
+        choix="Laisse vide pour voir ta tactique actuelle",
+        egoiste="Avancée : chance (en %) de te soigner toi-même",
+        pragmatique="Avancée : chance (en %) de soigner celui qui encaisse le plus",
+        all_in="Avancée : chance (en %) de soigner celui qui frappe le plus",
+        empathique="Avancée : chance (en %) de soigner le plus bas en % de PV",
+    )
     @app_commands.choices(choix=[
-        app_commands.Choice(name=label, value=code) for code, (label, _) in TACTICS.items()
+        *(app_commands.Choice(name=label, value=code) for code, (label, _) in TACTICS.items()),
+        app_commands.Choice(name="Avancée (une chance par tactique, tirée à chaque soin)", value="avancee"),
     ])
     async def tactique(
         self, interaction: discord.Interaction,
         choix: app_commands.Choice[str] | None = None,
+        egoiste: app_commands.Range[int, 0, 100] = 0,
+        pragmatique: app_commands.Range[int, 0, 100] = 0,
+        all_in: app_commands.Range[int, 0, 100] = 0,
+        empathique: app_commands.Range[int, 0, 100] = 0,
     ) -> None:
+        weights = {"egoiste": egoiste, "pragmatique": pragmatique, "all_in": all_in, "empathique": empathique}
+        if choix is not None and choix.value == "avancee" and sum(weights.values()) <= 0:
+            await interaction.response.send_message(
+                "🎯 Pour une tactique **avancée**, donne une chance (en %) à au moins une tactique : "
+                "`/tactique choix:Avancée egoiste:20 pragmatique:50 empathique:30`.", ephemeral=True)
+            return
+
         def _run() -> str:
             with get_db_session() as session:
                 repo = PlayerRepository(session)
@@ -276,12 +294,13 @@ class StatsCog(BetaChannelOnlyMixin, commands.Cog):
                     display_name=interaction.user.display_name,
                 )
                 if choix is not None:
-                    repo.set_combat_tactic(profile.player.id, choix.value)
-                    return normalize_tactic(choix.value)
+                    value = make_mix(weights) if choix.value == "avancee" else choix.value
+                    repo.set_combat_tactic(profile.player.id, value)
+                    return normalize_tactic(value)
                 return normalize_tactic(profile.player.combat_tactic)
 
         current = await asyncio.to_thread(_run)
-        label, text = TACTICS[current]
+        label, text = describe_tactic(current)
         others = "\n".join(
             f"• **{lbl}** — {txt}" for code, (lbl, txt) in TACTICS.items() if code != current
         )
@@ -291,9 +310,11 @@ class StatsCog(BetaChannelOnlyMixin, commands.Cog):
                 f"{text}\n\n"
                 + ("✅ Enregistrée. Elle s'appliquera dès ton prochain combat.\n\n"
                    if choix is not None else "")
-                + f"**Autres tactiques**\n{others}\n\n"
-                "Elle décide aujourd'hui de la cible du sort de soin (classe Soigneur). "
-                "Elle ne change pas pendant un combat."
+                + f"**Tactiques simples**\n{others}\n"
+                "• **Avancée** — une chance par tactique, tirée au sort à CHAQUE soin "
+                "(ex. `choix:Avancée pragmatique:60 empathique:40`).\n\n"
+                "Elle décide qui tes soins visent (Clerc, Soigneur). Chaque soin sur une même "
+                "personne vaut moitié moins que le précédent : varier les cibles compte."
             ),
             color=discord.Color.teal(),
         )

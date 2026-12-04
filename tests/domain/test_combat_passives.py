@@ -155,33 +155,34 @@ def _heal_fight(tactic, monkeypatch=None):
     )
 
 
-# Healer du 04/12/2026 : soin = (6 % des PV max + 25 % du mana max) × 2 pour le
-# Soigneur — ici (60 + 25) × 2 = 170, quelle que soit son attaque.
+# Healer du 04/12/2026 : soin = (5 % des PV max + 20 % du mana max) × 2 pour le
+# Soigneur — ici (50 + 20) × 2 = 140, quelle que soit son attaque.
 def test_soigneur_ne_fait_que_soigner_la_cible_de_sa_tactique():
     result = _heal_fight("pragmatique")      # personne n'a encaissé : le plus blessé, le Mage
     assert _contrib(result, 1).damage_dealt == 0
-    assert _contrib(result, 3).final_hp == 370
-    assert _contrib(result, 1).hp_healed == 170
+    assert _contrib(result, 3).final_hp == 340
+    assert _contrib(result, 1).hp_healed == 140
 
 
 def test_soigner_un_allie_rend_la_moitie_au_healer_en_bouclier_au_dela_du_max():
     result = _heal_fight("pragmatique")
-    assert "lui-même +0 🛡️ +85" in "\n".join(a for t in result.turn_logs for a in t.player_actions)
+    assert "lui-même +0 🛡️ +70" in "\n".join(a for t in result.turn_logs for a in t.player_actions)
 
 
 def test_le_bouclier_du_healer_plafonne_a_ses_pv_max_sur_le_combat():
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
-    healer = _member(1, Stats(max_hp=100, attack=1, defense=0, speed=100, crit_chance=0, crit_damage=150,
-                              dodge=0, hp_regeneration=0, mana_max=100, mana_regeneration=0))
-    ally = _member(2, _stats(hp=10**6, speed=1), hp=1)
+    # Healer à 10 PV max et gros mana : soin 200, retour 100 en bouclier, plafonné
+    # à 10 (ses PV max) sur TOUT le combat, même en soignant d'autres alliés.
+    healer = _member(1, Stats(max_hp=10, attack=1, defense=0, speed=100, crit_chance=0, crit_damage=150,
+                              dodge=0, hp_regeneration=0, mana_max=1000, mana_regeneration=0))
+    allies = [_member(i, _stats(hp=10**6, speed=1), hp=1) for i in (2, 3, 4)]
     result = PartyCombatService().fight_party_vs_mob(
-        [healer, ally], mob, max_turns=8,
-        passives_by_player={1: CombatPassives(healer=True)}, tactics_by_player={1: "all_in"},
+        [healer, *allies], mob, max_turns=6,
+        passives_by_player={1: CombatPassives(healer=True)}, tactics_by_player={1: "empathique"},
         mana_costs={})
-    # Soin (6 + 25) = 31 → retour 16 par soin, en bouclier : 7 soins en donneraient 112.
     gained = sum(int(a.split("🛡️ +")[1].split()[0]) for t in result.turn_logs for a in t.player_actions
                  if "🛡️ +" in a)
-    assert gained == 100
+    assert gained == 10
 
 
 def test_le_surplus_d_un_soin_sur_soi_frappe_l_ennemi():
@@ -189,7 +190,7 @@ def test_le_surplus_d_un_soin_sur_soi_frappe_l_ennemi():
     result = PartyCombatService().fight_party_vs_mob(
         [_member(1, _stats(atk=100, speed=100))], mob, max_turns=1,
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
-    assert _contrib(result, 1).damage_dealt == 42     # 25 % du surplus de 170 (42,5)
+    assert _contrib(result, 1).damage_dealt == 35     # 25 % du surplus de 140
 
 
 def test_sans_mana_le_healer_ne_fait_rien():
@@ -210,7 +211,7 @@ def test_soigneur_egoiste_se_soigne_d_abord():
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)},
         tactics_by_player={1: "egoiste"},
     )
-    assert _contrib(result, 1).final_hp == 570   # Égoïste : toujours lui-même, même avec un allié plus blessé
+    assert _contrib(result, 1).final_hp == 540   # Égoïste : toujours lui-même, même avec un allié plus blessé
     assert _contrib(result, 1).hp_healed == 0  # se soigner ne compte pas
 
 
@@ -320,7 +321,9 @@ def test_escalade_cumulee_toutes_les_cinq_actions_du_monstre():
 
 
 def test_le_monstre_se_renforce_et_finit_le_combat_des_soigneurs():
-    """Soin = dégâts reçus au départ : l'escalade du monstre finit par percer."""
+    """Un healer seul face à un monstre qui ne meurt pas finit par tomber (ses
+    soins sur lui-même s'épuisent : moitié moins à chaque fois depuis le
+    04/12/2026 — avant, seule l'escalade du monstre le perçait)."""
     from app.domain.services.party_combat_service import HARD_MAX_TURNS
 
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=60, defense=0, speed=50)
@@ -329,8 +332,7 @@ def test_le_monstre_se_renforce_et_finit_le_combat_des_soigneurs():
         passives_by_player={1: CombatPassives(healer=True)},
     )
     assert not result.victory
-    assert result.turns < HARD_MAX_TURNS  # tombé grâce à l'escalade, pas au garde-fou
-    assert any("se renforce" in log.mob_action for log in result.turn_logs)
+    assert result.turns < HARD_MAX_TURNS  # tombé, pas arrêté par le garde-fou
     # Les PV du monstre ne montent jamais (world boss : PV conservés).
     assert all(log.mob_state["max_hp"] == 10**9 for log in result.turn_logs)
 
@@ -358,4 +360,36 @@ def test_tactique_empathique_soigne_le_plus_bas_en_pourcentage():
     # Le Mage (200/1000 = 20 %) est le plus bas en pourcentage : soigné avant
     # le Tank (500/1000 = 50 %) et avant le soigneur lui-même (plein).
     result = _heal_fight("empathique")
-    assert _contrib(result, 3).final_hp == 370 and _contrib(result, 2).final_hp == 500
+    assert _contrib(result, 3).final_hp == 340 and _contrib(result, 2).final_hp == 500
+
+
+def test_chaque_soin_sur_la_meme_personne_vaut_moitie_moins():
+    # Soigneur ×2 : 140, puis 70, puis 35 sur lui-même (04/12/2026).
+    mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
+    p = _member(1, _stats(speed=100), hp=100)
+    result = PartyCombatService().fight_party_vs_mob(
+        [p], mob, max_turns=3, mana_costs={},
+        passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
+    heals = [int(a.split("+")[1].split()[0]) for t in result.turn_logs for a in t.player_actions if "se soigne" in a]
+    assert heals == [140, 70, 35]
+
+
+def test_un_soin_peut_etre_critique():
+    mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
+    p = _member(1, _stats(speed=100, crit=100, crit_dmg=150), hp=100)
+    result = PartyCombatService().fight_party_vs_mob(
+        [p], mob, max_turns=1, mana_costs={}, passives_by_player={1: CombatPassives(healer=True)})
+    assert "+105 PV (CRIT)" in result.turn_logs[-1].player_actions[0]   # 70 × 1,5
+
+
+def test_tactique_avancee_tiree_a_chaque_soin():
+    import random
+
+    from app.domain.services.combat_passives import make_mix, parse_mix, pick_tactic
+
+    mix = make_mix({"egoiste": 1, "empathique": 3})
+    assert mix == "mix:25,0,0,75" and parse_mix(mix)["empathique"] == 75
+    rng = random.Random(0)
+    picks = [pick_tactic(mix, rng) for _ in range(2000)]
+    assert set(picks) == {"egoiste", "empathique"} and 0.70 < picks.count("empathique") / 2000 < 0.80
+    assert pick_tactic("pragmatique") == "pragmatique" and pick_tactic("n'importe quoi") == "egoiste"

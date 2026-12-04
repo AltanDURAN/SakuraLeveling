@@ -16,7 +16,7 @@
       "thresholds": {
         "dps": 398,
         "tank": 506,
-        "soutien": 1287
+        "soutien": 79
       },
       "_mesure": {
         "dps": {
@@ -35,7 +35,7 @@
           "niveau": 16,
           "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.83
+          "soutien": 1.0
         },
         "general": {
           "niveau": 12,
@@ -56,7 +56,7 @@
       "thresholds": {
         "dps": 776,
         "tank": 1032,
-        "soutien": 2556
+        "soutien": 143
       },
       "_mesure": {
         "dps": {
@@ -75,7 +75,7 @@
           "niveau": 31,
           "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.86
+          "soutien": 1.0
         },
         "general": {
           "niveau": 25,
@@ -96,7 +96,7 @@
       "thresholds": {
         "dps": 1476,
         "tank": 1677,
-        "soutien": 4401
+        "soutien": 203
       },
       "_mesure": {
         "dps": {
@@ -113,9 +113,9 @@
         },
         "support": {
           "niveau": 46,
-          "dps": 1.0,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.91
+          "soutien": 1.0
         },
         "general": {
           "niveau": 38,
@@ -136,7 +136,7 @@
       "thresholds": {
         "dps": 3139,
         "tank": 2301,
-        "soutien": 5535
+        "soutien": 239
       },
       "_mesure": {
         "dps": {
@@ -152,10 +152,10 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 56,
-          "dps": 1.0,
+          "niveau": 57,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.93
+          "soutien": 1.0
         },
         "general": {
           "niveau": 50,
@@ -176,7 +176,7 @@
       "thresholds": {
         "dps": 4075,
         "tank": 2856,
-        "soutien": 6520
+        "soutien": 315
       },
       "_mesure": {
         "dps": {
@@ -193,9 +193,9 @@
         },
         "support": {
           "niveau": 64,
-          "dps": 1.0,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.89
+          "soutien": 1.0
         },
         "general": {
           "niveau": 63,
@@ -216,7 +216,7 @@
       "thresholds": {
         "dps": 5835,
         "tank": 3962,
-        "soutien": 7821
+        "soutien": 715
       },
       "_mesure": {
         "dps": {
@@ -233,9 +233,9 @@
         },
         "support": {
           "niveau": 83,
-          "dps": 1.0,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.89
+          "soutien": 1.0
         },
         "general": {
           "niveau": 75,
@@ -256,7 +256,7 @@
       "thresholds": {
         "dps": 6631,
         "tank": 5280,
-        "soutien": 9672
+        "soutien": 825
       },
       "_mesure": {
         "dps": {
@@ -273,9 +273,9 @@
         },
         "support": {
           "niveau": 97,
-          "dps": 1.0,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.89
+          "soutien": 1.0
         },
         "general": {
           "niveau": 88,
@@ -296,7 +296,7 @@
       "thresholds": {
         "dps": 8460,
         "tank": 5968,
-        "soutien": 10880
+        "soutien": 849
       },
       "_mesure": {
         "dps": {
@@ -313,9 +313,9 @@
         },
         "support": {
           "niveau": 100,
-          "dps": 1.0,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.89
+          "soutien": 1.0
         },
         "general": {
           "niveau": 100,

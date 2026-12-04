@@ -31,8 +31,14 @@ from dataclasses import dataclass, field
 #   • soigner un allié : le healer se soigne aussi de 50 % des PV rendus ; ce
 #     retour ne frappe jamais l'ennemi, son surplus devient un BOUCLIER — au
 #     plus ses PV max de bouclier gagné sur tout le combat.
-HEAL_HP_PCT = 6               # % des PV max du healer par soin
-HEAL_MANA_PCT = 25            # % du mana max du healer par soin
+HEAL_HP_PCT = 5               # % des PV max du healer par soin (6 avant le 04/12/2026 au soir)
+HEAL_MANA_PCT = 20            # % du mana max du healer par soin (25 avant)
+#: Soins DÉGRESSIFS (04/12/2026, décision de l'auteur) : chaque soin d'un
+#: healer sur une même personne (lui compris) vaut moitié moins que le
+#: précédent pendant le combat — 100 %, 50 %, 25 %… Le retour de 50 % reçu en
+#: soignant un allié n'est pas concerné. Un soin peut être CRITIQUE (chances
+#: et dégâts critiques du healer).
+HEAL_DECAY = 0.5
 SELF_OVERFLOW_DAMAGE_PCT = 25  # part du surplus d'un soin sur soi qui frappe l'ennemi (défense comprise) —
                                # 25 % (décision de l'auteur) : à 50 %, il battait le DPS à son propre défi
 SHIELD_GAIN_CAP_PCT = 100     # bouclier gagné sur un combat, en % des PV max du healer
@@ -177,10 +183,61 @@ TACTICS: dict[str, tuple[str, str]] = {
     "empathique": ("Empathique", "Soigne toujours celui à qui il reste le moins de PV, en pourcentage."),
 }
 DEFAULT_TACTIC = "egoiste"
+#: Tactique AVANCÉE (04/12/2026, décision de l'auteur) : une chance par
+#: tactique, tirée à CHAQUE soin. Stockée « mix:É,P,A,E » (pourcentages, même
+#: colonne `players.combat_tactic`, 20 caractères).
+MIX_PREFIX = "mix:"
+MIX_ORDER = ("egoiste", "pragmatique", "all_in", "empathique")
+
+
+def parse_mix(value: str | None) -> dict[str, int] | None:
+    """{tactique: chance} d'une tactique avancée, None si ce n'en est pas une."""
+    if not value or not value.startswith(MIX_PREFIX):
+        return None
+    try:
+        weights = [max(0, int(x)) for x in value[len(MIX_PREFIX):].split(",")]
+    except ValueError:
+        return None
+    if len(weights) != len(MIX_ORDER) or sum(weights) <= 0:
+        return None
+    return dict(zip(MIX_ORDER, weights))
+
+
+def make_mix(weights: dict[str, int]) -> str:
+    """Tactique avancée à enregistrer, ramenée à 100 % au total."""
+    raw = [max(0, int(weights.get(code, 0))) for code in MIX_ORDER]
+    total = sum(raw)
+    if total <= 0:
+        return DEFAULT_TACTIC
+    pct = [round(100 * w / total) for w in raw]
+    pct[max(range(len(pct)), key=lambda i: raw[i])] += 100 - sum(pct)   # total exact
+    return MIX_PREFIX + ",".join(str(p) for p in pct)
 
 
 def normalize_tactic(value: str | None) -> str:
-    return value if value in TACTICS else DEFAULT_TACTIC
+    if value in TACTICS or parse_mix(value) is not None:
+        return value
+    return DEFAULT_TACTIC
+
+
+def pick_tactic(value: str | None, rng=None) -> str:
+    """La tactique de CE soin : la tactique simple, ou le tirage d'une avancée."""
+    import random as _random
+
+    mix = parse_mix(value)
+    if mix is None:
+        return normalize_tactic(value)
+    codes = [c for c in MIX_ORDER if mix[c] > 0]
+    return (rng or _random).choices(codes, weights=[mix[c] for c in codes], k=1)[0]
+
+
+def describe_tactic(value: str | None) -> tuple[str, str]:
+    """(nom, description) d'une tactique, avancée comprise."""
+    mix = parse_mix(value)
+    if mix is None:
+        return TACTICS[normalize_tactic(value)]
+    parts = " · ".join(f"{TACTICS[c][0]} {mix[c]} %" for c in MIX_ORDER if mix[c] > 0)
+    return "Avancée", f"À chaque soin, la cible est tirée au sort : {parts}."
 
 
 # ----------------------------------------------------- fonctionnalités --

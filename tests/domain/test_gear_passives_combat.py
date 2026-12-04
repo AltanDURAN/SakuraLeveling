@@ -280,6 +280,6 @@ def test_mains_guerisseuses_frappent_l_ennemi():
     party = [member(1, attack=100, speed=10, mana_max=100), member(2, speed=1)]
     party[1]["current_hp"] = 100
     res = fight(party, mob(speed=1), {1: healer}, max_turns=1, tactics_by_player={1: "all_in"})
-    # Soin (04/12/2026) : 6 % de 1 000 PV + 25 % de 100 mana = 85, +10 % ⇒ 94 ;
+    # Soin (04/12/2026) : 5 % de 1 000 PV + 20 % de 100 mana = 70, +10 % ⇒ 77 ;
     # 50 % des PV rendus à l'allié frappent le monstre.
-    assert dealt(res, 1) == round(94 * 0.50)
+    assert dealt(res, 1) == round(77 * 0.50)

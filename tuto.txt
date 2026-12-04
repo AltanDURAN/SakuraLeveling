@@ -325,8 +325,11 @@ LA PROGRESSION
         Il n'attaque JAMAIS : à chacun de ses tours, il soigne la cible de
         sa tactique (/tactique), pour 20 de mana. Sans mana, il ne fait
         rien : son mana max et sa régénération de mana sont sa force.
-        Soin = 6 % de ses PV max + 25 % de son mana max (×2 Soigneur) —
-        l'attaque ne compte pas.
+        Soin = 5 % de ses PV max + 20 % de son mana max (×2 Soigneur) —
+        l'attaque ne compte pas. Un soin peut être CRITIQUE (tes chances et
+        tes dégâts critiques). Chaque soin sur une MÊME personne (toi
+        compris) vaut moitié moins que le précédent pendant le combat :
+        100 %, 50 %, 25 %… — varier les cibles compte.
         • Il se soigne lui-même : le SURPLUS (au-delà de ses PV max) frappe
           le monstre (25 % du surplus, défense du monstre comprise). Un
           healer peut donc battre un monstre seul.
@@ -348,6 +351,9 @@ LA PROGRESSION
         Empathique   toujours celui à qui il reste le moins de PV, en
                      pourcentage de ses PV max (toi compris)
     (à égalité : le plus blessé).
+    Tactique AVANCÉE : donne une chance à chaque tactique, la cible est
+    tirée au sort à CHAQUE soin. Ex. :
+        /tactique choix:Avancée pragmatique:60 empathique:40
 
 LES CASES « CONFORT » (montées au maximum)
     • Message privé quand un de tes temps de recharge est terminé (/daily,

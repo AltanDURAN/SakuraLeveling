@@ -49,7 +49,7 @@ _SCALE = 42
 #: ×2 du Soigneur) × ce facteur, calé pour que le soutien de référence ait la
 #: puissance du généraliste de son niveau (0,88× au niveau 10, 1,16× au 100 ;
 #: mesuré avec `scripts/reference_roles.py`). Avant : ATK × 1,45.
-HEALER_POWER_FACTOR = 0.20
+HEALER_POWER_FACTOR = 0.24   # 0,20 avec le soin 6 % / 25 % ; ×1,2 pour le soin 5 % / 20 % (04/12/2026 au soir)
 
 
 class PowerScoreService:
