@@ -35,6 +35,11 @@ BOSS_WIN = 0.50
 SIMULATIONS = 30
 SEARCH_STEPS = 7
 K_RANGE = (0.10, 3.0)
+#: Étages DURCIS (05/12/2026, décision de l'auteur : un joueur de niveau ~41 était
+#: déjà à l'étage 49) : à partir de `HARDENED_FROM`, PV et ATK de tous les
+#: monstres ×`HARDENED_MULT` APRÈS le calibrage (k ×2 : PV +100 %, ATK +100 %).
+HARDENED_FROM = 50
+HARDENED_MULT = 2.0
 #: Étages au facteur imposé : le premier se franchit avec un compte tout neuf
 #: (le premier monstre du jeu, sans renfort — test `test_un_compte_neuf…`).
 FIXED_K = {1: 1.0}
@@ -217,7 +222,7 @@ def calibrate(floor: int) -> dict:
             best, lo = math.exp(mid), mid
         else:
             hi = mid
-    k = round(best, 3)
+    k = round(best * (HARDENED_MULT if floor >= HARDENED_FROM else 1.0), 3)
     enemies = enemies_for(floor, k)
     level = floor_level(floor)
     name, _, _ = compose(floor)

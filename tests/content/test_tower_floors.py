@@ -37,7 +37,7 @@ def test_cent_etages_coherents():
         assert sum(e["boss"] for e in f["enemies"]) == (1 if f["boss"] else 0)
 
 
-@pytest.mark.parametrize("floor", [1, 5, 10, 23, 40, 58, 75, 90, 100])
+@pytest.mark.parametrize("floor", [1, 5, 10, 23, 40, 48])
 def test_le_generaliste_de_son_niveau_franchit_l_etage(floor):
     party = _roles().party
     data = FLOORS[floor - 1]
@@ -64,3 +64,19 @@ def test_un_compte_neuf_franchit_le_premier_etage():
         wins += PartyCombatService().fight_party_vs_mobs(
             [dict(member)], ts.enemy_setups(FLOORS[0]["enemies"])).victory
     assert wins >= 18
+
+
+def test_a_partir_de_l_etage_50_les_monstres_sont_durcis():
+    """05/12/2026 (décision de l'auteur) : PV et ATK ×2 après calibrage dès
+    l'étage 50 — le généraliste du niveau de l'étage n'y passe plus."""
+    party = _roles().party
+    data = FLOORS[50 - 1]
+    wins = 0
+    for seed in range(10):
+        random.seed(seed)
+        members, passives, tactics = party("G", data["level"])
+        wins += PartyCombatService().fight_party_vs_mobs(
+            members, ts.enemy_setups(data["enemies"]), passives_by_player=passives,
+            tactics_by_player=tactics).victory
+    assert wins <= 2
+    assert all(f["k"] >= 2 * 0.10 for f in FLOORS[49:])

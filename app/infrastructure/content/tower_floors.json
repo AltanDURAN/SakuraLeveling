@@ -2527,7 +2527,7 @@
       "level": 50,
       "boss": true,
       "name": "L'œil de la tempête",
-      "k": 0.753,
+      "k": 1.507,
       "enemies": [
         {
           "code": "aigle_tempete",
@@ -2536,8 +2536,8 @@
           "image_name": "aigle_tempete.png",
           "element": "plante",
           "boss": true,
-          "max_hp": 820,
-          "attack": 75,
+          "max_hp": 1641,
+          "attack": 151,
           "defense": 20,
           "speed": 13,
           "crit_chance": 20,
@@ -2551,8 +2551,8 @@
           "image_name": "loup_sacre.png",
           "element": "plante",
           "boss": false,
-          "max_hp": 164,
-          "attack": 60,
+          "max_hp": 328,
+          "attack": 121,
           "defense": 20,
           "speed": 13,
           "crit_chance": 20,
@@ -2566,8 +2566,8 @@
           "image_name": "loup_sacre.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 164,
-          "attack": 60,
+          "max_hp": 328,
+          "attack": 121,
           "defense": 20,
           "speed": 13,
           "crit_chance": 20,
@@ -2576,14 +2576,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.4,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 0.4,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.95
+        "G+5": 0.0
       }
     },
     {
@@ -2591,7 +2591,7 @@
       "level": 51,
       "boss": false,
       "name": "",
-      "k": 1.672,
+      "k": 3.344,
       "enemies": [
         {
           "code": "serpent_des_racines",
@@ -2600,8 +2600,8 @@
           "image_name": "serpent_des_racines.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 619,
-          "attack": 137,
+          "max_hp": 1237,
+          "attack": 274,
           "defense": 20,
           "speed": 13,
           "crit_chance": 20,
@@ -2610,14 +2610,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.05,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.65,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.15,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.95
+        "G+5": 0.0
       }
     },
     {
@@ -2625,7 +2625,7 @@
       "level": 52,
       "boss": false,
       "name": "",
-      "k": 1.464,
+      "k": 2.928,
       "enemies": [
         {
           "code": "fantome",
@@ -2634,8 +2634,8 @@
           "image_name": "fantome.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 561,
-          "attack": 123,
+          "max_hp": 1121,
+          "attack": 246,
           "defense": 21,
           "speed": 13,
           "crit_chance": 20,
@@ -2649,8 +2649,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 840,
-          "attack": 95,
+          "max_hp": 1681,
+          "attack": 190,
           "defense": 35,
           "speed": 7,
           "crit_chance": 0,
@@ -2659,14 +2659,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.15,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.85,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2674,7 +2674,7 @@
       "level": 53,
       "boss": false,
       "name": "Racines et mousse",
-      "k": 1.316,
+      "k": 2.633,
       "enemies": [
         {
           "code": "serpent_des_racines",
@@ -2683,8 +2683,8 @@
           "image_name": "serpent_des_racines.png",
           "element": "plante",
           "boss": false,
-          "max_hp": 512,
-          "attack": 113,
+          "max_hp": 1024,
+          "attack": 226,
           "defense": 21,
           "speed": 13,
           "crit_chance": 20,
@@ -2698,8 +2698,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 769,
-          "attack": 88,
+          "max_hp": 1538,
+          "attack": 176,
           "defense": 35,
           "speed": 7,
           "crit_chance": 0,
@@ -2708,14 +2708,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.65,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2723,7 +2723,7 @@
       "level": 54,
       "boss": false,
       "name": "",
-      "k": 1.352,
+      "k": 2.704,
       "enemies": [
         {
           "code": "golem_de_mousse",
@@ -2732,8 +2732,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 803,
-          "attack": 92,
+          "max_hp": 1606,
+          "attack": 184,
           "defense": 36,
           "speed": 7,
           "crit_chance": 0,
@@ -2747,8 +2747,8 @@
           "image_name": "cerf_esprit.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 892,
-          "attack": 131,
+          "max_hp": 1785,
+          "attack": 262,
           "defense": 27,
           "speed": 7,
           "crit_chance": 0,
@@ -2757,14 +2757,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.7,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.6,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2772,7 +2772,7 @@
       "level": 55,
       "boss": false,
       "name": "",
-      "k": 1.064,
+      "k": 2.129,
       "enemies": [
         {
           "code": "serpent_des_racines",
@@ -2781,8 +2781,8 @@
           "image_name": "serpent_des_racines.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 429,
-          "attack": 96,
+          "max_hp": 858,
+          "attack": 192,
           "defense": 22,
           "speed": 13,
           "crit_chance": 20,
@@ -2796,8 +2796,8 @@
           "image_name": "cerf_esprit.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 714,
-          "attack": 106,
+          "max_hp": 1429,
+          "attack": 213,
           "defense": 27,
           "speed": 7,
           "crit_chance": 0,
@@ -2811,8 +2811,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 643,
-          "attack": 74,
+          "max_hp": 1286,
+          "attack": 149,
           "defense": 37,
           "speed": 7,
           "crit_chance": 0,
@@ -2821,14 +2821,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.3,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2836,7 +2836,7 @@
       "level": 56,
       "boss": false,
       "name": "",
-      "k": 1.464,
+      "k": 2.928,
       "enemies": [
         {
           "code": "loup_sacre",
@@ -2845,8 +2845,8 @@
           "image_name": "loup_sacre.png",
           "element": "plante",
           "boss": false,
-          "max_hp": 599,
-          "attack": 135,
+          "max_hp": 1198,
+          "attack": 269,
           "defense": 22,
           "speed": 13,
           "crit_chance": 20,
@@ -2860,8 +2860,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 899,
-          "attack": 104,
+          "max_hp": 1798,
+          "attack": 208,
           "defense": 37,
           "speed": 7,
           "crit_chance": 0,
@@ -2870,14 +2870,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.8,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2885,7 +2885,7 @@
       "level": 57,
       "boss": false,
       "name": "",
-      "k": 0.884,
+      "k": 1.767,
       "enemies": [
         {
           "code": "chauve_souris_geante",
@@ -2894,8 +2894,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 368,
-          "attack": 83,
+          "max_hp": 735,
+          "attack": 166,
           "defense": 23,
           "speed": 13,
           "crit_chance": 20,
@@ -2909,8 +2909,8 @@
           "image_name": "gobelin_chaman.png",
           "element": "plante",
           "boss": false,
-          "max_hp": 490,
-          "attack": 138,
+          "max_hp": 979,
+          "attack": 276,
           "defense": 14,
           "speed": 7,
           "crit_chance": 0,
@@ -2924,8 +2924,8 @@
           "image_name": "loup_garou.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 490,
-          "attack": 138,
+          "max_hp": 979,
+          "attack": 276,
           "defense": 14,
           "speed": 7,
           "crit_chance": 0,
@@ -2934,14 +2934,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.65,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.85,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -2949,7 +2949,7 @@
       "level": 58,
       "boss": false,
       "name": "La nuée",
-      "k": 0.932,
+      "k": 1.864,
       "enemies": [
         {
           "code": "chauve_souris_geante",
@@ -2958,8 +2958,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 400,
-          "attack": 89,
+          "max_hp": 800,
+          "attack": 179,
           "defense": 23,
           "speed": 13,
           "crit_chance": 20,
@@ -2973,8 +2973,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 400,
-          "attack": 89,
+          "max_hp": 800,
+          "attack": 179,
           "defense": 23,
           "speed": 13,
           "crit_chance": 20,
@@ -2988,8 +2988,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 400,
-          "attack": 89,
+          "max_hp": 800,
+          "attack": 179,
           "defense": 23,
           "speed": 13,
           "crit_chance": 20,
@@ -3003,8 +3003,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 400,
-          "attack": 89,
+          "max_hp": 800,
+          "attack": 179,
           "defense": 23,
           "speed": 13,
           "crit_chance": 20,
@@ -3013,14 +3013,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.3,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 0.35,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3028,7 +3028,7 @@
       "level": 59,
       "boss": false,
       "name": "",
-      "k": 0.957,
+      "k": 1.914,
       "enemies": [
         {
           "code": "chauve_souris_geante",
@@ -3037,8 +3037,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 417,
-          "attack": 94,
+          "max_hp": 835,
+          "attack": 188,
           "defense": 24,
           "speed": 13,
           "crit_chance": 20,
@@ -3052,8 +3052,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 417,
-          "attack": 94,
+          "max_hp": 835,
+          "attack": 188,
           "defense": 24,
           "speed": 13,
           "crit_chance": 20,
@@ -3067,8 +3067,8 @@
           "image_name": "goule.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 695,
-          "attack": 104,
+          "max_hp": 1390,
+          "attack": 209,
           "defense": 30,
           "speed": 7,
           "crit_chance": 0,
@@ -3082,8 +3082,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 417,
-          "attack": 94,
+          "max_hp": 835,
+          "attack": 188,
           "defense": 24,
           "speed": 13,
           "crit_chance": 20,
@@ -3092,14 +3092,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.05,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 0.4,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3107,7 +3107,7 @@
       "level": 60,
       "boss": true,
       "name": "Le bal de la comtesse",
-      "k": 0.86,
+      "k": 1.721,
       "enemies": [
         {
           "code": "comtesse_ecarlate",
@@ -3116,8 +3116,8 @@
           "image_name": "comtesse_ecarlate.png",
           "element": "tenebre",
           "boss": true,
-          "max_hp": 1140,
-          "attack": 109,
+          "max_hp": 2282,
+          "attack": 217,
           "defense": 24,
           "speed": 14,
           "crit_chance": 20,
@@ -3131,8 +3131,8 @@
           "image_name": "chauve_souris_geante.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 228,
-          "attack": 87,
+          "max_hp": 456,
+          "attack": 174,
           "defense": 24,
           "speed": 14,
           "crit_chance": 20,
@@ -3146,8 +3146,8 @@
           "image_name": "vampire_noble.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 380,
-          "attack": 96,
+          "max_hp": 761,
+          "attack": 193,
           "defense": 30,
           "speed": 8,
           "crit_chance": 0,
@@ -3157,13 +3157,13 @@
       ],
       "_mesure": {
         "D": 0.0,
-        "T": 1.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.55,
-        "D+5": 0.1,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3171,7 +3171,7 @@
       "level": 61,
       "boss": false,
       "name": "",
-      "k": 1.86,
+      "k": 3.719,
       "enemies": [
         {
           "code": "goule",
@@ -3180,8 +3180,8 @@
           "image_name": "goule.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1391,
-          "attack": 212,
+          "max_hp": 2782,
+          "attack": 424,
           "defense": 31,
           "speed": 8,
           "crit_chance": 0,
@@ -3190,14 +3190,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.9,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.35,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3205,7 +3205,7 @@
       "level": 62,
       "boss": false,
       "name": "",
-      "k": 1.153,
+      "k": 2.305,
       "enemies": [
         {
           "code": "loup_garou",
@@ -3214,8 +3214,8 @@
           "image_name": "loup_garou.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 700,
-          "attack": 203,
+          "max_hp": 1399,
+          "attack": 406,
           "defense": 16,
           "speed": 8,
           "crit_chance": 0,
@@ -3229,8 +3229,8 @@
           "image_name": "slime.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 875,
-          "attack": 135,
+          "max_hp": 1749,
+          "attack": 270,
           "defense": 31,
           "speed": 8,
           "crit_chance": 0,
@@ -3239,14 +3239,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.85,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.35,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3254,7 +3254,7 @@
       "level": 63,
       "boss": false,
       "name": "Le pacte écarlate",
-      "k": 1.184,
+      "k": 2.367,
       "enemies": [
         {
           "code": "sorciere_de_sang",
@@ -3263,8 +3263,8 @@
           "image_name": "sorciere_de_sang.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 740,
-          "attack": 212,
+          "max_hp": 1479,
+          "attack": 424,
           "defense": 16,
           "speed": 8,
           "crit_chance": 0,
@@ -3278,8 +3278,8 @@
           "image_name": "vampire_noble.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 925,
-          "attack": 141,
+          "max_hp": 1849,
+          "attack": 282,
           "defense": 32,
           "speed": 8,
           "crit_chance": 0,
@@ -3288,14 +3288,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.85,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.35,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3303,7 +3303,7 @@
       "level": 64,
       "boss": false,
       "name": "",
-      "k": 1.093,
+      "k": 2.186,
       "enemies": [
         {
           "code": "goule",
@@ -3312,8 +3312,8 @@
           "image_name": "goule.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 866,
-          "attack": 133,
+          "max_hp": 1731,
+          "attack": 267,
           "defense": 32,
           "speed": 8,
           "crit_chance": 0,
@@ -3327,8 +3327,8 @@
           "image_name": "sorciere_de_sang.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 693,
-          "attack": 200,
+          "max_hp": 1386,
+          "attack": 400,
           "defense": 16,
           "speed": 8,
           "crit_chance": 0,
@@ -3337,14 +3337,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
+        "D": 0.05,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.2,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3352,7 +3352,7 @@
       "level": 65,
       "boss": false,
       "name": "La garde d'éclipse",
-      "k": 1.628,
+      "k": 3.256,
       "enemies": [
         {
           "code": "chevalier_de_l_eclipse",
@@ -3361,8 +3361,8 @@
           "image_name": "chevalier_de_l_eclipse.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1177,
-          "attack": 142,
+          "max_hp": 2354,
+          "attack": 283,
           "defense": 44,
           "speed": 8,
           "crit_chance": 0,
@@ -3376,8 +3376,8 @@
           "image_name": "chevalier_de_l_eclipse.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1177,
-          "attack": 142,
+          "max_hp": 2354,
+          "attack": 283,
           "defense": 44,
           "speed": 8,
           "crit_chance": 0,
@@ -3386,14 +3386,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.7,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.95,
-        "D+5": 0.85,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3401,7 +3401,7 @@
       "level": 66,
       "boss": false,
       "name": "",
-      "k": 1.352,
+      "k": 2.704,
       "enemies": [
         {
           "code": "goule",
@@ -3410,8 +3410,8 @@
           "image_name": "goule.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1101,
-          "attack": 170,
+          "max_hp": 2201,
+          "attack": 341,
           "defense": 33,
           "speed": 8,
           "crit_chance": 0,
@@ -3425,8 +3425,8 @@
           "image_name": "goule.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1101,
-          "attack": 170,
+          "max_hp": 2201,
+          "attack": 341,
           "defense": 33,
           "speed": 8,
           "crit_chance": 0,
@@ -3435,14 +3435,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.85,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3450,7 +3450,7 @@
       "level": 67,
       "boss": false,
       "name": "",
-      "k": 1.064,
+      "k": 2.129,
       "enemies": [
         {
           "code": "loup_garou",
@@ -3459,8 +3459,8 @@
           "image_name": "loup_garou.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 702,
-          "attack": 203,
+          "max_hp": 1405,
+          "attack": 407,
           "defense": 17,
           "speed": 8,
           "crit_chance": 0,
@@ -3474,8 +3474,8 @@
           "image_name": "goule.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 878,
-          "attack": 135,
+          "max_hp": 1756,
+          "attack": 270,
           "defense": 34,
           "speed": 8,
           "crit_chance": 0,
@@ -3489,8 +3489,8 @@
           "image_name": "goule.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 878,
-          "attack": 135,
+          "max_hp": 1756,
+          "attack": 270,
           "defense": 34,
           "speed": 8,
           "crit_chance": 0,
@@ -3499,14 +3499,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.55,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.9,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3514,7 +3514,7 @@
       "level": 68,
       "boss": false,
       "name": "",
-      "k": 1.388,
+      "k": 2.776,
       "enemies": [
         {
           "code": "kobold",
@@ -3523,8 +3523,8 @@
           "image_name": "kobold.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 1160,
-          "attack": 179,
+          "max_hp": 2321,
+          "attack": 358,
           "defense": 34,
           "speed": 8,
           "crit_chance": 0,
@@ -3538,8 +3538,8 @@
           "image_name": "kobold.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1160,
-          "attack": 179,
+          "max_hp": 2321,
+          "attack": 358,
           "defense": 34,
           "speed": 8,
           "crit_chance": 0,
@@ -3548,14 +3548,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.9,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3563,7 +3563,7 @@
       "level": 69,
       "boss": false,
       "name": "",
-      "k": 0.626,
+      "k": 1.251,
       "enemies": [
         {
           "code": "kobold",
@@ -3572,8 +3572,8 @@
           "image_name": "kobold.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 530,
-          "attack": 82,
+          "max_hp": 1060,
+          "attack": 164,
           "defense": 35,
           "speed": 8,
           "crit_chance": 0,
@@ -3587,8 +3587,8 @@
           "image_name": "drake_de_braise.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 424,
-          "attack": 123,
+          "max_hp": 848,
+          "attack": 245,
           "defense": 17,
           "speed": 8,
           "crit_chance": 0,
@@ -3602,8 +3602,8 @@
           "image_name": "drake_de_braise.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 424,
-          "attack": 123,
+          "max_hp": 848,
+          "attack": 245,
           "defense": 17,
           "speed": 8,
           "crit_chance": 0,
@@ -3617,8 +3617,8 @@
           "image_name": "drake_de_braise.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 424,
-          "attack": 123,
+          "max_hp": 848,
+          "attack": 245,
           "defense": 17,
           "speed": 8,
           "crit_chance": 0,
@@ -3627,14 +3627,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.65,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.7,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3642,7 +3642,7 @@
       "level": 70,
       "boss": true,
       "name": "Le serment des cimes",
-      "k": 0.838,
+      "k": 1.676,
       "enemies": [
         {
           "code": "gardien_draconique",
@@ -3651,8 +3651,8 @@
           "image_name": "gardien_draconique.png",
           "element": "terre",
           "boss": true,
-          "max_hp": 2157,
-          "attack": 139,
+          "max_hp": 4314,
+          "attack": 279,
           "defense": 35,
           "speed": 8,
           "crit_chance": 0,
@@ -3666,8 +3666,8 @@
           "image_name": "kobold.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 431,
-          "attack": 111,
+          "max_hp": 863,
+          "attack": 223,
           "defense": 35,
           "speed": 8,
           "crit_chance": 0,
@@ -3681,8 +3681,8 @@
           "image_name": "kobold.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 431,
-          "attack": 111,
+          "max_hp": 863,
+          "attack": 223,
           "defense": 35,
           "speed": 8,
           "crit_chance": 0,
@@ -3691,14 +3691,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.45,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.65,
-        "D+5": 0.6,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3706,7 +3706,7 @@
       "level": 71,
       "boss": false,
       "name": "La couvée",
-      "k": 1.093,
+      "k": 2.186,
       "enemies": [
         {
           "code": "dragonnet",
@@ -3715,8 +3715,8 @@
           "image_name": "dragonnet.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 569,
-          "attack": 132,
+          "max_hp": 1139,
+          "attack": 265,
           "defense": 28,
           "speed": 14,
           "crit_chance": 20,
@@ -3730,8 +3730,8 @@
           "image_name": "dragonnet.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 569,
-          "attack": 132,
+          "max_hp": 1139,
+          "attack": 265,
           "defense": 28,
           "speed": 14,
           "crit_chance": 20,
@@ -3745,8 +3745,8 @@
           "image_name": "dragonnet.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 569,
-          "attack": 132,
+          "max_hp": 1139,
+          "attack": 265,
           "defense": 28,
           "speed": 14,
           "crit_chance": 20,
@@ -3755,14 +3755,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.6,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 0.7,
-        "T+5": 1.0,
-        "S+5": 0.1,
-        "G+5": 1.0
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -3770,7 +3770,7 @@
       "level": 72,
       "boss": false,
       "name": "",
-      "k": 1.122,
+      "k": 2.245,
       "enemies": [
         {
           "code": "wyverne",
@@ -3779,8 +3779,8 @@
           "image_name": "wyverne.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 592,
-          "attack": 137,
+          "max_hp": 1185,
+          "attack": 274,
           "defense": 29,
           "speed": 14,
           "crit_chance": 20,
@@ -3794,8 +3794,8 @@
           "image_name": "wyverne.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 592,
-          "attack": 137,
+          "max_hp": 1185,
+          "attack": 274,
           "defense": 29,
           "speed": 14,
           "crit_chance": 20,
@@ -3804,14 +3804,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.9,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.6,
-        "D+5": 0.9,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 1.0
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -3819,7 +3819,7 @@
       "level": 73,
       "boss": false,
       "name": "",
-      "k": 1.426,
+      "k": 2.851,
       "enemies": [
         {
           "code": "banshee",
@@ -3828,8 +3828,8 @@
           "image_name": "banshee.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1017,
-          "attack": 295,
+          "max_hp": 2033,
+          "attack": 590,
           "defense": 18,
           "speed": 8,
           "crit_chance": 0,
@@ -3838,14 +3838,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
-        "S": 1.0,
-        "G": 0.65,
-        "D+5": 0.95,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 0.9
+        "D": 0.5,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.5,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -3853,7 +3853,7 @@
       "level": 74,
       "boss": false,
       "name": "",
-      "k": 1.503,
+      "k": 3.007,
       "enemies": [
         {
           "code": "kobold",
@@ -3862,8 +3862,8 @@
           "image_name": "kobold.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 1356,
-          "attack": 210,
+          "max_hp": 2712,
+          "attack": 421,
           "defense": 37,
           "speed": 8,
           "crit_chance": 0,
@@ -3877,8 +3877,8 @@
           "image_name": "dragon_de_givre.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1220,
-          "attack": 147,
+          "max_hp": 2442,
+          "attack": 295,
           "defense": 49,
           "speed": 8,
           "crit_chance": 0,
@@ -3887,14 +3887,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.95,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -3902,7 +3902,7 @@
       "level": 75,
       "boss": false,
       "name": "Ciel de braise",
-      "k": 1.036,
+      "k": 2.073,
       "enemies": [
         {
           "code": "wyverne",
@@ -3911,8 +3911,8 @@
           "image_name": "wyverne.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 568,
-          "attack": 132,
+          "max_hp": 1136,
+          "attack": 263,
           "defense": 30,
           "speed": 14,
           "crit_chance": 20,
@@ -3926,8 +3926,8 @@
           "image_name": "drake_de_braise.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 756,
-          "attack": 220,
+          "max_hp": 1513,
+          "attack": 439,
           "defense": 19,
           "speed": 8,
           "crit_chance": 0,
@@ -3936,14 +3936,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.95
+        "G+5": 0.0
       }
     },
     {
@@ -3951,7 +3951,7 @@
       "level": 76,
       "boss": false,
       "name": "",
-      "k": 0.957,
+      "k": 1.914,
       "enemies": [
         {
           "code": "gardien_draconique",
@@ -3960,8 +3960,8 @@
           "image_name": "gardien_draconique.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 874,
-          "attack": 137,
+          "max_hp": 1747,
+          "attack": 274,
           "defense": 37,
           "speed": 8,
           "crit_chance": 0,
@@ -3975,8 +3975,8 @@
           "image_name": "drake_de_braise.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 699,
-          "attack": 206,
+          "max_hp": 1397,
+          "attack": 412,
           "defense": 19,
           "speed": 8,
           "crit_chance": 0,
@@ -3985,14 +3985,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.1,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.65,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 0.35,
-        "G+5": 0.75
+        "G": 0.0,
+        "D+5": 0.1,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4000,7 +4000,7 @@
       "level": 77,
       "boss": false,
       "name": "",
-      "k": 0.957,
+      "k": 1.914,
       "enemies": [
         {
           "code": "gardien_draconique",
@@ -4009,8 +4009,8 @@
           "image_name": "gardien_draconique.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 884,
-          "attack": 139,
+          "max_hp": 1769,
+          "attack": 278,
           "defense": 38,
           "speed": 8,
           "crit_chance": 0,
@@ -4024,8 +4024,8 @@
           "image_name": "gobelin_assassin.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 530,
-          "attack": 124,
+          "max_hp": 1060,
+          "attack": 249,
           "defense": 30,
           "speed": 14,
           "crit_chance": 20,
@@ -4039,8 +4039,8 @@
           "image_name": "dragon_de_givre.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 796,
-          "attack": 97,
+          "max_hp": 1592,
+          "attack": 193,
           "defense": 50,
           "speed": 8,
           "crit_chance": 0,
@@ -4049,14 +4049,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.7,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.65,
-        "D+5": 0.9,
-        "T+5": 1.0,
-        "S+5": 0.1,
-        "G+5": 1.0
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4064,7 +4064,7 @@
       "level": 78,
       "boss": false,
       "name": "Les gardiens des cimes",
-      "k": 1.352,
+      "k": 2.704,
       "enemies": [
         {
           "code": "dragon_de_givre",
@@ -4073,8 +4073,8 @@
           "image_name": "dragon_de_givre.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1138,
-          "attack": 139,
+          "max_hp": 2277,
+          "attack": 279,
           "defense": 51,
           "speed": 8,
           "crit_chance": 0,
@@ -4088,8 +4088,8 @@
           "image_name": "gardien_draconique.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 1264,
-          "attack": 197,
+          "max_hp": 2528,
+          "attack": 395,
           "defense": 38,
           "speed": 8,
           "crit_chance": 0,
@@ -4098,14 +4098,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
+        "D": 0.15,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.3,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4113,7 +4113,7 @@
       "level": 79,
       "boss": false,
       "name": "",
-      "k": 0.696,
+      "k": 1.391,
       "enemies": [
         {
           "code": "drake_de_braise",
@@ -4122,8 +4122,8 @@
           "image_name": "drake_de_braise.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 527,
-          "attack": 155,
+          "max_hp": 1053,
+          "attack": 309,
           "defense": 19,
           "speed": 8,
           "crit_chance": 0,
@@ -4137,8 +4137,8 @@
           "image_name": "wyverne.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 395,
-          "attack": 93,
+          "max_hp": 790,
+          "attack": 185,
           "defense": 31,
           "speed": 14,
           "crit_chance": 20,
@@ -4152,8 +4152,8 @@
           "image_name": "drake_de_braise.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 527,
-          "attack": 155,
+          "max_hp": 1053,
+          "attack": 309,
           "defense": 19,
           "speed": 8,
           "crit_chance": 0,
@@ -4167,8 +4167,8 @@
           "image_name": "drake_de_braise.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 527,
-          "attack": 155,
+          "max_hp": 1053,
+          "attack": 309,
           "defense": 19,
           "speed": 8,
           "crit_chance": 0,
@@ -4177,14 +4177,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.3,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.6,
-        "D+5": 0.75,
-        "T+5": 1.0,
-        "S+5": 0.2,
-        "G+5": 1.0
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4192,7 +4192,7 @@
       "level": 80,
       "boss": true,
       "name": "Le dragon ancien",
-      "k": 0.593,
+      "k": 1.186,
       "enemies": [
         {
           "code": "dragon_ancien",
@@ -4201,8 +4201,8 @@
           "image_name": "dragon_ancien.png",
           "element": "vent",
           "boss": true,
-          "max_hp": 1363,
-          "attack": 168,
+          "max_hp": 2725,
+          "attack": 335,
           "defense": 20,
           "speed": 8,
           "crit_chance": 0,
@@ -4216,8 +4216,8 @@
           "image_name": "dragonnet.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 204,
-          "attack": 81,
+          "max_hp": 408,
+          "attack": 161,
           "defense": 31,
           "speed": 14,
           "crit_chance": 20,
@@ -4231,8 +4231,8 @@
           "image_name": "drake_de_braise.png",
           "element": "vent",
           "boss": false,
-          "max_hp": 273,
-          "attack": 134,
+          "max_hp": 545,
+          "attack": 268,
           "defense": 20,
           "speed": 8,
           "crit_chance": 0,
@@ -4241,14 +4241,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.8,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.7,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 0.95
+        "G": 0.0,
+        "D+5": 0.15,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4256,7 +4256,7 @@
       "level": 81,
       "boss": false,
       "name": "",
-      "k": 2.124,
+      "k": 4.247,
       "enemies": [
         {
           "code": "dragonnet",
@@ -4265,8 +4265,8 @@
           "image_name": "dragonnet.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 1234,
-          "attack": 291,
+          "max_hp": 2468,
+          "attack": 582,
           "defense": 32,
           "speed": 14,
           "crit_chance": 20,
@@ -4275,14 +4275,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
-        "S": 1.0,
-        "G": 0.95,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 1.0
+        "D": 0.2,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.5,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4290,7 +4290,7 @@
       "level": 82,
       "boss": false,
       "name": "",
-      "k": 1.282,
+      "k": 2.564,
       "enemies": [
         {
           "code": "squelette",
@@ -4299,8 +4299,8 @@
           "image_name": "squelette.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1255,
-          "attack": 197,
+          "max_hp": 2510,
+          "attack": 395,
           "defense": 40,
           "speed": 8,
           "crit_chance": 0,
@@ -4314,8 +4314,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 753,
-          "attack": 178,
+          "max_hp": 1505,
+          "attack": 356,
           "defense": 32,
           "speed": 14,
           "crit_chance": 20,
@@ -4324,14 +4324,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.8,
-        "T": 1.0,
-        "S": 0.05,
-        "G": 0.95,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 0.35,
-        "G+5": 1.0
+        "D": 0.05,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.3,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4339,7 +4339,7 @@
       "level": 83,
       "boss": false,
       "name": "",
-      "k": 2.124,
+      "k": 4.247,
       "enemies": [
         {
           "code": "oeil_errant",
@@ -4348,8 +4348,8 @@
           "image_name": "oeil_errant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1262,
-          "attack": 299,
+          "max_hp": 2523,
+          "attack": 599,
           "defense": 32,
           "speed": 14,
           "crit_chance": 20,
@@ -4358,14 +4358,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
-        "S": 1.0,
-        "G": 0.95,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 1.0
+        "D": 0.2,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.5,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4373,7 +4373,7 @@
       "level": 84,
       "boss": false,
       "name": "",
-      "k": 1.248,
+      "k": 2.496,
       "enemies": [
         {
           "code": "devoreur",
@@ -4382,8 +4382,8 @@
           "image_name": "devoreur.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1000,
-          "attack": 296,
+          "max_hp": 1999,
+          "attack": 592,
           "defense": 20,
           "speed": 8,
           "crit_chance": 0,
@@ -4397,8 +4397,8 @@
           "image_name": "devoreur.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1000,
-          "attack": 296,
+          "max_hp": 1999,
+          "attack": 592,
           "defense": 20,
           "speed": 8,
           "crit_chance": 0,
@@ -4407,14 +4407,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
-        "S": 0.45,
-        "G": 0.85,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 1.0,
-        "G+5": 1.0
+        "D": 0.1,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.1,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4422,7 +4422,7 @@
       "level": 85,
       "boss": false,
       "name": "Ce qui regarde",
-      "k": 1.153,
+      "k": 2.305,
       "enemies": [
         {
           "code": "rejeton_du_neant",
@@ -4431,8 +4431,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1167,
-          "attack": 184,
+          "max_hp": 2333,
+          "attack": 369,
           "defense": 41,
           "speed": 8,
           "crit_chance": 0,
@@ -4446,8 +4446,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 700,
-          "attack": 166,
+          "max_hp": 1399,
+          "attack": 332,
           "defense": 33,
           "speed": 14,
           "crit_chance": 20,
@@ -4461,8 +4461,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1167,
-          "attack": 184,
+          "max_hp": 2333,
+          "attack": 369,
           "defense": 41,
           "speed": 8,
           "crit_chance": 0,
@@ -4471,14 +4471,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.75,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 1.0,
-        "D+5": 0.8,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4486,7 +4486,7 @@
       "level": 86,
       "boss": false,
       "name": "",
-      "k": 1.426,
+      "k": 2.851,
       "enemies": [
         {
           "code": "devoreur",
@@ -4495,8 +4495,8 @@
           "image_name": "devoreur.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1166,
-          "attack": 345,
+          "max_hp": 2332,
+          "attack": 690,
           "defense": 21,
           "speed": 8,
           "crit_chance": 0,
@@ -4510,8 +4510,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1459,
-          "attack": 230,
+          "max_hp": 2917,
+          "attack": 459,
           "defense": 42,
           "speed": 8,
           "crit_chance": 0,
@@ -4520,14 +4520,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
+        "D": 0.1,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.75,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.25,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4535,7 +4535,7 @@
       "level": 87,
       "boss": false,
       "name": "",
-      "k": 0.774,
+      "k": 1.547,
       "enemies": [
         {
           "code": "rejeton_du_neant",
@@ -4544,8 +4544,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 800,
-          "attack": 126,
+          "max_hp": 1600,
+          "attack": 252,
           "defense": 42,
           "speed": 8,
           "crit_chance": 0,
@@ -4559,8 +4559,8 @@
           "image_name": "heraut_du_vide.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 800,
-          "attack": 126,
+          "max_hp": 1600,
+          "attack": 252,
           "defense": 42,
           "speed": 8,
           "crit_chance": 0,
@@ -4574,8 +4574,8 @@
           "image_name": "drake_de_braise.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 640,
-          "attack": 190,
+          "max_hp": 1279,
+          "attack": 379,
           "defense": 21,
           "speed": 8,
           "crit_chance": 0,
@@ -4584,14 +4584,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.85,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 0.05,
-        "G+5": 0.95
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4599,7 +4599,7 @@
       "level": 88,
       "boss": false,
       "name": "Le festin",
-      "k": 1.093,
+      "k": 2.186,
       "enemies": [
         {
           "code": "goule",
@@ -4608,8 +4608,8 @@
           "image_name": "goule.png",
           "element": "glace",
           "boss": false,
-          "max_hp": 1142,
-          "attack": 180,
+          "max_hp": 2284,
+          "attack": 361,
           "defense": 43,
           "speed": 8,
           "crit_chance": 0,
@@ -4623,8 +4623,8 @@
           "image_name": "devoreur.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 914,
-          "attack": 270,
+          "max_hp": 1827,
+          "attack": 540,
           "defense": 21,
           "speed": 8,
           "crit_chance": 0,
@@ -4638,8 +4638,8 @@
           "image_name": "goule.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1142,
-          "attack": 180,
+          "max_hp": 2284,
+          "attack": 361,
           "defense": 43,
           "speed": 8,
           "crit_chance": 0,
@@ -4648,14 +4648,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.9,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4663,7 +4663,7 @@
       "level": 89,
       "boss": false,
       "name": "",
-      "k": 0.86,
+      "k": 1.721,
       "enemies": [
         {
           "code": "oeil_errant",
@@ -4672,8 +4672,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 545,
-          "attack": 129,
+          "max_hp": 1091,
+          "attack": 258,
           "defense": 35,
           "speed": 14,
           "crit_chance": 20,
@@ -4687,8 +4687,8 @@
           "image_name": "cerbere.png",
           "element": "terre",
           "boss": false,
-          "max_hp": 908,
-          "attack": 144,
+          "max_hp": 1817,
+          "attack": 287,
           "defense": 43,
           "speed": 8,
           "crit_chance": 0,
@@ -4702,8 +4702,8 @@
           "image_name": "devoreur.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 727,
-          "attack": 215,
+          "max_hp": 1454,
+          "attack": 430,
           "defense": 22,
           "speed": 8,
           "crit_chance": 0,
@@ -4717,8 +4717,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 817,
-          "attack": 101,
+          "max_hp": 1635,
+          "attack": 201,
           "defense": 58,
           "speed": 8,
           "crit_chance": 0,
@@ -4727,14 +4727,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.55,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.95,
-        "D+5": 0.8,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4742,7 +4742,7 @@
       "level": 90,
       "boss": true,
       "name": "Le séraphin brisé",
-      "k": 0.753,
+      "k": 1.507,
       "enemies": [
         {
           "code": "seraphin_brise",
@@ -4751,8 +4751,8 @@
           "image_name": "seraphin_brise.png",
           "element": "tenebre",
           "boss": true,
-          "max_hp": 1929,
-          "attack": 237,
+          "max_hp": 3861,
+          "attack": 475,
           "defense": 22,
           "speed": 8,
           "crit_chance": 0,
@@ -4766,8 +4766,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 482,
-          "attack": 127,
+          "max_hp": 965,
+          "attack": 253,
           "defense": 44,
           "speed": 8,
           "crit_chance": 0,
@@ -4781,8 +4781,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 289,
-          "attack": 114,
+          "max_hp": 579,
+          "attack": 228,
           "defense": 35,
           "speed": 14,
           "crit_chance": 20,
@@ -4791,14 +4791,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.05,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 0.3,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4806,7 +4806,7 @@
       "level": 91,
       "boss": false,
       "name": "",
-      "k": 2.362,
+      "k": 4.724,
       "enemies": [
         {
           "code": "golem_de_mousse",
@@ -4815,8 +4815,8 @@
           "image_name": "golem_de_mousse.png",
           "element": "eau",
           "boss": false,
-          "max_hp": 2291,
-          "attack": 281,
+          "max_hp": 4582,
+          "attack": 562,
           "defense": 59,
           "speed": 8,
           "crit_chance": 0,
@@ -4825,14 +4825,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
+        "D": 0.4,
         "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.5,
         "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4840,7 +4840,7 @@
       "level": 92,
       "boss": false,
       "name": "",
-      "k": 1.153,
+      "k": 2.305,
       "enemies": [
         {
           "code": "oeil_errant",
@@ -4849,8 +4849,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 753,
-          "attack": 179,
+          "max_hp": 1505,
+          "attack": 357,
           "defense": 36,
           "speed": 14,
           "crit_chance": 20,
@@ -4864,8 +4864,8 @@
           "image_name": "cerbere.png",
           "element": "feu",
           "boss": false,
-          "max_hp": 1256,
-          "attack": 198,
+          "max_hp": 2510,
+          "attack": 396,
           "defense": 45,
           "speed": 8,
           "crit_chance": 0,
@@ -4874,14 +4874,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.9,
-        "T": 1.0,
-        "S": 0.05,
-        "G": 0.8,
-        "D+5": 0.95,
-        "T+5": 1.0,
-        "S+5": 0.2,
-        "G+5": 1.0
+        "D": 0.0,
+        "T": 0.0,
+        "S": 0.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4889,7 +4889,7 @@
       "level": 93,
       "boss": false,
       "name": "Marée astrale",
-      "k": 1.122,
+      "k": 2.245,
       "enemies": [
         {
           "code": "kraken_astral",
@@ -4898,8 +4898,8 @@
           "image_name": "kraken_astral.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1111,
-          "attack": 136,
+          "max_hp": 2223,
+          "attack": 272,
           "defense": 60,
           "speed": 8,
           "crit_chance": 0,
@@ -4913,8 +4913,8 @@
           "image_name": "heraut_du_vide.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1234,
-          "attack": 195,
+          "max_hp": 2470,
+          "attack": 391,
           "defense": 45,
           "speed": 8,
           "crit_chance": 0,
@@ -4923,14 +4923,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.85,
-        "T": 1.0,
+        "D": 0.15,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.9,
-        "D+5": 1.0,
-        "T+5": 1.0,
-        "S+5": 0.05,
-        "G+5": 1.0
+        "G": 0.0,
+        "D+5": 0.4,
+        "T+5": 0.0,
+        "S+5": 0.0,
+        "G+5": 0.0
       }
     },
     {
@@ -4938,7 +4938,7 @@
       "level": 94,
       "boss": false,
       "name": "",
-      "k": 0.983,
+      "k": 1.965,
       "enemies": [
         {
           "code": "kraken_astral",
@@ -4947,8 +4947,8 @@
           "image_name": "kraken_astral.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 983,
-          "attack": 121,
+          "max_hp": 1965,
+          "attack": 242,
           "defense": 61,
           "speed": 8,
           "crit_chance": 0,
@@ -4962,8 +4962,8 @@
           "image_name": "seraphin_brise.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 874,
-          "attack": 260,
+          "max_hp": 1747,
+          "attack": 519,
           "defense": 23,
           "speed": 8,
           "crit_chance": 0,
@@ -4972,14 +4972,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.7,
-        "T": 1.0,
+        "D": 0.05,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.7,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.05,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -4987,7 +4987,7 @@
       "level": 95,
       "boss": false,
       "name": "",
-      "k": 1.009,
+      "k": 2.018,
       "enemies": [
         {
           "code": "gobelin",
@@ -4996,8 +4996,8 @@
           "image_name": "gobelin.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1132,
-          "attack": 180,
+          "max_hp": 2264,
+          "attack": 359,
           "defense": 46,
           "speed": 8,
           "crit_chance": 0,
@@ -5011,8 +5011,8 @@
           "image_name": "seraphin_brise.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 906,
-          "attack": 269,
+          "max_hp": 1812,
+          "attack": 539,
           "defense": 23,
           "speed": 8,
           "crit_chance": 0,
@@ -5026,8 +5026,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1132,
-          "attack": 180,
+          "max_hp": 2264,
+          "attack": 359,
           "defense": 46,
           "speed": 8,
           "crit_chance": 0,
@@ -5036,14 +5036,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.7,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.7,
-        "D+5": 0.85,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.85
+        "G+5": 0.0
       }
     },
     {
@@ -5051,7 +5051,7 @@
       "level": 96,
       "boss": false,
       "name": "",
-      "k": 1.503,
+      "k": 3.007,
       "enemies": [
         {
           "code": "oeil_errant",
@@ -5060,8 +5060,8 @@
           "image_name": "oeil_errant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1022,
-          "attack": 243,
+          "max_hp": 2045,
+          "attack": 487,
           "defense": 37,
           "speed": 14,
           "crit_chance": 20,
@@ -5075,8 +5075,8 @@
           "image_name": "heraut_du_vide.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1703,
-          "attack": 271,
+          "max_hp": 3407,
+          "attack": 541,
           "defense": 46,
           "speed": 8,
           "crit_chance": 0,
@@ -5085,14 +5085,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -5100,7 +5100,7 @@
       "level": 97,
       "boss": false,
       "name": "Le chœur brisé",
-      "k": 0.907,
+      "k": 1.815,
       "enemies": [
         {
           "code": "rejeton_du_neant",
@@ -5109,8 +5109,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1038,
-          "attack": 164,
+          "max_hp": 2076,
+          "attack": 329,
           "defense": 47,
           "speed": 8,
           "crit_chance": 0,
@@ -5124,8 +5124,8 @@
           "image_name": "seraphin_brise.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 830,
-          "attack": 247,
+          "max_hp": 1661,
+          "attack": 494,
           "defense": 23,
           "speed": 8,
           "crit_chance": 0,
@@ -5139,8 +5139,8 @@
           "image_name": "heraut_du_vide.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 1038,
-          "attack": 164,
+          "max_hp": 2076,
+          "attack": 329,
           "defense": 47,
           "speed": 8,
           "crit_chance": 0,
@@ -5149,14 +5149,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.6,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
-        "D+5": 0.7,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 1.0
+        "G+5": 0.0
       }
     },
     {
@@ -5164,7 +5164,7 @@
       "level": 98,
       "boss": false,
       "name": "",
-      "k": 1.628,
+      "k": 3.256,
       "enemies": [
         {
           "code": "oeil_errant",
@@ -5173,8 +5173,8 @@
           "image_name": "oeil_errant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1128,
-          "attack": 269,
+          "max_hp": 2256,
+          "attack": 537,
           "defense": 38,
           "speed": 14,
           "crit_chance": 20,
@@ -5188,8 +5188,8 @@
           "image_name": "rejeton_du_neant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 1880,
-          "attack": 298,
+          "max_hp": 3761,
+          "attack": 596,
           "defense": 47,
           "speed": 8,
           "crit_chance": 0,
@@ -5198,14 +5198,14 @@
         }
       ],
       "_mesure": {
-        "D": 1.0,
-        "T": 1.0,
+        "D": 0.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.8,
-        "D+5": 1.0,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.85
+        "G+5": 0.0
       }
     },
     {
@@ -5213,7 +5213,7 @@
       "level": 99,
       "boss": false,
       "name": "",
-      "k": 0.677,
+      "k": 1.355,
       "enemies": [
         {
           "code": "devoreur",
@@ -5222,8 +5222,8 @@
           "image_name": "devoreur.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 632,
-          "attack": 188,
+          "max_hp": 1264,
+          "attack": 375,
           "defense": 24,
           "speed": 8,
           "crit_chance": 0,
@@ -5237,8 +5237,8 @@
           "image_name": "devoreur.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 632,
-          "attack": 188,
+          "max_hp": 1264,
+          "attack": 375,
           "defense": 24,
           "speed": 8,
           "crit_chance": 0,
@@ -5252,8 +5252,8 @@
           "image_name": "momie.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 789,
-          "attack": 125,
+          "max_hp": 1580,
+          "attack": 251,
           "defense": 48,
           "speed": 8,
           "crit_chance": 0,
@@ -5267,8 +5267,8 @@
           "image_name": "oeil_errant.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 474,
-          "attack": 112,
+          "max_hp": 948,
+          "attack": 225,
           "defense": 38,
           "speed": 14,
           "crit_chance": 20,
@@ -5278,13 +5278,13 @@
       ],
       "_mesure": {
         "D": 0.0,
-        "T": 1.0,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.85,
+        "G": 0.0,
         "D+5": 0.0,
-        "T+5": 1.0,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.95
+        "G+5": 0.0
       }
     },
     {
@@ -5292,7 +5292,7 @@
       "level": 100,
       "boss": true,
       "name": "Le cœur du Néant",
-      "k": 0.66,
+      "k": 1.319,
       "enemies": [
         {
           "code": "avatar_du_neant",
@@ -5301,8 +5301,8 @@
           "image_name": "avatar_du_neant.png",
           "element": "lumiere",
           "boss": true,
-          "max_hp": 2330,
-          "attack": 154,
+          "max_hp": 4657,
+          "attack": 308,
           "defense": 48,
           "speed": 8,
           "crit_chance": 0,
@@ -5316,8 +5316,8 @@
           "image_name": "heraut_du_vide.png",
           "element": "tenebre",
           "boss": false,
-          "max_hp": 466,
-          "attack": 123,
+          "max_hp": 931,
+          "attack": 247,
           "defense": 48,
           "speed": 8,
           "crit_chance": 0,
@@ -5331,8 +5331,8 @@
           "image_name": "devoreur.png",
           "element": "lumiere",
           "boss": false,
-          "max_hp": 373,
-          "attack": 185,
+          "max_hp": 745,
+          "attack": 369,
           "defense": 24,
           "speed": 8,
           "crit_chance": 0,
@@ -5341,14 +5341,14 @@
         }
       ],
       "_mesure": {
-        "D": 0.95,
-        "T": 1.0,
+        "D": 0.05,
+        "T": 0.0,
         "S": 0.0,
-        "G": 0.5,
-        "D+5": 0.95,
-        "T+5": 1.0,
+        "G": 0.0,
+        "D+5": 0.05,
+        "T+5": 0.0,
         "S+5": 0.0,
-        "G+5": 0.5
+        "G+5": 0.0
       }
     }
   ]

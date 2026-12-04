@@ -676,7 +676,9 @@ LE MANA DES COMPÉTENCES 💧
 /tour
     La TOUR SOLO : 100 étages, les mêmes pour tout le monde. L'étage N est du
     niveau N : les premiers se passent dès le début, les derniers sont du jeu
-    de fin. Chaque étage oppose 1 à 4 monstres (de toutes les zones, parfois
+    de fin. À partir de l'étage 50, les monstres sont DURCIS (PV et
+    attaque doublés) : il faut bien plus que le niveau de l'étage pour
+    passer. Chaque étage oppose 1 à 4 monstres (de toutes les zones, parfois
     en combinaisons pensées pour te forcer à adapter ton build), et un BOSS
     t'attend tous les 10 étages. La commande montre l'étage suivant : ses
     monstres, leur élément et leurs capacités. Après un combat, s'il te
