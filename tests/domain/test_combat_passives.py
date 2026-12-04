@@ -339,3 +339,16 @@ def test_garde_fou_a_500_actions():
     from app.domain.services.party_combat_service import HARD_MAX_TURNS
 
     assert HARD_MAX_TURNS == 500
+
+
+def test_un_joueur_ko_ne_recoit_plus_de_soin():
+    # Décision de l'auteur (04/12/2026) : à terre, plus aucun soin — seules les
+    # résurrections (Revenant, Grâce brisée) relèvent un joueur.
+    mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
+    healer = _member(1, _stats(speed=100))
+    fallen = _member(2, _stats(atk=500, speed=1), hp=0)
+    for tactic in ("egoiste", "pragmatique", "all_in"):
+        result = PartyCombatService().fight_party_vs_mob(
+            [healer, fallen], mob, max_turns=3,
+            passives_by_player={1: CombatPassives(healer=True)}, tactics_by_player={1: tactic})
+        assert _contrib(result, 2).final_hp == 0 and _contrib(result, 1).hp_healed == 0, tactic
