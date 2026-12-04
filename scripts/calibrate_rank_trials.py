@@ -111,9 +111,11 @@ def _quantile(scores: list[int]) -> int:
 BUILDS = ("dps", "tank", "support", "general")
 
 
-#: Seuils de puissance relevés de 10 % le 04/12/2026 (décision de l'auteur : « augmente
-#: un peu les paliers ») — les premiers joueurs de la saison 1 passaient les rangs vite.
-GATE_MARGIN = 1.10
+#: Seuils de puissance relevés le 04/12/2026 (décisions de l'auteur) : +10 %, puis +40 %
+#: le soir même — le joueur le plus avancé (rang C, puissance 3 766) ne devait plus être
+#: censé y être : rétrogradé au rang D, il doit repasser une épreuve qu'il ne peut pas
+#: encore tenter (seuil C ≈ 4 275).
+GATE_MARGIN = 1.40
 
 
 def calibrate(rank: str, level: int) -> dict:

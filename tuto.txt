@@ -128,8 +128,8 @@ LA PROGRESSION
            L'écran affiche le score requis de chaque rôle. Choisis celui que
            ton build sait faire : un tank n'a aucune chance en DPS.
     Les seuils suivent la puissance d'un joueur équilibré au niveau du rang
-    (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100), plus 10 % depuis
-    le 04/12/2026 : E 494, D 1 502, C 3 379, B 6 776. Un spécialiste
+    (E 12, D 25, C 38, B 50, A 63, S 75, SS 88, SSS 100), plus 40 % depuis
+    le 04/12/2026 : E 629, D 1 921, C 4 276, B 8 401. Un spécialiste
     bien construit les atteint un peu plus tôt, et réussit son rôle.
     L'épreuve du rang B est FERMÉE pour l'instant : sa zone (Éclipse
     éternelle) se prépare, le gardien n'ouvre pas encore sa porte. En cas
