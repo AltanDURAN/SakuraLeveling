@@ -115,8 +115,10 @@ def test_egide_donne_un_bouclier_a_tout_le_groupe():
 def test_rempart_encaisse_la_moitie_des_coups_des_allies(monkeypatch):
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=110, defense=0, speed=50)
     party = [_member(1, _stats(atk=1, speed=1)), _member(2, _stats(atk=1, speed=1))]
-    # Le monstre vise toujours le joueur 2.
+    # Le monstre vise toujours le joueur 2 (le ciblage passe par random.choices,
+    # pondéré par l'aggro : sans ce patch, le test dépendait de l'ordre des tests).
     monkeypatch.setattr("random.choice", lambda pool: pool[-1])
+    monkeypatch.setattr("random.choices", lambda pool, weights=None, k=1: [pool[-1]])
     result = PartyCombatService().fight_party_vs_mob(
         party, mob, max_turns=1,
         passives_by_player={1: CombatPassives(redirect_ally_damage_pct=50)},
@@ -153,13 +155,51 @@ def _heal_fight(tactic, monkeypatch=None):
     )
 
 
-def test_soigneur_remplace_son_attaque_par_un_soin():
-    result = _heal_fight("egoiste")
+# Healer du 04/12/2026 : soin = (6 % des PV max + 25 % du mana max) × 2 pour le
+# Soigneur — ici (60 + 25) × 2 = 170, quelle que soit son attaque.
+def test_soigneur_ne_fait_que_soigner_la_cible_de_sa_tactique():
+    result = _heal_fight("pragmatique")      # personne n'a encaissé : le plus blessé, le Mage
     assert _contrib(result, 1).damage_dealt == 0
-    # Égoïste, déjà au maximum → l'allié le plus blessé (en %) : le Mage.
-    # Soin = 100 d'attaque × 50 % × 2 = 100.
-    assert _contrib(result, 3).final_hp == 300
-    assert _contrib(result, 1).hp_healed == 100
+    assert _contrib(result, 3).final_hp == 370
+    assert _contrib(result, 1).hp_healed == 170
+
+
+def test_soigner_un_allie_rend_la_moitie_au_healer_en_bouclier_au_dela_du_max():
+    result = _heal_fight("pragmatique")
+    assert "lui-même +0 🛡️ +85" in "\n".join(a for t in result.turn_logs for a in t.player_actions)
+
+
+def test_le_bouclier_du_healer_plafonne_a_ses_pv_max_sur_le_combat():
+    mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
+    healer = _member(1, Stats(max_hp=100, attack=1, defense=0, speed=100, crit_chance=0, crit_damage=150,
+                              dodge=0, hp_regeneration=0, mana_max=100, mana_regeneration=0))
+    ally = _member(2, _stats(hp=10**6, speed=1), hp=1)
+    result = PartyCombatService().fight_party_vs_mob(
+        [healer, ally], mob, max_turns=8,
+        passives_by_player={1: CombatPassives(healer=True)}, tactics_by_player={1: "all_in"},
+        mana_costs={})
+    # Soin (6 + 25) = 31 → retour 16 par soin, en bouclier : 7 soins en donneraient 112.
+    gained = sum(int(a.split("🛡️ +")[1].split()[0]) for t in result.turn_logs for a in t.player_actions
+                 if "🛡️ +" in a)
+    assert gained == 100
+
+
+def test_le_surplus_d_un_soin_sur_soi_frappe_l_ennemi():
+    mob = build_mob(current_hp=10**6, max_hp=10**6, attack=0, defense=0, speed=1)
+    result = PartyCombatService().fight_party_vs_mob(
+        [_member(1, _stats(atk=100, speed=100))], mob, max_turns=1,
+        passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
+    assert _contrib(result, 1).damage_dealt == 42     # 25 % du surplus de 170 (42,5)
+
+
+def test_sans_mana_le_healer_ne_fait_rien():
+    mob = build_mob(current_hp=10**6, max_hp=10**6, attack=0, defense=0, speed=1)
+    p = _member(1, _stats(atk=100, speed=100))
+    p["current_mana"] = 0
+    result = PartyCombatService().fight_party_vs_mob(
+        [p], mob, max_turns=1, passives_by_player={1: CombatPassives(healer=True)})
+    assert _contrib(result, 1).damage_dealt == 0
+    assert "n'a plus de mana" in result.turn_logs[-1].player_actions[0]
 
 
 def test_soigneur_egoiste_se_soigne_d_abord():
@@ -170,17 +210,8 @@ def test_soigneur_egoiste_se_soigne_d_abord():
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)},
         tactics_by_player={1: "egoiste"},
     )
-    assert _contrib(result, 1).final_hp == 500
+    assert _contrib(result, 1).final_hp == 570   # Égoïste : toujours lui-même, même avec un allié plus blessé
     assert _contrib(result, 1).hp_healed == 0  # se soigner ne compte pas
-
-
-def test_soigneur_sans_blesse_attaque():
-    mob = build_mob(current_hp=10**6, max_hp=10**6, attack=0, defense=0, speed=1)
-    result = PartyCombatService().fight_party_vs_mob(
-        [_member(1, _stats(atk=100, speed=100))], mob, max_turns=1,
-        passives_by_player={1: CombatPassives(healer=True)},
-    )
-    assert _contrib(result, 1).damage_dealt == 100
 
 
 def test_buff_de_soin_non_cumulable():
@@ -189,6 +220,7 @@ def test_buff_de_soin_non_cumulable():
     result = PartyCombatService().fight_party_vs_mob(
         party, mob, max_turns=3,
         passives_by_player={1: CombatPassives(healer=True, heal_buff_pct=10)},
+        tactics_by_player={1: "all_in"},
     )
     attacks = [p["attack"] for log in result.turn_logs for p in log.players_state if p["player_id"] == 2]
     assert max(attacks) == 110  # +10 % une seule fois, malgré plusieurs soins

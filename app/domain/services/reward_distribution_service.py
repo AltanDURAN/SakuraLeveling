@@ -5,7 +5,9 @@ CONTRIBUTION_METRICS = ("damage_dealt", "damage_tanked", "hp_healed")
 #: En dessous, son poids fond d'autant : chaque catégorie valait un tiers quoi
 #: qu'il arrive, et 8 PV soignés ramassaient un tiers de l'or (audit de
 #: novembre 2026). Un vrai soigneur, un vrai tank pèsent bien plus que ça.
-FULL_WEIGHT_SHARE = 0.25
+#: 10 % depuis le 04/12/2026 (décision de l'auteur) : à 25 %, les soins des
+#: premiers niveaux ne pesaient rien (Marylïs, Clerc : 17 % de l'or en groupe).
+FULL_WEIGHT_SHARE = 0.10
 
 
 def contribution_scores(rows: list, key=lambda row: row.player_id) -> dict:

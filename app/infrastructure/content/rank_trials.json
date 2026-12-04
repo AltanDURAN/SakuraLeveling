@@ -16,7 +16,7 @@
       "thresholds": {
         "dps": 398,
         "tank": 506,
-        "soutien": 81
+        "soutien": 1259
       },
       "_mesure": {
         "dps": {
@@ -33,21 +33,21 @@
         },
         "support": {
           "niveau": 15,
-          "dps": 0.58,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.0
+          "soutien": 0.91
         },
         "general": {
           "niveau": 12,
           "dps": 0.92,
           "tank": 1.0,
-          "soutien": 0.66
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "D",
-      "required_power": 1502,
+      "required_power": 1509,
       "level": 25,
       "guardian": {
         "name": "Veilleur de Cendres",
@@ -56,7 +56,7 @@
       "thresholds": {
         "dps": 776,
         "tank": 1032,
-        "soutien": 125
+        "soutien": 2464
       },
       "_mesure": {
         "dps": {
@@ -72,31 +72,31 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 30,
-          "dps": 1.0,
+          "niveau": 27,
+          "dps": 0.0,
           "tank": 1.0,
-          "soutien": 0.0
+          "soutien": 0.86
         },
         "general": {
           "niveau": 25,
           "dps": 0.83,
           "tank": 1.0,
-          "soutien": 0.7
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "C",
-      "required_power": 3379,
+      "required_power": 3359,
       "level": 38,
       "guardian": {
         "name": "Colosse d'Ossements",
         "lore": "Chaque os qu'il porte fut un candidat."
       },
       "thresholds": {
-        "dps": 1362,
+        "dps": 1476,
         "tank": 1677,
-        "soutien": 238
+        "soutien": 4351
       },
       "_mesure": {
         "dps": {
@@ -112,31 +112,31 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 37,
-          "dps": 0.0,
-          "tank": 0.0,
-          "soutien": 1.0
+          "niveau": 40,
+          "dps": 1.0,
+          "tank": 1.0,
+          "soutien": 0.91
         },
         "general": {
           "niveau": 38,
-          "dps": 0.77,
+          "dps": 0.81,
           "tank": 1.0,
-          "soutien": 0.85
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "B",
-      "required_power": 6776,
+      "required_power": 6601,
       "level": 50,
       "guardian": {
         "name": "Héraut du Silence",
         "lore": "Il ne parle pas. Il n'a jamais eu besoin."
       },
       "thresholds": {
-        "dps": 3615,
+        "dps": 3139,
         "tank": 2301,
-        "soutien": 781
+        "soutien": 4822
       },
       "_mesure": {
         "dps": {
@@ -153,34 +153,34 @@
         },
         "support": {
           "niveau": 50,
-          "dps": 0.0,
-          "tank": 0.0,
-          "soutien": 1.0
+          "dps": 1.0,
+          "tank": 1.0,
+          "soutien": 0.93
         },
         "general": {
           "niveau": 50,
-          "dps": 0.7,
+          "dps": 0.74,
           "tank": 1.0,
-          "soutien": 0.67
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "A",
-      "required_power": 10284,
+      "required_power": 10337,
       "level": 63,
       "guardian": {
         "name": "Juge de Fer",
         "lore": "Il pèse ta force et rend son verdict en coups."
       },
       "thresholds": {
-        "dps": 4643,
-        "tank": 2618,
-        "soutien": 763
+        "dps": 4075,
+        "tank": 2856,
+        "soutien": 6520
       },
       "_mesure": {
         "dps": {
-          "niveau": 58,
+          "niveau": 59,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
@@ -192,35 +192,35 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 61,
-          "dps": 0.0,
+          "niveau": 64,
+          "dps": 1.0,
           "tank": 1.0,
-          "soutien": 1.0
+          "soutien": 0.89
         },
         "general": {
           "niveau": 63,
-          "dps": 0.7,
+          "dps": 0.78,
           "tank": 1.0,
-          "soutien": 0.67
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "S",
-      "required_power": 17446,
+      "required_power": 17615,
       "level": 75,
       "guardian": {
         "name": "Archonte Déchu",
         "lore": "Il a tenu ce rang. Il te fera mériter le tien."
       },
       "thresholds": {
-        "dps": 6346,
+        "dps": 5835,
         "tank": 3962,
-        "soutien": 1132
+        "soutien": 7703
       },
       "_mesure": {
         "dps": {
-          "niveau": 66,
+          "niveau": 67,
           "dps": 1.0,
           "tank": 0.0,
           "soutien": 0.0
@@ -232,31 +232,31 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 74,
-          "dps": 0.0,
-          "tank": 0.0,
-          "soutien": 1.0
+          "niveau": 73,
+          "dps": 1.0,
+          "tank": 1.0,
+          "soutien": 0.89
         },
         "general": {
           "niveau": 75,
-          "dps": 0.75,
+          "dps": 0.77,
           "tank": 1.0,
-          "soutien": 0.68
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "SS",
-      "required_power": 23788,
+      "required_power": 23938,
       "level": 88,
       "guardian": {
         "name": "Effigie du Vide",
         "lore": "Ce qui reste quand un rang a été arraché."
       },
       "thresholds": {
-        "dps": 7587,
-        "tank": 4950,
-        "soutien": 1390
+        "dps": 6631,
+        "tank": 5280,
+        "soutien": 9554
       },
       "_mesure": {
         "dps": {
@@ -273,21 +273,21 @@
         },
         "support": {
           "niveau": 86,
-          "dps": 0.0,
-          "tank": 0.0,
-          "soutien": 1.0
+          "dps": 1.0,
+          "tank": 1.0,
+          "soutien": 0.89
         },
         "general": {
           "niveau": 88,
-          "dps": 0.75,
+          "dps": 0.77,
           "tank": 1.0,
-          "soutien": 0.67
+          "soutien": 0.0
         }
       }
     },
     {
       "rank": "SSS",
-      "required_power": 30488,
+      "required_power": 30624,
       "level": 100,
       "guardian": {
         "name": "Le Dernier Gardien",
@@ -296,7 +296,7 @@
       "thresholds": {
         "dps": 8460,
         "tank": 5968,
-        "soutien": 1513
+        "soutien": 10865
       },
       "_mesure": {
         "dps": {
@@ -312,16 +312,16 @@
           "soutien": 0.0
         },
         "support": {
-          "niveau": 99,
-          "dps": 0.0,
-          "tank": 0.0,
-          "soutien": 1.0
+          "niveau": 98,
+          "dps": 1.0,
+          "tank": 1.0,
+          "soutien": 0.89
         },
         "general": {
           "niveau": 100,
           "dps": 0.75,
           "tank": 1.0,
-          "soutien": 0.67
+          "soutien": 0.0
         }
       }
     }

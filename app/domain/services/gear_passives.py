@@ -97,6 +97,8 @@ PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
                 "élémentaires que tu reçois réduits de 20 %.", "offense"),
     GearPassive("essence_hunter", "Chasseur d'essences",
                 "Chaque monstre tué te donne 1 essence de plus de son élément.", "economy"),
+    GearPassive("soul_link", "Lien d'âme",
+                "Chaque soin que tu donnes à un allié te rend 2 de mana.", "support"),
     GearPassive("tenacity", "Ténacité",
                 "Le premier coup mortel que tu reçois te laisse à 1 PV.", "defense"),
     GearPassive("iron_will", "Volonté de fer",

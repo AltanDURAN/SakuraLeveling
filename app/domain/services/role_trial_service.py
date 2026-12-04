@@ -34,6 +34,8 @@ spécialiste gagne SON épreuve, dans chaque variante, aux niveaux 30 / 60 / 100
 
 from __future__ import annotations
 
+from app.domain.services.combat_passives import MANA_COSTS
+
 import hashlib
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -327,8 +329,13 @@ def run_trial(role: str, variant: TrialVariant, *, player_id: int, name: str,
         result = PartyCombatService().fight_party_vs_mob(
             party, opponent(variant, level=level, name=opponent_name), mob_abilities=dict(variant.abilities),
             passives_by_player={player_id: passives},
-            tactics_by_player={player_id: tactic} if tactic else {},
-            mana_costs={},
+            # Soutien : le healer soigne la recrue (celle qui encaisse) quelle
+            # que soit sa tactique — en Égoïste il ne soignait que lui-même.
+            tactics_by_player=({player_id: "pragmatique"} if role == "soutien"
+                               else {player_id: tactic} if tactic else {}),
+            # Le healer, lui, paie ses soins hors épreuve de soutien (04/12/2026) :
+            # gratuits, il gagnait l'épreuve DPS et l'épreuve tank en se soignant.
+            mana_costs={} if role == "soutien" else {"heal_spell": MANA_COSTS["heal_spell"]},
             **kwargs,
         )
     finally:

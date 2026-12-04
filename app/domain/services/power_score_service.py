@@ -44,11 +44,12 @@ _DEF_EFFECTIVE_HITS = 25
 _SCALE = 42
 
 
-#: Le kit de SOUTIEN (sort de soin, soins ×2, aura +25 % pour toute l'équipe)
-#: ne se voit pas dans les stats : sans ce facteur, un Soigneur plafonnait à
-#: 0,67× la puissance d'un DPS au niveau 100 et n'atteignait jamais les seuils
-#: des rangs SS et SSS (mesuré le 25/10/2026, `scripts/reference_roles.py`).
-HEALER_POWER_FACTOR = 1.45
+#: HEALER (Clerc, Soigneur — 04/12/2026) : il n'attaque plus, sa part
+#: offensive est son SOIN de base (`heal_amount`, PV max et mana max, sans le
+#: ×2 du Soigneur) × ce facteur, calé pour que le soutien de référence ait la
+#: puissance du généraliste de son niveau (0,88× au niveau 10, 1,16× au 100 ;
+#: mesuré avec `scripts/reference_roles.py`). Avant : ATK × 1,45.
+HEALER_POWER_FACTOR = 0.20
 
 
 class PowerScoreService:
@@ -67,6 +68,13 @@ class PowerScoreService:
         # crit_damage entier → sur-évaluait massivement le crit.)
         crit_bonus = (stats.crit_chance / 100) * max(0, stats.crit_damage - 100) / 100
         offensive = stats.attack * (1 + crit_bonus) * (1 + stats.speed / 100)
+        healer = passives is not None and getattr(passives, "healer", False)
+        if healer:
+            # Healer (04/12/2026) : il n'attaque plus, sa force est son SOIN
+            # (PV max et mana max), pas son attaque.
+            from app.domain.services.combat_passives import heal_amount
+
+            offensive = heal_amount(stats.max_hp, stats.mana_max) * (1 + stats.speed / 100)
 
         # PV effectifs : défense en PV-plats (PAS en %), cohérent avec la
         # soustraction en combat. L'esquive multiplie la survie.
@@ -75,7 +83,7 @@ class PowerScoreService:
         ) / max(0.01, 1 - stats.dodge / 100)
 
         score = offensive * effective_hp / _SCALE
-        if passives is not None and getattr(passives, "healer", False):
+        if healer:
             score *= HEALER_POWER_FACTOR
         return max(1, int(score))
 

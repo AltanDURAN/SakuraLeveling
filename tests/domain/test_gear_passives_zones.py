@@ -179,7 +179,7 @@ def test_souffle_ancestral_execute_sous_20_pourcent_sauf_les_boss():
 # --------------------------------------------------- Faille du Néant --
 def test_reserve_abyssale_moins_20_pourcent_de_mana():
     res = fight([member()], mob(attack=200), {1: gear("abyssal_reserve", "first_hit_ward")}, max_turns=2)
-    assert contrib(res).mana_spent == 5        # 6 × 0,8
+    assert contrib(res).mana_spent == 8        # 10 (6 × 1,75 depuis le 04/12/2026) × 0,8
 
 
 def test_regard_du_vide_l_ennemi_n_esquive_plus():

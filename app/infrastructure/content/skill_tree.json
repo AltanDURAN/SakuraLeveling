@@ -1904,7 +1904,7 @@
     },
     "passif_16": {
       "name": "Soigneur",
-      "description": "Spécialisation de la Voie du Support : soigne un allié sous 50 % de ses PV à la place de son attaque (cible selon sa tactique, /tactique), soins doublés, +1 de vitesse par allié. Aura : tant qu'il est debout, toute l'équipe inflige +25 % de dégâts (une seule aura par équipe). Demande 27 points dans la voie ; une seule spécialisation possible.",
+      "description": "Spécialisation de la Voie du Support : soins doublés, +1 de vitesse par allié. Aura : tant qu'il est debout, toute l'équipe inflige +25 % de dégâts (une seule aura par équipe). Healer comme le Clerc : il ne fait que soigner la cible de sa tactique (/tactique). Demande 27 points dans la voie ; une seule spécialisation possible.",
       "icon": "💚",
       "shape": "hexagone_classe",
       "node_type": "classe",
@@ -2751,7 +2751,7 @@
     },
     "base_clerc": {
       "name": "Clerc",
-      "description": "Classe de base de la Voie du Support : 20 % des dégâts infligés soignent l'allié le plus blessé, sans remplacer l'attaque. Cumulable avec les autres classes de base.",
+      "description": "Classe de base de la Voie du Support : tu deviens HEALER. Tu n'attaques plus : à chaque tour, tu soignes la cible de ta tactique (6 % de tes PV max + 25 % de ton mana max, 20 mana). Te soigner toi-même : le surplus frappe l'ennemi. Soigner un allié : tu te soignes de 50 % des PV rendus, le surplus devient un bouclier (au plus tes PV max par combat). Sans mana, tu ne fais rien.",
       "icon": "🕊️",
       "shape": "hexagone_classe",
       "node_type": "classe",
@@ -2771,9 +2771,9 @@
           ]
         },
         {
-          "type": "ally_heal_on_hit_percent",
+          "type": "healer_spell",
           "values": [
-            20
+            1
           ]
         }
       ],

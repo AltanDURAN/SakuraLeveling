@@ -2,7 +2,8 @@
 
 Soin, provocation, riposte, coup double, protection, sauvetage… puisent dans
 la réserve AUTOMATIQUEMENT, seulement quand l'effet sert ; réserve vide ⇒
-l'effet n'a pas lieu. Le mana ne remonte jamais pendant un combat."""
+l'effet n'a pas lieu. Depuis le 04/12/2026 (décision de l'auteur), le mana
+remonte aussi EN combat : la régénération de mana à chaque tour du joueur."""
 
 import random
 
@@ -20,13 +21,14 @@ def _contrib(result, pid=1):
     return next(c for c in result.contributions if c.player_id == pid)
 
 
-def test_le_soigneur_paie_chaque_soin_et_attaque_quand_la_reserve_est_vide():
+def test_le_soigneur_paie_chaque_soin_et_ne_fait_rien_quand_la_reserve_est_vide():
     healer = CombatPassives(healer=True, heal_power_multiplier=2.0)
     cost = MANA_COSTS["heal_spell"]
+    assert cost == 20
 
     def soigneur(mana):
         p = member(1, speed=100, mana_max=10 * cost)
-        p["current_hp"], p["current_mana"] = 100, mana   # sous 50 % : il veut se soigner
+        p["current_hp"], p["current_mana"] = 100, mana
         return p
 
     rich = _fight([soigneur(10 * cost)], mob(attack=1, speed=1), {1: healer}, max_turns=3)
@@ -35,12 +37,23 @@ def test_le_soigneur_paie_chaque_soin_et_attaque_quand_la_reserve_est_vide():
 
     broke = _fight([soigneur(cost - 1)], mob(attack=1, speed=1), {1: healer}, max_turns=3)
     assert "heal_spell" not in _contrib(broke).mana_uses
-    assert _contrib(broke).damage_dealt > 0          # il frappe à la place
+    assert _contrib(broke).damage_dealt == 0         # il ne frappe jamais
     assert _contrib(broke).final_mana == cost - 1     # rien n'a été prélevé
-    assert logs(broke).count("à court de mana") == 1  # prévenu une seule fois
 
 
-def test_le_mana_ne_remonte_jamais_en_combat():
+def test_le_mana_remonte_a_chaque_tour_sans_depasser_le_max():
+    p = member(1, mana_max=100, mana_regeneration=30)
+    p["current_mana"] = 50
+    result = _fight([p], mob(attack=1, speed=1), {}, max_turns=3)
+    assert _contrib(result).final_mana == 100       # 50 + 30 + 30 (+30) plafonné
+
+
+def test_couts_en_mana_releves_de_75_pour_cent():
+    assert MANA_COSTS["double_strike"] == 21 and MANA_COSTS["undying"] == 44
+    assert MANA_COSTS["team_shield"] == 35
+
+
+def test_sans_regeneration_le_mana_ne_remonte_pas_en_combat():
     p = member(1, mana_max=1000, hp_regeneration=500)
     p["current_mana"] = 40
     result = _fight([p], mob(), {1: gear("double_strike")}, max_turns=200)

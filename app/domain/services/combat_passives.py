@@ -20,14 +20,29 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-#: Soin de base du sort de soin (classe Soigneur), en % de l'ATTAQUE du lanceur.
-#: Le Soigneur le double (`heal_power_multiplier`).
-BASE_HEAL_PCT = 50
+# ── HEALER (refonte du 04/12/2026, décisions de l'auteur) ───────────────────
+# Le Clerc (classe de base, ~niveau 10) et le Soigneur (spécialisation) sont
+# des HEALERS : ils n'attaquent plus, ils ne font que soigner, à chaque tour,
+# la cible de leur TACTIQUE (plus de seuil de 50 %). Sans mana, ils ne font
+# rien. Le soin ne dépend plus de l'attaque : `heal_amount` (PV max et mana
+# max), ×2 pour le Soigneur (`heal_power_multiplier`).
+#   • se soigner soi-même : le SURPLUS (au-delà des PV max) frappe l'ennemi —
+#     un healer peut toujours battre un monstre seul ;
+#   • soigner un allié : le healer se soigne aussi de 50 % des PV rendus ; ce
+#     retour ne frappe jamais l'ennemi, son surplus devient un BOUCLIER — au
+#     plus ses PV max de bouclier gagné sur tout le combat.
+HEAL_HP_PCT = 6               # % des PV max du healer par soin
+HEAL_MANA_PCT = 25            # % du mana max du healer par soin
+SELF_OVERFLOW_DAMAGE_PCT = 25  # part du surplus d'un soin sur soi qui frappe l'ennemi (défense comprise) —
+                               # 25 % (décision de l'auteur) : à 50 %, il battait le DPS à son propre défi
+SHIELD_GAIN_CAP_PCT = 100     # bouclier gagné sur un combat, en % des PV max du healer
+ALLY_HEAL_RETURN_PCT = 50     # le healer se soigne de 50 % des PV rendus à un allié
+SOUL_LINK_MANA = 2            # Lien d'âme (Chaîne de l'âme errante) : mana rendu par soin sur un allié
 
-#: Le sort de soin ne vise qu'un allié sous ce % de ses PV ; sinon le Soigneur
-#: attaque. Avant (25/10/2026), il soignait dès qu'il manquait 1 PV : seul, il
-#: ne frappait presque jamais (0 % de victoires en solo).
-HEAL_BELOW_PCT = 50
+
+def heal_amount(max_hp: float, mana_max: float, multiplier: float = 1.0) -> float:
+    """Soin d'un healer, avant les bonus de soin de la cible."""
+    return (max_hp * HEAL_HP_PCT / 100 + mana_max * HEAL_MANA_PCT / 100) * multiplier
 
 #: Plafond technique des réductions de dégâts cumulées. L'auteur veut être
 #: prévenu au-delà de 25 % (alerte du builder) ; au-delà de 80 % un combat
@@ -70,9 +85,11 @@ MAGE_AFFINITY_TIERS: tuple[tuple[int, float], ...] = ((100, 2.0), (50, 1.5), (25
 #:     (élites gagnées à 100 % réserve pleine) ; le farm coûte ≤ 14 mana par
 #:     combat, moins que 3 min de régénération ; un long world boss épuise le
 #:     soigneur (assauts inchangés, ~6).
-MANA_COSTS: dict[str, int] = {
-    "heal_spell": 9,        # Soigneur : sort de soin
-    "ally_heal": 2,         # Clerc : soin de l'allié le plus blessé
+#: Coûts du 25/10/2026 (barème de `scripts/measure_mana`), ×1,75 le 04/12/2026
+#: (décision de l'auteur : le mana max et sa régénération — désormais aussi EN
+#: combat, à chaque tour — doivent compter) ; le soin du healer coûte 20.
+_BASE_MANA_COSTS: dict[str, int] = {
+    "ally_heal": 2,         # (ancien Clerc : soin sur coup — plus porté par aucune case)
     "lifesteal": 1,         # Vampire
     "taunt": 4,             # Vaillant : provocation
     "team_shield": 20,      # Égide : bouclier de groupe (début de combat)
@@ -94,6 +111,12 @@ MANA_COSTS: dict[str, int] = {
     "ancestral_breath": 8,  # Souffle ancestral : exécution
     "void_echo": 5,         # Échos du vide : écho + absorption
     "broken_grace": 25,     # Grâce brisée : relève un allié, une fois
+}
+MANA_COST_INCREASE = 1.75
+HEAL_SPELL_COST = 20
+MANA_COSTS: dict[str, int] = {
+    "heal_spell": HEAL_SPELL_COST,   # Clerc / Soigneur : un soin
+    **{k: max(1, round(v * MANA_COST_INCREASE)) for k, v in _BASE_MANA_COSTS.items()},
 }
 
 #: Nom joueur de chaque compétence à mana (journal, aide).
@@ -148,9 +171,9 @@ def mana_cost_text(effect_or_passive: str) -> str:
 #: pendant le combat. Elle décide aujourd'hui de la cible du sort de soin ;
 #: d'autres comportements pourront s'y brancher.
 TACTICS: dict[str, tuple[str, str]] = {
-    "egoiste": ("Égoïste", "Se soigne d'abord s'il est sous 50 % de ses PV ; sinon, l'allié le plus blessé."),
-    "pragmatique": ("Pragmatique", "Parmi les alliés sous 50 % de PV, soigne celui qui encaisse le plus."),
-    "all_in": ("All-in", "Parmi les alliés sous 50 % de PV, soigne celui qui inflige le plus de dégâts."),
+    "egoiste": ("Égoïste", "Se soigne toujours lui-même : le surplus frappe l'ennemi."),
+    "pragmatique": ("Pragmatique", "Soigne toujours celui qui encaisse le plus de dégâts."),
+    "all_in": ("All-in", "Soigne toujours celui qui inflige le plus de dégâts."),
 }
 DEFAULT_TACTIC = "egoiste"
 
@@ -182,10 +205,10 @@ class CombatPassives:
     redirect_ally_damage_pct: float = 0.0  # Rempart : encaisse X % des coups des alliés
     lifesteal_pct: float = 0.0             # Vampire : se soigne de X % des dégâts infligés
     heal_received_pct: float = 0.0         # Paladin : soins reçus +X %
-    healer: bool = False                   # Soigneur : le sort de soin remplace l'attaque
+    healer: bool = False                   # Clerc / Soigneur : ne fait QUE soigner (jamais d'attaque)
     team_damage_pct: float = 0.0           # Soigneur : aura, +X % de dégâts à toute l'équipe
     threat_pct: float = 0.0                # Gardien : robustesse comptée +X % pour l'aggro
-    ally_heal_on_hit_pct: float = 0.0      # Clerc : X % des dégâts infligés soignent l'allié le plus blessé
+    ally_heal_on_hit_pct: float = 0.0      # (ancien Clerc, plus porté par aucune case depuis le 04/12/2026)
     heal_power_multiplier: float = 1.0     # Soigneur : ×2 sur les soins donnés
     heal_buff_pct: float = 0.0             # Buff : un soin donne +X % ATK/DEF (cible + soi)
     speed_per_ally: int = 0                # Soigneur : +1 vitesse par allié présent

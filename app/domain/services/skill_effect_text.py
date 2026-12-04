@@ -46,6 +46,7 @@ _TEMPLATES: dict[str, str] = {
     "defense_to_attack_percent": "ajoute {v} % de sa défense à son attaque",
     "threat_percent": "attire davantage les coups (+{v} % d'aggro)",
     "ally_heal_on_hit_percent": "{v} % des dégâts infligés soignent l'allié le plus blessé",
+    "healer_spell": "HEALER : n'attaque plus, soigne à chaque tour (6 % des PV max + 25 % du mana max)",
 }
 
 

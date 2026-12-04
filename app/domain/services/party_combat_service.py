@@ -24,7 +24,6 @@ from app.domain.entities.element_skill import (
 )
 from app.domain.entities.mob_definition import MobDefinition
 from app.domain.services.combat_passives import (
-    BASE_HEAL_PCT,
     MANA_COSTS,
     CombatPassives,
 )
@@ -193,6 +192,7 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                 "waltz": False,            # Valse sanglante : a esquivé, coup suivant critique
                 "moss": 0,                 # Mousse vivace : tours de soin restants
                 "moss_used": False,
+                "shield_gained": 0,        # healer : bouclier gagné sur le combat (max = PV max)
                 "grace_used": False,       # Grâce brisée : a déjà relevé un allié
                 "dead_noted": False,       # sa chute a été comptée (Dévoration)
             }
@@ -407,6 +407,11 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                     self._tick_dots(player)
                     if player["hp"] <= 0:
                         break
+                    # Régénération de mana EN COMBAT (04/12/2026, décision de
+                    # l'auteur) : à chacun de ses tours, sans dépasser le max.
+                    regen = player["stats"].mana_regeneration
+                    if regen > 0 and player["mana"] < player["mana_max"]:
+                        player["mana"] = min(player["mana_max"], player["mana"] + regen)
                     # Mousse vivace : 10 % des PV max à chacune de ses actions.
                     if player["moss"] > 0:
                         player["moss"] -= 1
@@ -455,6 +460,14 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                     if player["slow"] > 0:
                         player["slow"] -= 1
 
+                    # Healer (Clerc / Soigneur, 04/12/2026) : il ne fait QUE
+                    # soigner la cible de sa tactique ; sans mana, rien.
+                    if self.P(player).healer:
+                        self.turn_logs.append(self.snap(f"{self._focus()['mob'].name} observe.",
+                                                         players=[self._cast_heal(player)]))
+                        self._void_echo(player)
+                        continue
+
                     # Charme : les non-charmés doivent d'abord abattre le charmé.
                     if self._charmed_alive():
                         victim = self._charmed_member()
@@ -473,22 +486,6 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
 
                     stats: Stats = player["stats"]
                     mine = self.P(player)
-
-                    # Soigneur : le sort de soin REMPLACE l'attaque quand un
-                    # allié est sous HEAL_BELOW_PCT % de ses PV ; sinon il attaque
-                    # (avant, il soignait dès qu'il manquait 1 PV : seul, il ne
-                    # frappait presque jamais).
-                    if mine.healer:
-                        heal_target = self._heal_target(player)
-                        if heal_target is not None and self._spend(player, "heal_spell"):
-                            amount = stats.attack * BASE_HEAL_PCT / 100 * mine.heal_power_multiplier
-                            healed = self._heal(player, heal_target, amount)
-                            who = "se soigne" if heal_target is player else f"soigne {heal_target['name']}"
-                            self.turn_logs.append(self.snap(f"{self._focus()['mob'].name} observe.", players=[
-                                f"💚 {player['name']} {who} : +{healed} PV "
-                                f"(💧 {player['mana']}/{player['mana_max']})" + self._dry_note(player)]))
-                            self._void_echo(player)
-                            continue
 
                     # Compétences équipées (mana-gated) — world boss uniquement.
                     loadout = skill_loadouts_by_player.get(player["player_id"]) or []

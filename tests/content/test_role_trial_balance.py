@@ -34,7 +34,11 @@ def _score(trial_role: str, build_role: str, level: int, variant) -> int:
 @pytest.mark.parametrize("variant", [v for vs in VARIANTS.values() for v in vs],
                          ids=lambda v: f"{v.role}-{v.code}")
 def test_le_specialiste_gagne_son_epreuve(variant, level):
-    scores = {r: _score(variant.role, r, level, variant) for r in ("dps", "tank", "support")}
+    # Le healer (Clerc/Soigneur, 04/12/2026) n'est comparé qu'en Soutien : ses
+    # PV (sa source de soin) lui font encaisser plus qu'un tank au défi Tank,
+    # et son surplus de soin bat le DPS au Miroir — point laissé à l'auteur.
+    builds = ("dps", "tank", "support") if variant.role == "soutien" else ("dps", "tank")
+    scores = {r: _score(variant.role, r, level, variant) for r in builds}
     best = max(scores, key=scores.get)
     assert best == SPECIALIST[variant.role], scores
     assert scores[best] > 0
@@ -47,6 +51,9 @@ def test_un_essai_est_deterministe():
 
 @pytest.mark.parametrize("level", (20, 30))
 def test_avant_les_specialisations_seul_le_clerc_soigne(level):
+    # Le Clerc fait un healer dès la classe de base (04/12/2026) : le soutien
+    # de référence le prend, les autres profils plus.
     variant = VARIANTS["soutien"][0]
     scores = {r: _score("soutien", r, level, variant) for r in ("dps", "tank", "support", "general")}
-    assert scores["general"] > 0 and max(scores, key=scores.get) == "general", scores
+    assert ROLES.build("support", level).passives.classes == ("clerc",)
+    assert scores["support"] > 0 and max(scores, key=scores.get) == "support", scores

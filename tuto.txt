@@ -302,8 +302,8 @@ LA PROGRESSION
         Gardien      attire davantage les coups (+50 % d'aggro), −5 % de
                      dégâts reçus, et 25 % de sa défense s'ajoutent à son
                      attaque
-        Clerc        20 % des dégâts infligés soignent l'allié le plus
-                     blessé, sans remplacer l'attaque
+        Clerc        tu deviens HEALER (cf. « LE HEALER » ci-dessous) : tu
+                     n'attaques plus, tu ne fais que soigner
 
     LES CLASSES DE JONCTION ET LES SPÉCIALISATIONS
         Combattant   +5 % de PV max et +5 % d'attaque
@@ -316,12 +316,24 @@ LA PROGRESSION
         Égide        au début du combat, bouclier de 10 % de ses PV max pour
                      lui et chaque allié
         Titan        +5 % de dégâts infligés et −5 % de dégâts reçus
-        Soigneur     soigne un allié tombé sous 50 % de ses PV à la place de
-                     son attaque (50 % de son attaque, doublé : 100 %) ; si
-                     personne n'est sous 50 %, il attaque. +1 vitesse par
+        Soigneur     healer comme le Clerc, soins DOUBLÉS. +1 vitesse par
                      allié présent. AURA : tant qu'il est debout, toute
                      l'équipe inflige +25 % de dégâts (une seule aura par
                      équipe, même avec plusieurs Soigneurs)
+
+    LE HEALER (Clerc, Soigneur) 💚
+        Il n'attaque JAMAIS : à chacun de ses tours, il soigne la cible de
+        sa tactique (/tactique), pour 20 de mana. Sans mana, il ne fait
+        rien : son mana max et sa régénération de mana sont sa force.
+        Soin = 6 % de ses PV max + 25 % de son mana max (×2 Soigneur) —
+        l'attaque ne compte pas.
+        • Il se soigne lui-même : le SURPLUS (au-delà de ses PV max) frappe
+          le monstre (25 % du surplus, défense du monstre comprise). Un
+          healer peut donc battre un monstre seul.
+        • Il soigne un allié : il se soigne aussi de 50 % des PV rendus ; ce
+          soin-là ne frappe pas, mais son surplus devient un BOUCLIER (au
+          plus ses PV max de bouclier gagné sur tout le combat).
+        Ses soins comptent dans le partage de l'or.
         Rempart      encaisse 50 % des coups portés à ses alliés. GARDE
                      OFFENSIVE : 25 % de sa défense s'ajoutent à son attaque
                      (50 % avec le Gardien)
@@ -329,12 +341,11 @@ LA PROGRESSION
 
 /tactique [choix]
     Ta tactique de combat, choisie AVANT le combat et figée pendant. Elle
-    décide de la cible de ton sort de soin :
-        Égoïste      toi d'abord ; sinon, l'allié le plus blessé
-        Pragmatique  celui qui a encaissé le plus de dégâts
-        All-in       celui qui a infligé le plus de dégâts
-    Seuls les alliés sous 50 % de leurs PV sont soignés ; si personne ne
-    l'est, le Soigneur attaque.
+    décide de la cible de tes soins (healer), à CHAQUE tour :
+        Égoïste      toujours toi-même (le surplus frappe le monstre)
+        Pragmatique  toujours celui qui a encaissé le plus de dégâts
+        All-in       toujours celui qui a infligé le plus de dégâts
+    (à égalité : le plus blessé).
 
 LES CASES « CONFORT » (montées au maximum)
     • Message privé quand un de tes temps de recharge est terminé (/daily,
@@ -576,8 +587,10 @@ COMBATS QUI S'ÉTERNISENT
     tôt parce que vous êtes plusieurs.
 
 PV ET MANA
-    Les PV et le mana ne remontent PAS pendant un combat : ils se régénèrent
-    entre les combats, à la minute, selon tes stats de régénération.
+    Les PV ne remontent PAS pendant un combat : ils se régénèrent entre les
+    combats, à la minute. Le MANA, lui, remonte aussi en combat : à chacun
+    de tes tours, tu regagnes ta régénération de mana (sans dépasser ton
+    mana max), et entre les combats à la minute.
         • À 0 PV tu es K.O. : impossible de rejoindre un combat tant que tes
           PV ne sont pas remontés (repos ou potion).
         • En rejoignant un combat, le bot te prévient si le monstre est
@@ -589,23 +602,22 @@ LE MANA DES COMPÉTENCES 💧
     Les compétences qui AGISSENT en combat puisent dans ton mana, toutes
     seules, et seulement quand elles servent à quelque chose : un soin quand
     un allié est blessé, une provocation quand il y a quelqu'un à protéger…
-    Réserve vide ⇒ la compétence ne se déclenche plus (le Soigneur attaque à
-    la place) ; le journal te prévient (« 💧 à court de mana »).
-        Sort de soin (Soigneur)    9 par soin
-        Clerc                      2 par soin
-        Vampire                    1 par vol de vie (rien à PV pleins)
-        Vaillant                   4 par provocation (rien si une
+    Réserve vide ⇒ la compétence ne se déclenche plus (le healer ne fait
+    rien) ; le journal te prévient (« 💧 à court de mana »). Coûts relevés de
+    75 % le 4 décembre 2026 :
+        Soin (Clerc, Soigneur)    20 par soin
+        Vampire                    2 par vol de vie (rien à PV pleins)
+        Vaillant                   7 par provocation (rien si une
                                    provocation attend déjà le prochain coup)
-        Rempart                    2 par coup encaissé pour un allié
-        Riposte                    3
-        Coup double               12
-        Égide                     20 par combat
-        Défi                       6 par combat
-        Garde de l'exil            6 par combat
-        Tenace                    12 par sauvetage
-        Revenant                  25 par résurrection
-    Les prix suivent ce que rapporte chaque compétence (un Coup double vaut
-    à peu près un soin ; un soin du Clerc, un cinquième). Les simples bonus
+        Rempart                    4 par coup encaissé pour un allié
+        Riposte                    5
+        Coup double               21
+        Égide                     35 par combat
+        Défi                      10 par combat
+        Garde de l'exil           10 par combat
+        Tenace                    21 par sauvetage
+        Revenant                  44 par résurrection
+    Les simples bonus
     (dégâts, réductions, critiques, pénétration…) sont gratuits.
     En farm, ça ne coûte presque rien : 3 minutes de repos remboursent un
     combat. Un combat d'élite, lui, vide l'essentiel de la réserve du

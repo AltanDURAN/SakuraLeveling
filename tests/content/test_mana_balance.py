@@ -76,7 +76,16 @@ def test_le_farm_ne_vide_pas_la_reserve(compo, level):
     mob = RESTAT.as_mob("standard", RESTAT.restat(level, "standard"))
     results = _fights(compo, level, mob, {}, n=8)
     for pid, letter in enumerate(compo, 1):
-        regen = ROLES.build(ROLES.ROLE_OF[letter], level).stats.mana_regeneration
-        spent = statistics.mean(next(c for c in r.contributions if c.player_id == pid).mana_spent
-                                for r in results)
-        assert spent <= 3 * regen, (letter, spent)   # 3 min par combat de farm
+        build = ROLES.build(ROLES.ROLE_OF[letter], level)
+        if build.passives.healer:
+            # Le healer (04/12/2026, décision de l'auteur) soigne à CHAQUE tour,
+            # 20 mana le soin : sa réserve se vide par construction — le mana
+            # max et la régénération sont SA ressource.
+            continue
+        regen = build.stats.mana_regeneration
+        # Ce qui manque en fin de combat (le mana remonte aussi EN combat
+        # depuis le 04/12/2026) se rattrape entre deux combats de farm.
+        missing = statistics.mean(
+            (c := next(c for c in r.contributions if c.player_id == pid)).mana_max - c.final_mana
+            for r in results)
+        assert missing <= 3 * regen, (letter, missing)   # 3 min par combat de farm

@@ -7,9 +7,14 @@ du combat en cours vit sur l'instance (une par combat)."""
 
 import random
 from dataclasses import replace
+from app.domain.services.damage_formula import resolve_hit
 
 from app.domain.services.combat_passives import (
-    HEAL_BELOW_PCT,
+    ALLY_HEAL_RETURN_PCT,
+    SHIELD_GAIN_CAP_PCT,
+    SOUL_LINK_MANA,
+    SELF_OVERFLOW_DAMAGE_PCT,
+    heal_amount,
     MANA_ABILITY_NAMES,
     MANA_COSTS,
     NO_PASSIVES,
@@ -104,6 +109,7 @@ class PartyMixin:
         if any(self.P(m).has("kind_antlers") and m["hp"] > 0 for m in self.alive_party):
             amount *= 1.15
         before = target["hp"]
+        self._last_heal = int(round(amount))   # soin effectif, surplus compris (healer)
         target["hp"] = min(target["max_hp"], target["hp"] + int(round(amount)))
         healed = target["hp"] - before
         if healed > 0:
@@ -119,23 +125,67 @@ class PartyMixin:
         return healed
 
     def _heal_target(self, healer):
-        """Cible du sort de soin selon la tactique (figée pour le combat),
-        parmi les alliés sous `HEAL_BELOW_PCT` % de leurs PV."""
-        team = [m for m in self.alive_party
-                if m["hp"] > 0 and not m["absorbed"] and m["player_id"] != self.charmed_id]
-        injured = [m for m in team if m["hp"] < m["max_hp"] * HEAL_BELOW_PCT / 100]
-        if not injured:
-            return None
+        """Cible du soin selon la tactique (04/12/2026, décision de l'auteur —
+        plus de seuil de 50 %) : Égoïste = lui-même, toujours ; Pragmatique =
+        celui qui encaisse le plus ; All-in = celui qui inflige le plus (à
+        égalité : le plus blessé)."""
         tactic = normalize_tactic(self.tactics_by_player.get(healer["player_id"]))
         if tactic == "egoiste":
-            if healer in injured:
-                return healer
-            return min(injured, key=lambda m: m["hp"] / max(1, m["max_hp"]))
+            return healer
+        team = [m for m in self.alive_party
+                if m["hp"] > 0 and not m["absorbed"] and m["player_id"] != self.charmed_id]
+        if not team:
+            return healer
         metric = "damage_tanked" if tactic == "pragmatique" else "damage_dealt"
-        return max(injured, key=lambda m: (
+        return max(team, key=lambda m: (
             getattr(self.contributions[m["player_id"]], metric),
             -(m["hp"] / max(1, m["max_hp"])),
         ))
+
+    def _cast_heal(self, healer) -> str:
+        """Le tour d'un healer : un soin sur la cible de sa tactique, ou rien
+        s'il n'a plus de mana. Soin sur SOI : le surplus frappe l'ennemi
+        (`SELF_OVERFLOW_DAMAGE_PCT`, défense comprise, sans contrecoup). Soin
+        sur un ALLIÉ : le healer se soigne de 50 % des PV rendus, sans frapper ;
+        le surplus devient un bouclier, au plus ses PV max sur tout le combat."""
+        name = healer["name"]
+        target = self._heal_target(healer)
+        if not self._spend(healer, "heal_spell"):
+            return f"💧 {name} n'a plus de mana : il se recueille ({healer['mana']}/{healer['mana_max']})."
+        amount = heal_amount(healer["max_hp"], healer["mana_max"], self.P(healer).heal_power_multiplier)
+        mana = f" (💧 {healer['mana']}/{healer['mana_max']})" + self._dry_note(healer)
+        if target is healer:
+            self._last_heal = 0
+            healed = self._heal(healer, healer, amount)
+            overflow = max(0, self._last_heal - healed)
+            text = f"💚 {name} se soigne : +{healed} PV"
+            if overflow > 0 and self._foes_alive():
+                E = self._player_target()
+                raw = overflow * SELF_OVERFLOW_DAMAGE_PCT / 100
+                dmg, _ = resolve_hit(raw, self._mob_defense_now(E))
+                dealt = self._hurt_foe(E, dmg, healer, style="holy")
+                text += f" ✨ le surplus frappe {E['mob'].name} : {dealt} dégâts"
+            return text + mana
+        healed = self._heal(healer, target, amount)
+        text = f"💚 {name} soigne {target['name']} : +{healed} PV"
+        if self.P(healer).has("soul_link"):   # Lien d'âme : +2 mana par soin sur un allié
+            healer["mana"] = min(healer["mana_max"], healer["mana"] + SOUL_LINK_MANA)
+        back = round(healed * ALLY_HEAL_RETURN_PCT / 100)
+        if back > 0:
+            room = healer["max_hp"] - healer["hp"]
+            own = min(room, back)
+            healer["hp"] += own
+            if own:
+                self._emit("heal", self.pk(healer), own, source=self.pk(healer))
+            cap = healer["max_hp"] * SHIELD_GAIN_CAP_PCT // 100
+            shield = min(back - own, max(0, cap - healer["shield_gained"]))
+            if shield > 0:
+                healer["shield"] += shield
+                healer["shield_gained"] += shield
+                self._emit("shield", self.pk(healer), shield, source=self.pk(healer))
+            if own or shield:
+                text += f" · lui-même +{own}" + (f" 🛡️ +{shield}" if shield else "")
+        return text + mana
 
     def _single_target(self, pool, E):
         """Cible d'une attaque mono-cible : le provocateur s'il peut être

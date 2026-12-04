@@ -1800,13 +1800,13 @@
     "buy_price": null,
     "icon": null,
     "stat_bonuses": {
-      "dodge": 2
+      "mana_max": 10
     },
     "equipment_slot": "accessoire",
     "requires_two_hands": false,
     "family": "",
     "level_requirement": 1,
-    "passive": "essence_hunter"
+    "passive": "soul_link"
   },
   {
     "code": "collier_du_gardien",
