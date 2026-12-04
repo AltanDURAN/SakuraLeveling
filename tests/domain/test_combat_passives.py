@@ -352,3 +352,10 @@ def test_un_joueur_ko_ne_recoit_plus_de_soin():
             [healer, fallen], mob, max_turns=3,
             passives_by_player={1: CombatPassives(healer=True)}, tactics_by_player={1: tactic})
         assert _contrib(result, 2).final_hp == 0 and _contrib(result, 1).hp_healed == 0, tactic
+
+
+def test_tactique_empathique_soigne_le_plus_bas_en_pourcentage():
+    # Le Mage (200/1000 = 20 %) est le plus bas en pourcentage : soigné avant
+    # le Tank (500/1000 = 50 %) et avant le soigneur lui-même (plein).
+    result = _heal_fight("empathique")
+    assert _contrib(result, 3).final_hp == 370 and _contrib(result, 2).final_hp == 500

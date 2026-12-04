@@ -190,10 +190,10 @@ def test_gold_versatile_player_gets_more():
         ],
     )
 
-    # P1 = 75%, P2 = 25% du pool fixe 100 → 75 vs 25
+    # Plancher (04/12/2026) : 50 % de la part égale (100 ÷ 2) = 25 chacun, puis
+    # le reste (50) selon la contribution, 75 % / 25 % → 25 + 37 et 25 + 12.
     assert rewards[1] > rewards[2]
-    assert abs(rewards[1] - 75) <= 1
-    assert abs(rewards[2] - 25) <= 1
+    assert rewards == {1: 62, 2: 37}
 
 
 def test_gold_skips_dead_players():
@@ -312,3 +312,27 @@ def test_un_vrai_soigneur_compte_autant_qu_avant():
         _make_contribution(3, damage_dealt=0, damage_tanked=0, hp_healed=1000, survived=True),
     ])
     assert all(abs(shares[i] - 1 / 3) < 0.01 for i in (1, 2, 3))
+
+
+# ---------- Plancher d'or (décision de l'auteur, 04/12/2026) ----------
+def test_gold_au_moins_une_piece_par_survivant():
+    rewards = RewardDistributionService().distribute_gold(
+        mob_gold_reward=3,
+        contributions=[_make_contribution(i, damage_dealt=10 * i) for i in (1, 2, 3, 4)],
+    )
+    assert rewards == {1: 1, 2: 1, 3: 1, 4: 1}
+
+
+def test_gold_un_mort_touche_zero_mais_compte_dans_la_part_egale():
+    rewards = RewardDistributionService().distribute_gold(
+        mob_gold_reward=100,
+        contributions=[
+            _make_contribution(1, damage_dealt=1000),
+            _make_contribution(2, damage_dealt=0, hp_healed=0),
+            _make_contribution(3, damage_dealt=500, survived=False),
+            _make_contribution(4, damage_dealt=500, survived=False),
+        ],
+    )
+    # Part égale 100 ÷ 4 = 25, plancher 12 ; le joueur 2 n'a rien fait : 12 quand même.
+    assert rewards[3] == rewards[4] == 0
+    assert rewards[2] == 12 and rewards[1] == 12 + 76

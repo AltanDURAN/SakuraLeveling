@@ -345,6 +345,8 @@ LA PROGRESSION
         Égoïste      toujours toi-même (le surplus frappe le monstre)
         Pragmatique  toujours celui qui a encaissé le plus de dégâts
         All-in       toujours celui qui a infligé le plus de dégâts
+        Empathique   toujours celui à qui il reste le moins de PV, en
+                     pourcentage de ses PV max (toi compris)
     (à égalité : le plus blessé).
 
 LES CASES « CONFORT » (montées au maximum)

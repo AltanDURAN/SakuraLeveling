@@ -128,7 +128,8 @@ class PartyMixin:
         """Cible du soin selon la tactique (04/12/2026, décision de l'auteur —
         plus de seuil de 50 %) : Égoïste = lui-même, toujours ; Pragmatique =
         celui qui encaisse le plus ; All-in = celui qui inflige le plus (à
-        égalité : le plus blessé)."""
+        égalité : le plus blessé) ; Empathique = le plus bas en % de ses PV
+        max (lui-même compris)."""
         tactic = normalize_tactic(self.tactics_by_player.get(healer["player_id"]))
         if tactic == "egoiste":
             return healer
@@ -136,6 +137,8 @@ class PartyMixin:
                 if m["hp"] > 0 and not m["absorbed"] and m["player_id"] != self.charmed_id]
         if not team:
             return healer
+        if tactic == "empathique":
+            return min(team, key=lambda m: (m["hp"] / max(1, m["max_hp"]), m is not healer))
         metric = "damage_tanked" if tactic == "pragmatique" else "damage_dealt"
         return max(team, key=lambda m: (
             getattr(self.contributions[m["player_id"]], metric),

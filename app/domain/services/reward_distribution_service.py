@@ -8,6 +8,12 @@ CONTRIBUTION_METRICS = ("damage_dealt", "damage_tanked", "hp_healed")
 #: 10 % depuis le 04/12/2026 (décision de l'auteur) : à 25 %, les soins des
 #: premiers niveaux ne pesaient rien (Marylïs, Clerc : 17 % de l'or en groupe).
 FULL_WEIGHT_SHARE = 0.10
+#: Plancher d'or d'un SURVIVANT en combat de zone (04/12/2026, décision de
+#: l'auteur) : au moins 50 % de sa part égale (or ÷ nombre de PARTICIPANTS,
+#: morts compris), et jamais moins d'1 pièce — 3 pièces pour 4 joueurs en
+#: donnent 1 à chacun. Un mort touche toujours 0.
+GOLD_FLOOR_SHARE = 0.50
+GOLD_FLOOR_MIN = 1
 
 
 def contribution_scores(rows: list, key=lambda row: row.player_id) -> dict:
@@ -89,9 +95,13 @@ class RewardDistributionService:
             return result
 
         shares = self.compute_contribution_shares(contributions)
-
+        # Plancher (GOLD_FLOOR_SHARE de la part égale, au moins GOLD_FLOOR_MIN),
+        # puis le reste du pool selon la contribution. Si les planchers
+        # dépassent le pool (3 pièces, 4 joueurs), ils sont payés quand même.
+        floor = max(GOLD_FLOOR_MIN, int(mob_gold_reward * GOLD_FLOOR_SHARE / len(contributions)))
+        rest = max(0, mob_gold_reward - floor * len(survivors))
         for survivor in survivors:
-            result[survivor.player_id] = int(mob_gold_reward * shares[survivor.player_id])
+            result[survivor.player_id] = floor + int(rest * shares[survivor.player_id])
 
         return result
 

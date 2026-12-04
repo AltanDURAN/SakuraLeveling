@@ -174,6 +174,7 @@ TACTICS: dict[str, tuple[str, str]] = {
     "egoiste": ("Égoïste", "Se soigne toujours lui-même : le surplus frappe l'ennemi."),
     "pragmatique": ("Pragmatique", "Soigne toujours celui qui encaisse le plus de dégâts."),
     "all_in": ("All-in", "Soigne toujours celui qui inflige le plus de dégâts."),
+    "empathique": ("Empathique", "Soigne toujours celui à qui il reste le moins de PV, en pourcentage."),
 }
 DEFAULT_TACTIC = "egoiste"
 
