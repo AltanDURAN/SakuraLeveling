@@ -16,7 +16,7 @@
       "thresholds": {
         "dps": 398,
         "tank": 506,
-        "soutien": 79
+        "soutien": 94
       },
       "_mesure": {
         "dps": {
@@ -56,7 +56,7 @@
       "thresholds": {
         "dps": 776,
         "tank": 1032,
-        "soutien": 143
+        "soutien": 184
       },
       "_mesure": {
         "dps": {
@@ -96,7 +96,7 @@
       "thresholds": {
         "dps": 1476,
         "tank": 1677,
-        "soutien": 203
+        "soutien": 284
       },
       "_mesure": {
         "dps": {
@@ -136,7 +136,7 @@
       "thresholds": {
         "dps": 3139,
         "tank": 2301,
-        "soutien": 239
+        "soutien": 289
       },
       "_mesure": {
         "dps": {
@@ -176,7 +176,7 @@
       "thresholds": {
         "dps": 4075,
         "tank": 2856,
-        "soutien": 315
+        "soutien": 438
       },
       "_mesure": {
         "dps": {
@@ -216,7 +216,7 @@
       "thresholds": {
         "dps": 5835,
         "tank": 3962,
-        "soutien": 715
+        "soutien": 726
       },
       "_mesure": {
         "dps": {
@@ -256,7 +256,7 @@
       "thresholds": {
         "dps": 6631,
         "tank": 5280,
-        "soutien": 825
+        "soutien": 833
       },
       "_mesure": {
         "dps": {
@@ -296,7 +296,7 @@
       "thresholds": {
         "dps": 8460,
         "tank": 5968,
-        "soutien": 849
+        "soutien": 861
       },
       "_mesure": {
         "dps": {

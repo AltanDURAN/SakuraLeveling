@@ -21,7 +21,8 @@ from app.domain.services.combat_passives import (
     CombatPassives,
     normalize_tactic,
     pick_tactic,
-    HEAL_DECAY,
+    HEAL_DECAY_ALLY,
+    HEAL_DECAY_SELF,
 )
 
 
@@ -158,11 +159,12 @@ class PartyMixin:
         if not self._spend(healer, "heal_spell"):
             return f"💧 {name} n'a plus de mana : il se recueille ({healer['mana']}/{healer['mana_max']})."
         amount = heal_amount(healer["max_hp"], healer["mana_max"], self.P(healer).heal_power_multiplier)
-        # Dégressif : chaque soin sur la même personne vaut moitié moins.
+        # Dégressif : chaque soin sur la même personne vaut moins (×0,9 sur
+        # soi, ×0,6 sur un allié).
         given = healer.setdefault("heals_on", {})
         times = given.get(target["player_id"], 0)
         given[target["player_id"]] = times + 1
-        amount *= HEAL_DECAY ** times
+        amount *= (HEAL_DECAY_SELF if target is healer else HEAL_DECAY_ALLY) ** times
         # Critique : chances et dégâts critiques du healer.
         st = healer["stats"]
         crit = random.random() < st.crit_chance / 100

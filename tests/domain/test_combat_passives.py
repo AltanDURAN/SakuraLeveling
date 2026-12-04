@@ -363,15 +363,27 @@ def test_tactique_empathique_soigne_le_plus_bas_en_pourcentage():
     assert _contrib(result, 3).final_hp == 340 and _contrib(result, 2).final_hp == 500
 
 
-def test_chaque_soin_sur_la_meme_personne_vaut_moitie_moins():
-    # Soigneur ×2 : 140, puis 70, puis 35 sur lui-même (04/12/2026).
+def test_chaque_soin_sur_soi_vaut_dix_pour_cent_de_moins():
+    # Soigneur ×2 : 140, puis 126, puis 113 sur lui-même (×0,9, 04/12/2026).
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
     p = _member(1, _stats(speed=100), hp=100)
     result = PartyCombatService().fight_party_vs_mob(
         [p], mob, max_turns=3, mana_costs={},
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
     heals = [int(a.split("+")[1].split()[0]) for t in result.turn_logs for a in t.player_actions if "se soigne" in a]
-    assert heals == [140, 70, 35]
+    assert heals == [140, 126, 113]
+
+
+def test_chaque_soin_sur_un_allie_vaut_quarante_pour_cent_de_moins():
+    # Sur un allié : 140, 84, 50 (×0,6).
+    mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
+    result = PartyCombatService().fight_party_vs_mob(
+        [_member(1, _stats(speed=100)), _member(2, _stats(hp=10**6, speed=1), hp=1)], mob,
+        max_turns=3, mana_costs={}, tactics_by_player={1: "all_in"},
+        passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
+    heals = [int(a.split(" : +")[1].split()[0]) for t in result.turn_logs for a in t.player_actions
+             if "soigne J2" in a]
+    assert heals == [140, 84, 50]
 
 
 def test_un_soin_peut_etre_critique():

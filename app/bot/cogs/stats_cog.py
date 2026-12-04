@@ -314,7 +314,8 @@ class StatsCog(BetaChannelOnlyMixin, commands.Cog):
                 "• **Avancée** — une chance par tactique, tirée au sort à CHAQUE soin "
                 "(ex. `choix:Avancée pragmatique:60 empathique:40`).\n\n"
                 "Elle décide qui tes soins visent (Clerc, Soigneur). Chaque soin sur une même "
-                "personne vaut moitié moins que le précédent : varier les cibles compte."
+                "personne vaut moins que le précédent (×0,9 sur toi, ×0,6 sur un allié) : "
+                "varier les cibles compte."
             ),
             color=discord.Color.teal(),
         )

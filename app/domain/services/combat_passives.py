@@ -33,12 +33,14 @@ from dataclasses import dataclass, field
 #     plus ses PV max de bouclier gagné sur tout le combat.
 HEAL_HP_PCT = 5               # % des PV max du healer par soin (6 avant le 04/12/2026 au soir)
 HEAL_MANA_PCT = 20            # % du mana max du healer par soin (25 avant)
-#: Soins DÉGRESSIFS (04/12/2026, décision de l'auteur) : chaque soin d'un
-#: healer sur une même personne (lui compris) vaut moitié moins que le
-#: précédent pendant le combat — 100 %, 50 %, 25 %… Le retour de 50 % reçu en
-#: soignant un allié n'est pas concerné. Un soin peut être CRITIQUE (chances
-#: et dégâts critiques du healer).
-HEAL_DECAY = 0.5
+#: Soins DÉGRESSIFS (04/12/2026, décisions de l'auteur) : chaque soin d'un
+#: healer sur une même personne vaut moins que le précédent pendant le
+#: combat — ×0,9 sur lui-même (100 %, 90 %, 81 %…), ×0,6 sur un allié (100 %,
+#: 60 %, 36 %…). D'abord ×0,5 partout : le healer seul ne gagnait plus rien.
+#: Le retour de 50 % reçu en soignant un allié n'est pas concerné. Un soin
+#: peut être CRITIQUE (chances et dégâts critiques du healer).
+HEAL_DECAY_SELF = 0.9
+HEAL_DECAY_ALLY = 0.6
 SELF_OVERFLOW_DAMAGE_PCT = 25  # part du surplus d'un soin sur soi qui frappe l'ennemi (défense comprise) —
                                # 25 % (décision de l'auteur) : à 50 %, il battait le DPS à son propre défi
 SHIELD_GAIN_CAP_PCT = 100     # bouclier gagné sur un combat, en % des PV max du healer

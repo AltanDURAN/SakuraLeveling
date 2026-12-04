@@ -327,9 +327,10 @@ LA PROGRESSION
         rien : son mana max et sa régénération de mana sont sa force.
         Soin = 5 % de ses PV max + 20 % de son mana max (×2 Soigneur) —
         l'attaque ne compte pas. Un soin peut être CRITIQUE (tes chances et
-        tes dégâts critiques). Chaque soin sur une MÊME personne (toi
-        compris) vaut moitié moins que le précédent pendant le combat :
-        100 %, 50 %, 25 %… — varier les cibles compte.
+        tes dégâts critiques). Chaque soin sur une MÊME personne vaut moins
+        que le précédent pendant le combat : sur toi ×0,9 (100 %, 90 %,
+        81 %…), sur un allié ×0,6 (100 %, 60 %, 36 %…) — varier les cibles
+        compte.
         • Il se soigne lui-même : le SURPLUS (au-delà de ses PV max) frappe
           le monstre (25 % du surplus, défense du monstre comprise). Un
           healer peut donc battre un monstre seul.
