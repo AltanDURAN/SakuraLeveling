@@ -21,3 +21,7 @@ class PartyBattleResult:
     #: Un résultat par ennemi, dans l'ordre de la formation :
     #: {code, name, max_hp, remaining_hp, defeated}.
     enemies: list[dict] = field(default_factory=list)
+    #: Combat de zone gagné à plusieurs (05/12/2026) : force « seul » de chaque
+    #: survivant (`solo_strength`) et soigneurs (`healers`) — base du partage de l'or.
+    solo_strength: dict = field(default_factory=dict)
+    healers: list = field(default_factory=list)

@@ -183,12 +183,14 @@ class EncounterRewardsMixin:
                 mob_count=size,
             )
 
+        strength = getattr(result, "solo_strength", None) or None
+        healers = getattr(result, "healers", None) or ()
         contribution_shares = reward_distribution_service.compute_contribution_shares(
-            contributions=result.contributions,
+            contributions=result.contributions, solo_strength=strength, healers=healers,
         )
         gold_per_player = reward_distribution_service.distribute_gold(
             mob_gold_reward=gold_reward,
-            contributions=result.contributions,
+            contributions=result.contributions, solo_strength=strength, healers=healers,
         )
         # XP : même montant plein pour tous, morts inclus (pas de variance).
         xp_per_player = reward_distribution_service.distribute_xp(
@@ -536,6 +538,10 @@ class EncounterRewardsMixin:
             if c is not None:
                 data.update(dmg=c.damage_dealt, tank=c.damage_tanked, heal=c.hp_healed,
                             share=round(r.contribution_share or 0, 3))
+                solo = (getattr(result, "solo_strength", None) or {}).get(r.player_id)
+                if solo is not None:   # partage par la force « seul » (05/12/2026), pour le bilan
+                    data["solo"] = round(solo, 3)
+                    data["healer"] = r.player_id in (getattr(result, "healers", None) or ())
             if lunar is not None:
                 data["lune"] = getattr(lunar, "code", "")
             record_event(session, kinds.COMBAT, player_id=r.player_id, zone=channel, ref=mobs[0],

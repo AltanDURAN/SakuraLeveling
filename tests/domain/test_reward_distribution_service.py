@@ -336,3 +336,25 @@ def test_gold_un_mort_touche_zero_mais_compte_dans_la_part_egale():
     # Part égale 100 ÷ 4 = 25, plancher 12 ; le joueur 2 n'a rien fait : 12 quand même.
     assert rewards[3] == rewards[4] == 0
     assert rewards[2] == 12 and rewards[1] == 12 + 76
+
+
+# ---------- Partage par la force « seul » (décision de l'auteur, 05/12/2026) ----------
+def test_gold_suit_la_force_seul_et_les_degats():
+    contribs = [_make_contribution(1, damage_dealt=900), _make_contribution(2, damage_dealt=100, damage_tanked=400)]
+    # Joueur 1 bat le monstre seul (1,2), joueur 2 non (0,2).
+    rewards = RewardDistributionService().distribute_gold(100, contribs, solo_strength={1: 1.2, 2: 0.2})
+    # Poids : 0,8 × 6/7 + 0,2 × 0,9 = 0,866 ; 0,8 × 1/7 + 0,2 × 0,1 = 0,134 ; plancher 25.
+    assert rewards == {1: 25 + 43, 2: 25 + 6}
+
+
+def test_gold_bonus_du_soigneur():
+    contribs = [_make_contribution(1, damage_dealt=500), _make_contribution(2, hp_healed=300)]
+    shares = RewardDistributionService().compute_contribution_shares(
+        contribs, solo_strength={1: 1.0, 2: 1.0}, healers=[2])
+    # Même force seul : DPS 0,8 × 0,5 + 0,2 × 1 = 0,6 ; soigneur 0,5 × 1,6 = 0,8.
+    assert round(shares[1], 3) == round(0.6 / 1.4, 3) and round(shares[2], 3) == round(0.8 / 1.4, 3)
+
+
+def test_sans_force_seul_l_ancienne_repartition():
+    contribs = [_make_contribution(1, damage_dealt=100, damage_tanked=200), _make_contribution(2, damage_dealt=100)]
+    assert RewardDistributionService().distribute_gold(100, contribs) == {1: 62, 2: 37}

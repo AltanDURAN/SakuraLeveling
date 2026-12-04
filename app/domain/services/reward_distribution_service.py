@@ -14,6 +14,17 @@ FULL_WEIGHT_SHARE = 0.10
 #: donnent 1 à chacun. Un mort touche toujours 0.
 GOLD_FLOOR_SHARE = 0.50
 GOLD_FLOOR_MIN = 1
+#: Partage par la FORCE « SEUL » (05/12/2026, décisions de l'auteur, cf.
+#: `solo_strength`) : poids = force seul (normalisée), mêlée à
+#: `DAMAGE_BLEND` de la part des dégâts réellement infligés pour les
+#: non-soigneurs (seul, un DPS meurt vite ; en groupe il est protégé et tue),
+#: et ×`HEALER_GOLD_BONUS` pour les soigneurs (ils farment mal seuls et
+#: dépendent des groupes — choix d'équité de l'auteur). Mesuré sur des groupes
+#: de référence (1,00 = part égale) : DPS 1,06, tank 0,97, soigneur 0,85,
+#: polyvalent 1,15 ; la répartition par statistiques donnait au soigneur 1,19
+#: et au DPS 0,90 (Ruinflex 41 % contre Altan alors qu'il méritait ~85 %).
+DAMAGE_BLEND = 0.20
+HEALER_GOLD_BONUS = 1.6
 
 
 def contribution_scores(rows: list, key=lambda row: row.player_id) -> dict:
@@ -54,13 +65,35 @@ class RewardDistributionService:
     def compute_contribution_shares(
         self,
         contributions: list[PlayerContribution],
+        solo_strength: dict | None = None,
+        healers=(),
     ) -> dict[int, float]:
-        """Renvoie pour chaque survivant sa part de contribution (0..1) au combat."""
+        """Renvoie pour chaque survivant sa part de contribution (0..1) au combat.
+        Avec `solo_strength` (combat de zone à plusieurs) : la force « seul »,
+        sinon les statistiques du combat (`contribution_scores`)."""
 
         survivors = [c for c in contributions if c.survived]
         result: dict[int, float] = {c.player_id: 0.0 for c in contributions}
 
         if not survivors:
+            return result
+
+        if solo_strength:
+            healer_ids = set(healers)
+            total_solo = sum(max(0.0, solo_strength.get(c.player_id, 0.0)) for c in survivors)
+            total_dmg = sum(c.damage_dealt for c in survivors)
+            weights = {}
+            for c in survivors:
+                solo = (max(0.0, solo_strength.get(c.player_id, 0.0)) / total_solo if total_solo > 0
+                        else 1.0 / len(survivors))
+                if c.player_id in healer_ids:
+                    weights[c.player_id] = solo * HEALER_GOLD_BONUS
+                else:
+                    dmg = c.damage_dealt / total_dmg if total_dmg > 0 else 0.0
+                    weights[c.player_id] = (1 - DAMAGE_BLEND) * solo + DAMAGE_BLEND * dmg
+            total = sum(weights.values())
+            for c in survivors:
+                result[c.player_id] = weights[c.player_id] / total if total > 0 else 1.0 / len(survivors)
             return result
 
         scores = contribution_scores(survivors)
@@ -81,6 +114,8 @@ class RewardDistributionService:
         self,
         mob_gold_reward: int,
         contributions: list[PlayerContribution],
+        solo_strength: dict | None = None,
+        healers=(),
     ) -> dict[int, int]:
         """Or = pool FIXE (or_base), réparti entre survivants par contribution.
 
@@ -94,7 +129,7 @@ class RewardDistributionService:
         if not survivors or mob_gold_reward <= 0:
             return result
 
-        shares = self.compute_contribution_shares(contributions)
+        shares = self.compute_contribution_shares(contributions, solo_strength, healers)
         # Plancher (GOLD_FLOOR_SHARE de la part égale, au moins GOLD_FLOOR_MIN),
         # puis le reste du pool selon la contribution. Si les planchers
         # dépassent le pool (3 pièces, 4 joueurs), ils sont payés quand même.
