@@ -140,6 +140,14 @@ class RewardDistributionService:
 
         return result
 
+    @staticmethod
+    def paid_shares(gold_per_player: dict[int, int]) -> dict[int, float]:
+        """Part RÉELLE de l'or partagé (planchers compris), celle qu'affiche le
+        récapitulatif (06/12/2026 : il montrait la contribution brute — « 2 % »
+        pour un joueur payé au plancher). Vide si personne n'a touché d'or."""
+        paid = sum(gold_per_player.values())
+        return {pid: g / paid for pid, g in gold_per_player.items()} if paid > 0 else {}
+
     def distribute_xp(
         self,
         mob_xp_reward: int,

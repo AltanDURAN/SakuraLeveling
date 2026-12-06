@@ -192,6 +192,13 @@ class EncounterRewardsMixin:
             mob_gold_reward=gold_reward,
             contributions=result.contributions, solo_strength=strength, healers=healers,
         )
+        # Part AFFICHÉE (« 🏅 X % de la victoire ») = la vraie part de l'or
+        # partagé, planchers compris (06/12/2026) : avant, l'écran montrait la
+        # contribution brute — un joueur protégé par le plancher lisait « 2 % »
+        # en touchant la moitié de la part égale.
+        result._raw_shares = contribution_shares    # contribution brute, pour le journal
+        contribution_shares = (reward_distribution_service.paid_shares(gold_per_player)
+                               or contribution_shares)
         # XP : même montant plein pour tous, morts inclus (pas de variance).
         xp_per_player = reward_distribution_service.distribute_xp(
             mob_xp_reward=xp_reward,
@@ -537,7 +544,8 @@ class EncounterRewardsMixin:
                     "enc": key}
             if c is not None:
                 data.update(dmg=c.damage_dealt, tank=c.damage_tanked, heal=c.hp_healed,
-                            share=round(r.contribution_share or 0, 3))
+                            share=round(r.contribution_share or 0, 3),
+                            contrib=round((getattr(result, "_raw_shares", None) or {}).get(r.player_id, 0.0), 3))
                 solo = (getattr(result, "solo_strength", None) or {}).get(r.player_id)
                 if solo is not None:   # partage par la force « seul » (05/12/2026), pour le bilan
                     data["solo"] = round(solo, 3)

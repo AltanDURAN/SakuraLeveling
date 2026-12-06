@@ -358,3 +358,14 @@ def test_gold_bonus_du_soigneur():
 def test_sans_force_seul_l_ancienne_repartition():
     contribs = [_make_contribution(1, damage_dealt=100, damage_tanked=200), _make_contribution(2, damage_dealt=100)]
     assert RewardDistributionService().distribute_gold(100, contribs) == {1: 62, 2: 37}
+
+
+def test_la_part_affichee_est_la_part_reelle_de_l_or():
+    # 06/12/2026 : un joueur payé au plancher lisait « 2 % de la victoire ».
+    service = RewardDistributionService()
+    contribs = [_make_contribution(1, damage_dealt=1000), _make_contribution(2, damage_dealt=1)]
+    gold = service.distribute_gold(100, contribs, solo_strength={1: 1.3, 2: 0.01})
+    raw = service.compute_contribution_shares(contribs, solo_strength={1: 1.3, 2: 0.01})
+    shown = service.paid_shares(gold)
+    assert raw[2] < 0.01 and gold[2] == 25 and shown[2] == 25 / sum(gold.values())   # ~25 %, pas < 1 %
+    assert service.paid_shares({1: 0, 2: 0}) == {}
