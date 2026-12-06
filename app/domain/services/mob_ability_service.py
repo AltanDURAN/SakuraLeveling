@@ -130,7 +130,10 @@ def seasoned(mob_code: str | None) -> dict:
     if not tier:
         return {}
     pct = SEASONED_PCT * tier
-    return {"armor_pierce": pct, "recoil_resist": pct, "elemental_resist": pct}
+    # Résistance aux critiques (07/12/2026, décision de l'auteur) : la chance de
+    # critique des joueurs contre lui baisse de 5 / 10 / 15 % (de SA valeur :
+    # 100 % → 95 % en zone E, 20 % → 19 %).
+    return {"armor_pierce": pct, "recoil_resist": pct, "elemental_resist": pct, "crit_resist": pct}
 
 
 def is_group_elite(mob_code: str | None) -> bool:
@@ -154,7 +157,7 @@ def get_mob_ability_summary(mob_code: str | None) -> str | None:
     if edge:
         pct = edge["armor_pierce"]
         line = (f"Aguerri : ses coups ignorent {pct} % de l'armure, il résiste à {pct} % du "
-                f"contrecoup et des dégâts élémentaires.")
+                f"contrecoup, des dégâts élémentaires et des chances de critique.")
         summary = f"{summary} {line}" if summary else line
     if is_group_elite(mob_code):
         return f"{ELITE_LABEL} {summary}" if summary else ELITE_LABEL

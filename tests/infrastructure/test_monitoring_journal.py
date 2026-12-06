@@ -194,3 +194,15 @@ def test_les_vieux_clics_deviennent_un_total_par_joueur_et_par_jour(session):
     assert [e.ref for e in rows if e.ref != SUMMARY_REF] == ["tour"]
     assert len(_events(session, "combat")) == 1
     assert compact_interactions(session) == 0                                  # rien à refaire
+
+
+def test_les_fuites_notent_le_monstre(session):
+    """07/12/2026 : un compteur par monstre, pour savoir lesquels sont évités."""
+    from datetime import UTC, datetime
+
+    now = datetime.now(UTC).replace(tzinfo=None, minute=10, second=0, microsecond=0)
+    for ref in ("golem_de_mousse", "golem_de_mousse", "serpent_des_racines", "loup_sacre+loup_sacre"):
+        count(session, "flee", zone=111, at=now, ref=ref)
+    session.commit()
+    rows = {e.ref: e.qty for e in _events(session, "flee")}
+    assert rows == {"golem_de_mousse": 2, "serpent_des_racines": 1, "loup_sacre+loup_sacre": 1}

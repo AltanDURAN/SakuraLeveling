@@ -801,7 +801,9 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, commands.Cog):
             self._reschedule(channel_id, fled=True)
             # Un compteur par heure et par zone, pas une ligne par fuite : ces
             # lignes faisaient 98 % du journal de surveillance.
-            await asyncio.to_thread(count_now, get_db_session, kinds.FLEE, zone=channel_id)
+            # Par monstre depuis le 07/12/2026 (« + » entre les monstres d'une meute).
+            fled = "+".join(s.code for s in (getattr(encounter, "mobs", None) or [encounter.mob_state]))
+            await asyncio.to_thread(count_now, get_db_session, kinds.FLEE, zone=channel_id, ref=fled)
             return
 
         result = self.encounter_service.resolve_active_encounter(encounter)

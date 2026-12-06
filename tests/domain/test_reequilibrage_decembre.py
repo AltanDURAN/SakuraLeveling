@@ -89,7 +89,7 @@ def test_le_rang_b_est_ferme():
 def test_aguerris_par_palier_de_zone():
     assert seasoned("slime") == {} and seasoned("gobelin_superieur") == {}
     assert seasoned("squelette")["armor_pierce"] == 5
-    assert seasoned("cerbere") == {"armor_pierce": 10, "recoil_resist": 10, "elemental_resist": 10}
+    assert seasoned("cerbere") == {"armor_pierce": 10, "recoil_resist": 10, "elemental_resist": 10, "crit_resist": 10}
     assert seasoned("aigle_tempete")["elemental_resist"] == 15
     assert "Aguerri : ses coups ignorent 15 %" in get_mob_ability_summary("loup_sacre")
 
@@ -127,3 +127,15 @@ def test_force_seul_deterministe_et_sans_effet_sur_le_hasard():
     assert before == after                     # le générateur est rendu intact
     assert a == solo_strengths(party, enemies)  # tirages fixes
     assert a[1] > 1.0 > a[2] >= 0.0             # le fort gagne seul, le faible non
+
+
+
+def test_aguerri_resiste_aux_critiques():
+    # 07/12/2026 : 100 % de critique contre un monstre aguerri de zone C (15 %) → 85 %.
+    hits = crits = 0
+    for seed in range(400):
+        res = fight([member(crit_chance=100)], mob(), max_turns=1, seed=seed,
+                    mob_abilities={"seasoned": {"crit_resist": 15}})
+        hits += 1
+        crits += "(CRIT)" in logs(res)
+    assert 0.80 < crits / hits < 0.90

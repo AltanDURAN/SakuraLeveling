@@ -37,8 +37,7 @@ def test_le_soigneur_paie_chaque_soin_et_ne_fait_rien_quand_la_reserve_est_vide(
 
     broke = _fight([soigneur(cost - 1)], mob(attack=1, speed=1), {1: healer}, max_turns=3)
     assert "heal_spell" not in _contrib(broke).mana_uses
-    assert _contrib(broke).damage_dealt == 0         # il ne frappe jamais
-    assert _contrib(broke).final_mana == cost - 1     # rien n'a été prélevé
+    assert _contrib(broke).final_mana == cost - 1     # rien n'a été prélevé (soin gratuit à moitié)
 
 
 def test_le_mana_remonte_a_chaque_tour_sans_depasser_le_max():

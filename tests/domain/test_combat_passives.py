@@ -193,14 +193,16 @@ def test_le_surplus_d_un_soin_sur_soi_frappe_l_ennemi():
     assert _contrib(result, 1).damage_dealt == 35     # 25 % du surplus de 140
 
 
-def test_sans_mana_le_healer_ne_fait_rien():
+def test_sans_mana_le_healer_soigne_gratuitement_moitie_moins():
+    # 07/12/2026 (décision de l'auteur) : réserve vide → soin gratuit ×0,5.
     mob = build_mob(current_hp=10**6, max_hp=10**6, attack=0, defense=0, speed=1)
-    p = _member(1, _stats(atk=100, speed=100))
+    p = _member(1, _stats(atk=100, speed=100), hp=100)
     p["current_mana"] = 0
     result = PartyCombatService().fight_party_vs_mob(
         [p], mob, max_turns=1, passives_by_player={1: CombatPassives(healer=True)})
-    assert _contrib(result, 1).damage_dealt == 0
-    assert "n'a plus de mana" in result.turn_logs[-1].player_actions[0]
+    action = result.turn_logs[-1].player_actions[0]
+    assert "+35 PV" in action and "sans mana" in action          # (50 + 20) × 0,5
+    assert _contrib(result, 1).mana_spent == 0
 
 
 def test_soigneur_egoiste_se_soigne_d_abord():
@@ -363,15 +365,15 @@ def test_tactique_empathique_soigne_le_plus_bas_en_pourcentage():
     assert _contrib(result, 3).final_hp == 340 and _contrib(result, 2).final_hp == 500
 
 
-def test_chaque_soin_sur_soi_vaut_dix_pour_cent_de_moins():
-    # Soigneur ×2 : 140, puis 126, puis 113 sur lui-même (×0,9, 04/12/2026).
+def test_le_soin_sur_soi_reste_constant():
+    # Soigneur ×2 : 140 à chaque fois sur lui-même (07/12/2026 ; ×0,9 avant).
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
     p = _member(1, _stats(speed=100), hp=100)
     result = PartyCombatService().fight_party_vs_mob(
         [p], mob, max_turns=3, mana_costs={},
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
     heals = [int(a.split("+")[1].split()[0]) for t in result.turn_logs for a in t.player_actions if "se soigne" in a]
-    assert heals == [140, 126, 113]
+    assert heals == [140, 140, 140]
 
 
 def test_chaque_soin_sur_un_allie_vaut_quarante_pour_cent_de_moins():

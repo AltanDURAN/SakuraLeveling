@@ -21,6 +21,7 @@ from app.domain.services.combat_passives import (
     CombatPassives,
     normalize_tactic,
     pick_tactic,
+    FREE_HEAL_FACTOR,
     HEAL_DECAY_ALLY,
     HEAL_DECAY_SELF,
 )
@@ -156,9 +157,10 @@ class PartyMixin:
         le surplus devient un bouclier, au plus ses PV max sur tout le combat."""
         name = healer["name"]
         target = self._heal_target(healer)
-        if not self._spend(healer, "heal_spell"):
-            return f"💧 {name} n'a plus de mana : il se recueille ({healer['mana']}/{healer['mana_max']})."
+        free = not self._spend(healer, "heal_spell")   # réserve vide : soin gratuit, moitié moins fort
         amount = heal_amount(healer["max_hp"], healer["mana_max"], self.P(healer).heal_power_multiplier)
+        if free:
+            amount *= FREE_HEAL_FACTOR
         # Dégressif : chaque soin sur la même personne vaut moins (×0,9 sur
         # soi, ×0,6 sur un allié).
         given = healer.setdefault("heals_on", {})
@@ -170,7 +172,7 @@ class PartyMixin:
         crit = random.random() < st.crit_chance / 100
         if crit:
             amount *= st.crit_damage / 100
-        tag = " (CRIT)" if crit else ""
+        tag = (" (CRIT)" if crit else "") + (" 💧 sans mana, moitié moins fort" if free else "")
         mana = f" (💧 {healer['mana']}/{healer['mana_max']})" + self._dry_note(healer)
         if target is healer:
             self._last_heal = 0

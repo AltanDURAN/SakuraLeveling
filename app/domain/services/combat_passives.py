@@ -39,8 +39,12 @@ HEAL_MANA_PCT = 20            # % du mana max du healer par soin (25 avant)
 #: 60 %, 36 %…). D'abord ×0,5 partout : le healer seul ne gagnait plus rien.
 #: Le retour de 50 % reçu en soignant un allié n'est pas concerné. Un soin
 #: peut être CRITIQUE (chances et dégâts critiques du healer).
-HEAL_DECAY_SELF = 0.9
+HEAL_DECAY_SELF = 1.0   # 07/12/2026 (décision de l'auteur) : constant sur soi (0,9 avant)
 HEAL_DECAY_ALLY = 0.6
+#: Réserve VIDE (07/12/2026, décision de l'auteur) : le healer lance quand même
+#: un soin GRATUIT, moitié moins efficace, sur la cible de sa tactique (avant :
+#: il ne faisait rien).
+FREE_HEAL_FACTOR = 0.5
 SELF_OVERFLOW_DAMAGE_PCT = 25  # part du surplus d'un soin sur soi qui frappe l'ennemi (défense comprise) —
                                # 25 % (décision de l'auteur) : à 50 %, il battait le DPS à son propre défi
 SHIELD_GAIN_CAP_PCT = 100     # bouclier gagné sur un combat, en % des PV max du healer

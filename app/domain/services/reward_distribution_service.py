@@ -23,7 +23,7 @@ GOLD_FLOOR_MIN = 1
 #: de référence (1,00 = part égale) : DPS 1,06, tank 0,97, soigneur 0,85,
 #: polyvalent 1,15 ; la répartition par statistiques donnait au soigneur 1,19
 #: et au DPS 0,90 (Ruinflex 41 % contre Altan alors qu'il méritait ~85 %).
-DAMAGE_BLEND = 0.20
+DAMAGE_BLEND = 0.10   # 0,20 le 05/12 ; 0,10 le 07/12 (décision de l'auteur : pénalisait les joueurs faibles en groupe)
 HEALER_GOLD_BONUS = 1.6
 
 

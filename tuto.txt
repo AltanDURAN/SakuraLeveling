@@ -323,14 +323,14 @@ LA PROGRESSION
 
     LE HEALER (Clerc, Soigneur) 💚
         Il n'attaque JAMAIS : à chacun de ses tours, il soigne la cible de
-        sa tactique (/tactique), pour 20 de mana. Sans mana, il ne fait
-        rien : son mana max et sa régénération de mana sont sa force.
+        sa tactique (/tactique), pour 20 de mana. Sans mana, il lance un
+        soin GRATUIT, moitié moins fort : son mana max et sa régénération de
+        mana restent sa force.
         Soin = 5 % de ses PV max + 20 % de son mana max (×2 Soigneur) —
         l'attaque ne compte pas. Un soin peut être CRITIQUE (tes chances et
-        tes dégâts critiques). Chaque soin sur une MÊME personne vaut moins
-        que le précédent pendant le combat : sur toi ×0,9 (100 %, 90 %,
-        81 %…), sur un allié ×0,6 (100 %, 60 %, 36 %…) — varier les cibles
-        compte.
+        tes dégâts critiques). Sur toi, ton soin reste le même tout le
+        combat ; sur un même allié, chaque soin vaut moins que le précédent
+        (×0,6 : 100 %, 60 %, 36 %…) — varier les cibles compte.
         • Il se soigne lui-même : le SURPLUS (au-delà de ses PV max) frappe
           le monstre (25 % du surplus, défense du monstre comprise). Un
           healer peut donc battre un monstre seul.
@@ -528,7 +528,8 @@ COMBATS DE GROUPE (automatiques)
 RÉCOMPENSES D'UN COMBAT DE GROUPE
     • Or : une somme FIXE par monstre, partagée entre les survivants selon
       ce que chacun VAUT contre ce monstre : le bot rejoue le combat avec
-      chaque joueur seul (et compte un peu les dégâts réellement infligés).
+      chaque joueur seul (et compte un peu, 10 %, les dégâts réellement
+      infligés).
       Le hasard du combat ne change donc pas ta part. Les soigneurs, qui
       dépendent des groupes, touchent ×1,6. Chaque survivant touche au moins
       la moitié de la part égale, et au moins 1 pièce. En groupe on tue plus
@@ -577,8 +578,9 @@ MONSTRES AGUERRIS 🎖️
     Les monstres des zones E, D et C sont aguerris, de plus en plus fort de
     zone en zone (×1 en E, ×2 en D, ×3 en C) : +5 % de critique, +1 %
     d'esquive et +5 de dégâts critiques, et leurs coups ignorent 5 % de ton
-    armure ; ils résistent à 5 % du contrecoup et de tes dégâts
-    élémentaires. Le bestiaire l'indique.
+    armure ; ils résistent à 5 % du contrecoup, de tes dégâts élémentaires
+    et de tes chances de critique (100 % deviennent 95 %). Le bestiaire
+    l'indique.
 
 MEUTES 🐺
     De temps en temps (environ 1 apparition sur 7), ce n'est pas un monstre

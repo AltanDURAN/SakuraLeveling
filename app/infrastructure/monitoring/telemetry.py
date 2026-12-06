@@ -90,34 +90,38 @@ def record_now(session_factory: Callable, kind: str, **fields) -> None:
         _logger.warning("Journal de surveillance : %s non enregistré", kind, exc_info=True)
 
 
-def count(session: Session, kind: str, *, zone=None, amount: int = 1, at: datetime | None = None) -> None:
+def count(session: Session, kind: str, *, zone=None, amount: int = 1, at: datetime | None = None,
+          ref: str | None = None) -> None:
     """Compteur par HEURE et par zone : UNE ligne (kind, zone, heure) dont `qty`
     monte, au lieu d'une ligne par occurrence. Pour ce qui arrive des milliers
     de fois et dont seul le nombre sert — les monstres repartis sans combattant
     faisaient 98 % du journal (19 585 lignes sur 19 990 en onze jours, mesuré
-    le 12/11/2026). Ne valide pas la transaction ; lève en cas d'échec."""
+    le 12/11/2026). `ref` (07/12/2026) : un compteur par valeur — les fuites
+    comptent par monstre. Ne valide pas la transaction ; lève en cas d'échec."""
     if at is not None and at.tzinfo is not None:
         at = at.astimezone(UTC).replace(tzinfo=None)
     hour = (at or utcnow()).replace(minute=0, second=0, microsecond=0)
     zone = str(zone)[:32] if zone else None
     same_zone = GameEventModel.zone.is_(None) if zone is None else GameEventModel.zone == zone
+    ref = str(ref)[:80] if ref else None
+    same_ref = GameEventModel.ref.is_(None) if ref is None else GameEventModel.ref == ref
     done = session.execute(
         update(GameEventModel)
-        .where(GameEventModel.kind == kind, GameEventModel.at == hour, same_zone)
+        .where(GameEventModel.kind == kind, GameEventModel.at == hour, same_zone, same_ref)
         .values(qty=GameEventModel.qty + int(amount))
         .execution_options(synchronize_session=False)
     ).rowcount
     if not done:
-        session.add(_event(kind, zone=zone, qty=int(amount), at=hour))
+        session.add(_event(kind, zone=zone, ref=ref, qty=int(amount), at=hour))
 
 
-def count_now(session_factory: Callable, kind: str, *, zone=None, amount: int = 1) -> None:
+def count_now(session_factory: Callable, kind: str, *, zone=None, amount: int = 1, ref: str | None = None) -> None:
     """`count` dans sa propre transaction (jamais d'exception)."""
     try:
         with session_factory() as session:
             if not _ready(session):
                 return
-            count(session, kind, zone=zone, amount=amount)
+            count(session, kind, zone=zone, amount=amount, ref=ref)
             session.commit()
     except Exception:  # noqa: BLE001
         _logger.warning("Journal de surveillance : compteur %s non enregistré", kind, exc_info=True)

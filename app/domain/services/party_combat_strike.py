@@ -59,7 +59,8 @@ class StrikeMixin:
         if mine.has("lunar_rage") and player["hp"] < player["max_hp"] * 0.5:
             raw_attack = round(raw_attack * 1.15)   # Rage lunaire
         crit = False
-        if random.random() < (stats.crit_chance / 100):
+        crit_resist = (E["ab"].get("seasoned") or {}).get("crit_resist", 0)   # aguerri
+        if random.random() < (stats.crit_chance / 100) * (1 - crit_resist / 100):
             raw_attack = int(raw_attack * (stats.crit_damage / 100))
             crit = True
         # Frappe d'ouverture : 1re attaque forcément critique ; si elle

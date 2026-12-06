@@ -142,14 +142,15 @@ def test_aura_du_soigneur_une_seule_par_equipe():
 
 # ------------------------------------------------------------------ soin --
 def test_le_soigneur_n_attaque_jamais():
-    # 04/12/2026 : plus de seuil de 50 % ni d'attaque — sans mana (réserve 0 ici),
-    # le healer ne fait rien, même si personne n'est blessé.
+    # 04/12/2026 : plus de seuil de 50 % ni d'attaque. Sans mana (réserve 0 ici),
+    # soin gratuit à moitié (07/12/2026) : Égoïste, il se soigne à PV pleins et
+    # seul le surplus frappe (25 % de 50) — jamais son attaque de 100.
     mob = build_mob(current_hp=10**9, max_hp=10**9, attack=0, defense=0, speed=1)
     party = [_member(1, _stats(atk=100, speed=100)), _member(2, _stats(atk=1, speed=1), hp=600)]
     result = PartyCombatService().fight_party_vs_mob(
         party, mob, max_turns=1,
         passives_by_player={1: CombatPassives(healer=True, heal_power_multiplier=2)})
-    assert _contrib(result, 1).damage_dealt == 0
+    assert _contrib(result, 1).damage_dealt == 12
     assert _contrib(result, 2).final_hp == 600
 
 
