@@ -58,6 +58,11 @@ MODIFIER_DESIGN: dict[str, dict[str, float]] = {
     "ancient_dragon": {"heal_share": 0.20, "immunity_share": 0.50, "adds_share": 0.60},
 }
 
+#: Boss réglés À LA MAIN par l'auteur : le script ne les recalcule jamais
+#: (07/12/2026 : Titan à 100 000 PV, 100 ATK, 20 DEF, gardes 2 000 PV — à
+#: 5 000 PV, les 5 joueurs actifs, niveaux 18 à 52, le tuaient en un assaut).
+HAND_TUNED = {"slime_titan"}
+
 CALIBRATION_TEAM = "DTSD"     # DPS, Tank, Support, DPS (cf. reference_roles)
 #: Gardes (27/10/2026) : chacun « coûte » cette part des dégâts d'un assaut
 #: sans gardes ; son attaque est une part de celle du boss.
@@ -218,6 +223,9 @@ def main() -> None:
     for b in bosses:
         level = TARGET_LEVEL.get(b["code"])
         if level is None:
+            continue
+        if b["code"] in HAND_TUNED:
+            print(f"{b['name']:<26}réglé à la main — inchangé")
             continue
         c = compute(level, b)
         if c["measured"] <= 0:

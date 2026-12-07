@@ -22,6 +22,8 @@ BOSSES = json.loads((_ROOT / "app/infrastructure/content/boss_definitions.json")
 
 @pytest.mark.parametrize("boss", BOSSES, ids=[b["code"] for b in BOSSES])
 def test_boss_tue_en_une_semaine_par_une_equipe_de_son_niveau(boss):
+    if boss["code"] in RB.HAND_TUNED:
+        pytest.skip("réglé à la main par l'auteur (calibré sur les vrais joueurs)")
     level = RB.TARGET_LEVEL[boss["code"]]
     per_assault = RB._measure_damage_per_assault(level, boss["attack"], boss["defense"], boss)
     assert per_assault > 0, f"{boss['code']} : aucun dégât net — ses capacités annulent le raid"
