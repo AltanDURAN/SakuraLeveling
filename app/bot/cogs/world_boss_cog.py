@@ -118,15 +118,19 @@ class WorldBossCog(commands.Cog):
         self.bot = bot
         # Jour (Paris) du dernier assaut quotidien lancé par la boucle.
         self._last_fight_day = None
+        # Annonces du raid déjà faites : (jour de Paris, annonce).
+        self._announced: set = set()
         # Enregistre la view persistante : Discord pourra reconnecter les
         # clics (custom_id stables) même si le bot a redémarré.
         self.bot.add_view(WorldBossView(self))
         self.auto_spawn_loop.start()
         self.daily_fight_loop.start()
+        self.raid_announce_loop.start()
 
     def cog_unload(self) -> None:
         self.auto_spawn_loop.cancel()
         self.daily_fight_loop.cancel()
+        self.raid_announce_loop.cancel()
 
     async def _resolve_active_boss_id(self) -> int | None:
         """Id du boss actuellement actif, ou None. (Le même helper existe sur
@@ -143,10 +147,15 @@ class WorldBossCog(commands.Cog):
         Sans inscrit, on ne fait rien. Vérifié chaque minute : un changement
         d'heure dans l'admin vaut dès le jour même ; un assaut manqué de peu
         (bot redémarré) est rattrapé."""
+        await self._run_daily_fight()
+
+    async def _run_daily_fight(self) -> None:
+        """L'assaut du jour, une seule fois : lancé par le décompte pile à
+        l'heure, ou par la boucle de la minute (filet, rattrapage)."""
         now = datetime.now(_PARIS)
         if not pacing_service.fight_due(get_pacing().raid, now, self._last_fight_day):
             return
-        self._last_fight_day = now.date()
+        self._last_fight_day = now.date()   # posé AVANT tout await : pas de doublon
         try:
             boss_id = await self._resolve_active_boss_id()
             if boss_id is None:
@@ -169,6 +178,92 @@ class WorldBossCog(commands.Cog):
     @daily_fight_loop.before_loop
     async def _before_daily_fight(self) -> None:
         await self.bot.wait_until_ready()
+
+    # ------------------------------------------------------------------
+    # Annonces du raid (07/12/2026, décision de l'auteur) : fermeture des
+    # inscriptions, teaser 5 min avant, décompte 30 s avant (il lance
+    # l'assaut à 0), réouverture à minuit — rôle Sakura Leveling mentionné.
+    # ------------------------------------------------------------------
+
+    @tasks.loop(seconds=5)
+    async def raid_announce_loop(self) -> None:
+        now = datetime.now(_PARIS)
+        key = pacing_service.raid_announcement_due(get_pacing().raid, now, self._announced)
+        if key is None:
+            return
+        self._announced.add((now.date(), key))
+        try:
+            await self._announce(key)
+        except Exception:
+            logging.getLogger(__name__).exception("annonce du raid « %s » échouée", key)
+
+    @raid_announce_loop.before_loop
+    async def _before_raid_announce(self) -> None:
+        await self.bot.wait_until_ready()
+
+    def _raid_snapshot(self):
+        """(boss actif, noms des inscrits) ou (None, [])."""
+        with get_db_session() as session:
+            repo = WorldBossRepository(session)
+            boss = repo.get_active()
+            if boss is None or not boss.is_alive:
+                return None, []
+            players = PlayerRepository(session)
+            names = []
+            for part in repo.list_joined_participants(boss.id):
+                profile = players.get_profile_by_player_id(part.player_id)
+                if profile is not None:
+                    names.append(profile.player.display_name)
+            return boss, names
+
+    async def _announce(self, key: str) -> None:
+        from app.bot.embeds import raid_announcements as ra
+        from app.infrastructure.config.settings import settings
+
+        boss, names = self._raid_snapshot()
+        channel = _get_boss_channel(self.bot)
+        if boss is None or channel is None:
+            return
+        raid = get_pacing().raid
+        role_id = settings.default_member_role_id
+        role = f"<@&{role_id}>" if role_id else ""
+        ping = discord.AllowedMentions(everyone=False, users=False,
+                                       roles=[discord.Object(role_id)] if role_id else False)
+        fight = pacing_service.fight_label(raid)
+        if key == "reopen":
+            await channel.send(ra.reopen_text(role, boss.name, boss.current_hp, boss.max_hp,
+                                              pacing_service.close_label(raid), fight), allowed_mentions=ping)
+        elif key == "close":
+            await channel.send(ra.close_text(role, boss.name, fight, names), allowed_mentions=ping)
+        elif names and key == "teaser":
+            await channel.send(ra.teaser_text(role, boss.name, fight, names, boss.current_hp),
+                               allowed_mentions=ping)
+        elif names and key == "countdown":
+            asyncio.create_task(self._countdown(channel, role, ping))
+
+    async def _countdown(self, channel, role: str, ping) -> None:
+        """Décompte de 30 s (un message modifié), puis l'assaut, pile à l'heure."""
+        from app.bot.embeds import raid_announcements as ra
+
+        raid = get_pacing().raid
+        now = datetime.now(_PARIS)
+        start = datetime.combine(now.date(), pacing_service.fight_time(raid), tzinfo=_PARIS)
+        message = None
+        try:
+            message = await channel.send(ra.countdown_text(role, 30), allowed_mentions=ping)
+        except discord.HTTPException:
+            logging.getLogger(__name__).warning("décompte du raid non posté", exc_info=True)
+        quiet = discord.AllowedMentions.none()
+        for left in ra.COUNTDOWN_STEPS:
+            wait = (start - timedelta(seconds=left) - datetime.now(_PARIS)).total_seconds()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            if message is not None:
+                try:
+                    await message.edit(content=ra.countdown_text(role, left), allowed_mentions=quiet)
+                except discord.HTTPException:
+                    pass
+        await self._run_daily_fight()
 
     @tasks.loop(hours=1)
     async def auto_spawn_loop(self) -> None:

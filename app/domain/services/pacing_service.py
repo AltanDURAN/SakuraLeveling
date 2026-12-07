@@ -178,6 +178,35 @@ def fight_due(raid: RaidPacing, now: datetime, last_fight_day) -> bool:
     return start <= local < start + FIGHT_CATCH_UP
 
 
+#: Annonces du raid (07/12/2026, décision de l'auteur), avant l'assaut :
+#: fermeture des inscriptions, teaser 5 min avant, décompte 30 s avant ;
+#: et à minuit, réouverture des inscriptions.
+TEASER_BEFORE = timedelta(minutes=5)
+COUNTDOWN_BEFORE = timedelta(seconds=30)
+#: Une annonce manquée de plus de 2 min (bot redémarré) n'est plus faite.
+ANNOUNCE_GRACE = timedelta(minutes=2)
+
+
+def raid_announcement_times(raid: RaidPacing, day) -> dict[str, datetime]:
+    """Heure (Paris) de chaque annonce du raid pour ce jour."""
+    fight = datetime.combine(day, fight_time(raid), tzinfo=PARIS)
+    out = {"reopen": datetime.combine(day, time(0, 0), tzinfo=PARIS),
+           "teaser": fight - TEASER_BEFORE, "countdown": fight - COUNTDOWN_BEFORE}
+    if raid.registration_close_minutes > 0:
+        out["close"] = fight - timedelta(minutes=raid.registration_close_minutes)
+    return out
+
+
+def raid_announcement_due(raid: RaidPacing, now: datetime, done: set) -> str | None:
+    """L'annonce à faire maintenant (une seule fois par jour : `done` garde
+    les couples (jour, annonce) déjà faits), ou None."""
+    local = now.astimezone(PARIS)
+    for key, at in sorted(raid_announcement_times(raid, local.date()).items(), key=lambda kv: kv[1]):
+        if (local.date(), key) not in done and at <= local < at + ANNOUNCE_GRACE:
+            return key
+    return None
+
+
 def raid_ends_today(raid: RaidPacing, now: datetime) -> bool:
     """Dernier jour du raid : la veille du jour d'arrivée du boss suivant."""
     return now.astimezone(PARIS).weekday() == (raid.spawn_weekday - 1) % 7
