@@ -721,7 +721,7 @@ class WorldBossCog(commands.Cog):
 
     async def _play_assault(self, channel, boss, boss_def, result, milestone: str | None) -> None:
         """L'assaut en vidéo dans un message dédié (cf. `boss_fight_video`),
-        remplacé par son récapitulatif une fois la vidéo finie. Sans vidéo
+        gardé, puis son récapitulatif dans un message dessous. Sans vidéo
         (rendu impossible), le récapitulatif s'affiche tout de suite."""
         text = result.message + (f"\n\n{milestone}" if milestone else "")
         if not result.success or result.battle is None or boss is None:
@@ -756,10 +756,15 @@ class WorldBossCog(commands.Cog):
                 embed.set_image(url=f"attachment://{anim.path.name}")
                 await message.edit(embed=embed, attachments=[discord.File(anim.path, filename=anim.path.name)])
                 await asyncio.sleep(anim.duration_s + 1.0)
-            await message.edit(embed=discord.Embed(
+            # 07/12/2026 (décision de l'auteur) : la vidéo RESTE, pour ceux qui
+            # n'ont pas vu l'assaut en direct ; la fiche récap vient dessous.
+            recap = discord.Embed(
                 title=f"⚔️ Assaut contre {boss.name} — terminé", description=text,
-                color=discord.Color.gold() if result.boss_defeated else discord.Color.dark_red()),
-                attachments=[])
+                color=discord.Color.gold() if result.boss_defeated else discord.Color.dark_red())
+            if anim is not None:
+                await channel.send(embed=recap)
+            else:
+                await message.edit(embed=recap, attachments=[])
         except discord.HTTPException:
             logging.getLogger(__name__).warning("message de l'assaut non mis à jour", exc_info=True)
             await channel.send(text)
