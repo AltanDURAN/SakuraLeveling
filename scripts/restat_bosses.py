@@ -59,7 +59,7 @@ MODIFIER_DESIGN: dict[str, dict[str, float]] = {
 }
 
 #: Boss réglés À LA MAIN par l'auteur : le script ne les recalcule jamais
-#: (07/12/2026 : Titan à 100 000 PV, 100 ATK, 20 DEF, gardes 2 000 PV — à
+#: (07/12/2026 : Titan à 200 000 PV, 100 ATK, 20 DEF, gardes 6 000 PV — à
 #: 5 000 PV, les 5 joueurs actifs, niveaux 18 à 52, le tuaient en un assaut).
 HAND_TUNED = {"slime_titan"}
 

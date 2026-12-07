@@ -48,3 +48,27 @@ def reopen_text(role: str, boss: str, hp: int, max_hp: int, close: str, fight: s
 
 #: Secondes restantes montrées par le décompte (le message est modifié).
 COUNTDOWN_STEPS = (20, 10, 5, 4, 3, 2, 1, 0)
+
+
+def assault_recap_lines(contributions) -> tuple[list[str], list[str]]:
+    """Fiche récap d'un assaut (07/12/2026, demande de l'auteur : on ne doit
+    pas croire que seuls les dégâts comptent) : par joueur ⚔️ dégâts,
+    🛡️ encaissé, 💚 soins et sa part (le calcul multi-métriques du raid), puis
+    les distinctions « Rempart » et « Soutien » de la soirée."""
+    from app.domain.services.reward_distribution_service import contribution_scores
+
+    rows = list(contributions)
+    scores = contribution_scores(rows)
+    total = sum(scores.values()) or 1.0
+    rows.sort(key=lambda c: scores[c.player_id], reverse=True)
+    lines = [f"**{c.name}** — ⚔️ {format_int(c.damage_dealt)} · 🛡️ {format_int(c.damage_tanked)} · "
+             f"💚 {format_int(c.hp_healed)} · **{round(100 * scores[c.player_id] / total)} %**"
+             for c in rows]
+    honors = []
+    tank = max(rows, key=lambda c: c.damage_tanked, default=None)
+    if tank is not None and tank.damage_tanked > 0:
+        honors.append(f"🛡️ Rempart de la soirée : **{tank.name}** ({format_int(tank.damage_tanked)} encaissés)")
+    healer = max(rows, key=lambda c: c.hp_healed, default=None)
+    if healer is not None and healer.hp_healed > 0:
+        honors.append(f"💚 Soutien de la soirée : **{healer.name}** ({format_int(healer.hp_healed)} PV soignés)")
+    return lines, honors

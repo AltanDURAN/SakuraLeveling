@@ -856,6 +856,19 @@ class WorldBossCog(commands.Cog):
             recap = discord.Embed(
                 title=f"⚔️ Assaut contre {boss.name} — terminé", description=text,
                 color=discord.Color.gold() if result.boss_defeated else discord.Color.dark_red())
+            # Chacun avec ses dégâts, son encaissé, ses soins et sa part :
+            # tanks et soutiens comptent autant qu'on le voit (07/12/2026).
+            try:
+                from app.bot.embeds.limits import add_lines
+                from app.bot.embeds.raid_announcements import assault_recap_lines
+
+                lines, honors = assault_recap_lines(result.battle.contributions)
+                if lines:
+                    add_lines(recap, "👥 L'équipe — ⚔️ dégâts · 🛡️ encaissé · 💚 soins · part", lines)
+                if honors:
+                    recap.add_field(name="🏅 Distinctions", value="\n".join(honors), inline=False)
+            except Exception:
+                logging.getLogger(__name__).warning("fiche récap détaillée impossible", exc_info=True)
             if anim is not None:
                 await channel.send(embed=recap)
             else:

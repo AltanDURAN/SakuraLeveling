@@ -41,3 +41,13 @@ def test_textes():
     assert "PARTI" in ra.countdown_text(role, 0)
     assert "20h50" in ra.reopen_text(role, "Titan", 5, 10, "20h50", "21h")
     assert all(t.startswith(role) for t in (ra.close_text(role, "T", "21h", []), ra.countdown_text(role, 5)))
+
+
+def test_fiche_recap_montre_tank_et_soutien():
+    from types import SimpleNamespace as N
+    rows = [N(player_id=1, name="Ruinflex", damage_dealt=15719, damage_tanked=2010, hp_healed=0),
+            N(player_id=2, name="TAYUD", damage_dealt=4646, damage_tanked=3456, hp_healed=0),
+            N(player_id=3, name="Marylïs", damage_dealt=186, damage_tanked=2125, hp_healed=383)]
+    lines, honors = ra.assault_recap_lines(rows)
+    assert lines[0].startswith("**Ruinflex**") and "🛡️ 3 456" in lines[1] and "💚 383" in lines[2]
+    assert "TAYUD" in honors[0] and "Marylïs" in honors[1]
