@@ -94,6 +94,10 @@ class _FakeBossCog:
         self.calls.append(("stop",))
         return True, "boss arrêté"
 
+    async def admin_launch_fight(self):
+        self.calls.append(("fight",))
+        return True, "assaut lancé"
+
 
 class _FakeEventCog:
     def __init__(self, ok=True):
@@ -156,6 +160,8 @@ def test_dispatch_boss_actions():
     # L'élément choisi sur le site (sinon tiré au hasard par le bot).
     _run(bridge, "spawn_boss", {"boss_code": "slime_titan", "element": "feu"})
     assert boss.calls[-1] == ("spawn", "slime_titan", "feu")
+    # Assaut manqué : lancé tout de suite depuis la file (07/12/2026).
+    assert _run(bridge, "boss_fight")[0] is True and boss.calls[-1] == ("fight",)
 
 
 def test_dispatch_spawn_event_ok_and_failure():

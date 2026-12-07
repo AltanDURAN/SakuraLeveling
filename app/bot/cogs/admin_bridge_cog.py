@@ -85,6 +85,15 @@ class AdminBridgeCog(commands.Cog):
                 return cog.force_end_encounter()
             return cog.request_early_resolve()
 
+        if action == "boss_fight":
+            # Assaut manqué (07/12/2026 : boss arrêté puis remis à 21 h, la
+            # boucle de l'assaut était déjà passée) : les inscrits combattent
+            # tout de suite. Le temps de recharge du jour reste la garde.
+            cog = self.bot.get_cog("WorldBossCog")
+            if cog is None:
+                return False, "WorldBossCog non chargé."
+            return await cog.admin_launch_fight()
+
         if action in ("spawn_boss", "stop_boss"):
             cog = self.bot.get_cog("WorldBossCog")
             if cog is None:

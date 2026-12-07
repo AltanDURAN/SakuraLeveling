@@ -495,6 +495,19 @@ class WorldBossCog(commands.Cog):
 
     # ---------- API publique pour le pont admin web ----------
 
+    async def admin_launch_fight(self) -> tuple[bool, str]:
+        """Assaut lancé depuis l'admin (file `admin_commands`, action
+        `boss_fight`) : les inscrits du boss actif combattent tout de suite."""
+        boss_id = await self._resolve_active_boss_id()
+        if boss_id is None:
+            return False, "Aucun world boss actif."
+        with get_db_session() as session:
+            joined = WorldBossRepository(session).count_joined(boss_id)
+        if joined == 0:
+            return False, "Aucun inscrit : pas d'assaut."
+        await self.launch_party_fight(boss_id)
+        return True, f"Assaut lancé ({joined} inscrit(s))."
+
     async def admin_spawn_boss(self, boss_code: str, element: str | None = None) -> tuple[bool, str]:
         """Spawn d'un boss demandé depuis l'admin WEB (via AdminBridgeCog).
         Même chemin que `/boss spawn`, sans interaction Discord ; sans

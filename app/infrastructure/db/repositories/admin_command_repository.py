@@ -17,6 +17,7 @@ KNOWN_ACTIONS = (
     "resolve_encounter",  # {} — force la résolution du combat en cours
     "spawn_boss",        # {boss_code}
     "stop_boss",         # {}
+    "boss_fight",        # {} — lance tout de suite l'assaut des inscrits (assaut manqué)
     "spawn_event",       # {event_type}
     "reset_journey_roles",  # {} — reset de saison : rangs et Aventurier retirés à tous, retour au règlement
 )
