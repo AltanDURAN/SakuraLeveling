@@ -813,11 +813,6 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, commands.Cog):
             return
 
         self.encounter_service.persist_final_players_hp(result, encounter)
-        # Partage de l'or : force « seul » des survivants, hors de la boucle (05/12/2026).
-        try:
-            await asyncio.to_thread(self.encounter_service.attach_solo_strength, result)
-        except Exception:  # noqa: BLE001 — à défaut, l'ancienne répartition s'applique
-            _logger.exception("force « seul » non calculée")
         battle_summary = self.encounter_service.apply_rewards(encounter, result)
         encounter.resolved = True
         encounter.summary = battle_summary

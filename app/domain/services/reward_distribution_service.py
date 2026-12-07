@@ -14,17 +14,64 @@ FULL_WEIGHT_SHARE = 0.10
 #: donnent 1 à chacun. Un mort touche toujours 0.
 GOLD_FLOOR_SHARE = 0.50
 GOLD_FLOOR_MIN = 1
-#: Partage par la FORCE « SEUL » (05/12/2026, décisions de l'auteur, cf.
-#: `solo_strength`) : poids = force seul (normalisée), mêlée à
-#: `DAMAGE_BLEND` de la part des dégâts réellement infligés pour les
-#: non-soigneurs (seul, un DPS meurt vite ; en groupe il est protégé et tue),
-#: et ×`HEALER_GOLD_BONUS` pour les soigneurs (ils farment mal seuls et
-#: dépendent des groupes — choix d'équité de l'auteur). Mesuré sur des groupes
-#: de référence (1,00 = part égale) : DPS 1,06, tank 0,97, soigneur 0,85,
-#: polyvalent 1,15 ; la répartition par statistiques donnait au soigneur 1,19
-#: et au DPS 0,90 (Ruinflex 41 % contre Altan alors qu'il méritait ~85 %).
-DAMAGE_BLEND = 0.10   # 0,20 le 05/12 ; 0,10 le 07/12 (décision de l'auteur : pénalisait les joueurs faibles en groupe)
+#: Partage de l'or d'un combat de zone (07/12/2026, décisions de l'auteur) :
+#: 100 % RÉEL — dégâts infligés + PV rendus aux alliés (sans le surplus) +
+#: coups pris (force du coup AVANT Défense, esquives comprises : attirer les
+#: coups est le rôle du tank, un bon tank perd peu de PV). Les soigneurs ×1,6
+#: (un point de soin n'existe que si quelqu'un est blessé). Remplace la force
+#: « seul » (05/12 → 07/12/2026).
 HEALER_GOLD_BONUS = 1.6
+
+#: Ordre des rangs (gagnés à l'épreuve, et rangs des zones).
+RANK_ORDER = ("F", "E", "D", "C", "B", "A", "S", "SS", "SSS")
+#: Limitation des joueurs trop forts pour la zone (07/12/2026, décision de
+#: l'auteur) : à 2 rangs au-dessus de la zone, la MOITIÉ de l'or qui dépasse
+#: le plancher part aux participants de rang plus bas ; à 3 rangs ou plus,
+#: TOUT ce qui dépasse le plancher. Sans personne de rang plus bas : rien.
+LIMIT_FROM_GAP = 2
+FULL_LIMIT_GAP = 3
+
+
+def rank_index(rank: str | None) -> int:
+    return RANK_ORDER.index(rank) if rank in RANK_ORDER else 0
+
+
+def _split_int(amount: int, weights: dict) -> dict:
+    """Répartit `amount` pièces selon `weights`, au plus grand reste (total exact)."""
+    total = sum(weights.values())
+    if amount <= 0 or total <= 0:
+        return {k: 0 for k in weights}
+    exact = {k: amount * w / total for k, w in weights.items()}
+    out = {k: int(v) for k, v in exact.items()}
+    for k in sorted(exact, key=lambda k: exact[k] - out[k], reverse=True)[:amount - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
+def apply_rank_limits(gold: dict, floor: int, ranks: dict, zone_rank: str | None) -> dict:
+    """Limitation par rang, EN CASCADE du plus haut rang au plus bas : chacun
+    est limité sur tout ce qu'il a à son tour (dons reçus compris), et ce qu'il
+    cède va aux rangs strictement plus bas, au prorata de l'écart de rang
+    (le plus faible reçoit le plus). Renvoie {joueur: ajustement} (− limité,
+    + aidé) ; `gold` n'est pas modifié."""
+    out = dict(gold)
+    if zone_rank not in RANK_ORDER or len(out) < 2:
+        return {pid: 0 for pid in gold}
+    zone = rank_index(zone_rank)
+    for pid in sorted(out, key=lambda p: -rank_index(ranks.get(p))):
+        mine = rank_index(ranks.get(pid))
+        gap = mine - zone
+        if gap < LIMIT_FROM_GAP:
+            continue
+        lower = {q: mine - rank_index(ranks.get(q)) for q in out if rank_index(ranks.get(q)) < mine}
+        surplus = max(0, out[pid] - floor)
+        give = surplus if gap >= FULL_LIMIT_GAP else surplus // 2
+        if not lower or give <= 0:
+            continue
+        out[pid] -= give
+        for q, part in _split_int(give, lower).items():
+            out[q] += part
+    return {pid: out[pid] - gold[pid] for pid in gold}
 
 
 def contribution_scores(rows: list, key=lambda row: row.player_id) -> dict:
@@ -48,9 +95,9 @@ class RewardDistributionService:
     """Calcule la répartition des récompenses d'un combat de groupe.
 
     Or : pool FIXE (= or_base du mob, PAS multiplié par le nombre de joueurs),
-        réparti entre les SURVIVANTS au prorata d'un score de contribution
-        multi-métriques (dégâts infligés, dégâts tankés, PV soignés, chaque
-        catégorie pesant selon `contribution_scores`). Pool fixe
+        réparti entre les SURVIVANTS : plancher, puis le reste selon la part
+        RÉELLE (`compute_contribution_shares`), puis la limitation par rang
+        (`apply_rank_limits`, appliquée par l'appelant). Pool fixe
         ⇒ l'or/heure d'un groupe ≈ l'or/heure d'un solo (on tue plus vite mais
         chacun touche une part plus petite). C'est le régulateur de l'économie :
         les power-levelés en co-op montent vite en XP mais manquent d'or ⇒
@@ -65,56 +112,31 @@ class RewardDistributionService:
     def compute_contribution_shares(
         self,
         contributions: list[PlayerContribution],
-        solo_strength: dict | None = None,
         healers=(),
     ) -> dict[int, float]:
-        """Renvoie pour chaque survivant sa part de contribution (0..1) au combat.
-        Avec `solo_strength` (combat de zone à plusieurs) : la force « seul »,
-        sinon les statistiques du combat (`contribution_scores`)."""
-
+        """Part RÉELLE de chaque survivant (0..1) : dégâts + soins + coups pris
+        (esquives comprises), ×`HEALER_GOLD_BONUS` pour les soigneurs. Personne
+        n'a rien fait (combat d'un tour sans coup) : parts égales."""
         survivors = [c for c in contributions if c.survived]
         result: dict[int, float] = {c.player_id: 0.0 for c in contributions}
-
         if not survivors:
             return result
-
-        if solo_strength:
-            healer_ids = set(healers)
-            total_solo = sum(max(0.0, solo_strength.get(c.player_id, 0.0)) for c in survivors)
-            total_dmg = sum(c.damage_dealt for c in survivors)
-            weights = {}
-            for c in survivors:
-                solo = (max(0.0, solo_strength.get(c.player_id, 0.0)) / total_solo if total_solo > 0
-                        else 1.0 / len(survivors))
-                if c.player_id in healer_ids:
-                    weights[c.player_id] = solo * HEALER_GOLD_BONUS
-                else:
-                    dmg = c.damage_dealt / total_dmg if total_dmg > 0 else 0.0
-                    weights[c.player_id] = (1 - DAMAGE_BLEND) * solo + DAMAGE_BLEND * dmg
-            total = sum(weights.values())
-            for c in survivors:
-                result[c.player_id] = weights[c.player_id] / total if total > 0 else 1.0 / len(survivors)
-            return result
-
-        scores = contribution_scores(survivors)
-        total_score = sum(scores.values())
-
-        if total_score <= 0:
-            equal = 1.0 / len(survivors)
-            for survivor in survivors:
-                result[survivor.player_id] = equal
-            return result
-
-        for survivor in survivors:
-            result[survivor.player_id] = scores[survivor.player_id] / total_score
-
+        healer_ids = set(healers)
+        weights = {c.player_id: (c.damage_dealt + c.hp_healed + c.damage_tanked + c.damage_dodged)
+                   * (HEALER_GOLD_BONUS if c.player_id in healer_ids else 1.0) for c in survivors}
+        total = sum(weights.values())
+        for c in survivors:
+            result[c.player_id] = weights[c.player_id] / total if total > 0 else 1.0 / len(survivors)
         return result
+
+    @staticmethod
+    def gold_floor(mob_gold_reward: int, participants: int) -> int:
+        return max(GOLD_FLOOR_MIN, int(mob_gold_reward * GOLD_FLOOR_SHARE / max(1, participants)))
 
     def distribute_gold(
         self,
         mob_gold_reward: int,
         contributions: list[PlayerContribution],
-        solo_strength: dict | None = None,
         healers=(),
     ) -> dict[int, int]:
         """Or = pool FIXE (or_base), réparti entre survivants par contribution.
@@ -129,14 +151,15 @@ class RewardDistributionService:
         if not survivors or mob_gold_reward <= 0:
             return result
 
-        shares = self.compute_contribution_shares(contributions, solo_strength, healers)
+        shares = self.compute_contribution_shares(contributions, healers)
         # Plancher (GOLD_FLOOR_SHARE de la part égale, au moins GOLD_FLOOR_MIN),
         # puis le reste du pool selon la contribution. Si les planchers
         # dépassent le pool (3 pièces, 4 joueurs), ils sont payés quand même.
-        floor = max(GOLD_FLOOR_MIN, int(mob_gold_reward * GOLD_FLOOR_SHARE / len(contributions)))
+        floor = self.gold_floor(mob_gold_reward, len(contributions))
         rest = max(0, mob_gold_reward - floor * len(survivors))
+        split = _split_int(rest, {c.player_id: shares[c.player_id] for c in survivors})
         for survivor in survivors:
-            result[survivor.player_id] = floor + int(rest * shares[survivor.player_id])
+            result[survivor.player_id] = floor + split[survivor.player_id]
 
         return result
 

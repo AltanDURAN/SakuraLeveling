@@ -183,22 +183,24 @@ class EncounterRewardsMixin:
                 mob_count=size,
             )
 
-        strength = getattr(result, "solo_strength", None) or None
         healers = getattr(result, "healers", None) or ()
         contribution_shares = reward_distribution_service.compute_contribution_shares(
-            contributions=result.contributions, solo_strength=strength, healers=healers,
+            contributions=result.contributions, healers=healers,
         )
         gold_per_player = reward_distribution_service.distribute_gold(
             mob_gold_reward=gold_reward,
-            contributions=result.contributions, solo_strength=strength, healers=healers,
+            contributions=result.contributions, healers=healers,
         )
         # Part AFFICHÉE (« 🏅 X % de la victoire ») = la vraie part de l'or
-        # partagé, planchers compris (06/12/2026) : avant, l'écran montrait la
-        # contribution brute — un joueur protégé par le plancher lisait « 2 % »
-        # en touchant la moitié de la part égale.
+        # partagé, planchers compris, AVANT la limitation par rang (l'or limité
+        # ou aidé est montré à côté du montant).
         result._raw_shares = contribution_shares    # contribution brute, pour le journal
         contribution_shares = (reward_distribution_service.paid_shares(gold_per_player)
                                or contribution_shares)
+        # Limitation par rang (07/12/2026) : un joueur trop fort pour la zone
+        # cède une part de son or aux rangs plus bas du combat.
+        gold_adjust = self._rank_adjustments(encounter, result, gold_reward, gold_per_player)
+        gold_per_player = {pid: g + gold_adjust.get(pid, 0) for pid, g in gold_per_player.items()}
         # XP : même montant plein pour tous, morts inclus (pas de variance).
         xp_per_player = reward_distribution_service.distribute_xp(
             mob_xp_reward=xp_reward,
@@ -278,10 +280,13 @@ class EncounterRewardsMixin:
                 level_before = self._level_of(player_repository, participant.player_id)
                 newcomer = newcomer_xp_multiplier(level_before)
 
-                base_xp = xp_per_player.get(participant.player_id, 0)
-                xp = round(
-                    base_xp * (1 + bonuses.xp_drop_percent) * (1 + xp_bonus_pct) * blessed_xp * newcomer
-                )
+                # XP : la part commune (offrande comprise), puis les bonus
+                # PERSONNELS (arbre, titres, cartes), puis le bonus débutant —
+                # montrés à part dans le récapitulatif.
+                base_xp = round(xp_per_player.get(participant.player_id, 0) * blessed_xp)
+                personal_xp = round(base_xp * (1 + bonuses.xp_drop_percent) * (1 + xp_bonus_pct))
+                xp = round(personal_xp * newcomer)
+                xp_split = {"xp_bonus": personal_xp - base_xp, "xp_newcomer": xp - personal_xp}
 
                 # L'XP est gagnée par TOUS les participants, morts inclus
                 # (le mob est vaincu) — appliquée via le palier de niveau.
@@ -308,15 +313,20 @@ class EncounterRewardsMixin:
                             items=[],
                             contribution=contribution,
                             contribution_share=0.0,
+                            **xp_split,
                             **growth,
                         )
                     )
                     continue
 
+                # Bonus d'or PERSONNEL (arbre, titres, cartes) sur la part
+                # FINALE, limitation comprise (07/12/2026, décision de l'auteur).
                 base_gold = gold_per_player.get(participant.player_id, 0)
                 gold = round(
                     base_gold * (1 + bonuses.gold_drop_percent) * (1 + gold_bonus_pct)
                 )
+                gold_split = {"gold_bonus": gold - base_gold,
+                              "gold_adjust": gold_adjust.get(participant.player_id, 0)}
                 if gold > 0:
                     player_repository.add_gold(participant.player_id, gold, source="combat")
                     career_repository.add(participant.player_id, gold_earned=gold)
@@ -508,6 +518,8 @@ class EncounterRewardsMixin:
                         fusable_gear=self._fusable(session, participant.player_id, gear_drop),
                         gear_passives=self._gear_passives(session, participant.player_id, gear_drop),
                         titles=[event.title.name for event in unlocked],
+                        **gold_split,
+                        **xp_split,
                         **growth,
                     )
                 )
@@ -528,6 +540,26 @@ class EncounterRewardsMixin:
         )
 
     @staticmethod
+    def _rank_adjustments(encounter, result, gold_reward: int, gold_per_player: dict) -> dict:
+        """{joueur: ajustement d'or} de la limitation par rang (cf.
+        `apply_rank_limits`) : rang GAGNÉ à l'épreuve contre rang de la zone."""
+        from app.domain.services.reward_distribution_service import apply_rank_limits
+        from app.infrastructure.encounters.farm_zone_loader import get_zone_by_channel
+
+        paid = {pid: g for pid, g in gold_per_player.items() if g > 0}
+        zone = get_zone_by_channel(getattr(encounter, "channel_id", 0) or 0) or {}
+        if len(paid) < 2 or not zone.get("rank"):
+            return {}
+        with get_db_session() as session:
+            repository = PlayerRepository(session)
+            ranks = {}
+            for pid in paid:
+                profile = repository.get_profile_by_player_id(pid)
+                ranks[pid] = (profile.player.earned_rank if profile is not None else None) or "F"
+        floor = RewardDistributionService.gold_floor(gold_reward, len(result.contributions))
+        return {pid: d for pid, d in apply_rank_limits(paid, floor, ranks, zone["rank"]).items() if d}
+
+    @staticmethod
     def _journal_combat(session, encounter, result, rewards: list[PlayerReward]) -> None:
         """Journal de surveillance : une ligne par participant (issue, durée,
         part du combat, or et XP touchés) — monstres les plus farmés, taux de
@@ -546,10 +578,12 @@ class EncounterRewardsMixin:
                 data.update(dmg=c.damage_dealt, tank=c.damage_tanked, heal=c.hp_healed,
                             share=round(r.contribution_share or 0, 3),
                             contrib=round((getattr(result, "_raw_shares", None) or {}).get(r.player_id, 0.0), 3))
-                solo = (getattr(result, "solo_strength", None) or {}).get(r.player_id)
-                if solo is not None:   # partage par la force « seul » (05/12/2026), pour le bilan
-                    data["solo"] = round(solo, 3)
-                    data["healer"] = r.player_id in (getattr(result, "healers", None) or ())
+                data["dodged"] = c.damage_dodged
+                data["healer"] = r.player_id in (getattr(result, "healers", None) or ())
+                if r.gold_adjust:   # limitation par rang (07/12/2026) : − limité, + aidé
+                    data["adj"] = r.gold_adjust
+                if r.gold_bonus:
+                    data["gbonus"] = r.gold_bonus
             if lunar is not None:
                 data["lune"] = getattr(lunar, "code", "")
             record_event(session, kinds.COMBAT, player_id=r.player_id, zone=channel, ref=mobs[0],

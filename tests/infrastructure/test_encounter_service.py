@@ -517,3 +517,33 @@ def test_personne_ne_rejoint_un_combat_deja_joue(session, patch_get_db_session):
     assert not ok and "déjà commencé" in message
     enc.participants[111] = _participant(pid, 111)
     assert not EncounterService().unregister_participant(enc, 111)[0]
+
+
+def test_un_rang_trop_fort_pour_la_zone_cede_son_or_aux_plus_bas(session, patch_get_db_session):
+    """07/12/2026 : rang C en zone F (3 rangs d'écart) ramené au plancher, le
+    reste au rang F ; le récapitulatif montre « limité » / « aidé »."""
+    from app.infrastructure.encounters.farm_zone_loader import list_zones
+
+    strong = _create_player(session, discord_id=111, name="Alice")
+    weak = _create_player(session, discord_id=222, name="Bob")
+    session.get(PlayerModel, strong).earned_rank = "C"
+    session.commit()
+    _seed_mob(session, gold=100, xp=50)
+    zone_f = next(z for z in list_zones() if z.get("rank") == "F")
+    enc = _build_encounter([_participant(strong, 111), _participant(weak, 222, name="Bob")])
+    enc.channel_id = zone_f["channel_id"]
+    result = PartyBattleResult(
+        victory=True, turns=3, mob_name="Test Mob", mob_image_name="", mob_remaining_hp=0,
+        surviving_players=["Alice", "Bob"], defeated_players=[], xp_gained=50, gold_gained=100,
+        summary="", turn_logs=[],
+        contributions=[
+            PlayerContribution(player_id=strong, user_id=111, name="Alice", damage_dealt=90,
+                               survived=True, final_hp=80, max_hp=100),
+            PlayerContribution(player_id=weak, user_id=222, name="Bob", damage_dealt=10,
+                               survived=True, final_hp=80, max_hp=100),
+        ],
+    )
+    rewards = {r.player_id: r for r in EncounterService().apply_rewards(enc, result).rewards}
+    # Plancher 25 ; reste 50 à 90/10 : Alice 70, Bob 30 ; Alice cède 45.
+    assert (rewards[strong].gold, rewards[strong].gold_adjust) == (25, -45)
+    assert (rewards[weak].gold, rewards[weak].gold_adjust) == (75, 45)

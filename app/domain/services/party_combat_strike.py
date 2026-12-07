@@ -306,6 +306,11 @@ class StrikeMixin:
             dodge += 5   # Vol nocturne
         if first_effect == "shadow" or (can_dodge and dodge > 0 and random.random() < (dodge / 100)):
             contributions[target["player_id"]].dodges += 1
+            # Un coup esquivé compte comme un coup pris pour l'or (07/12/2026).
+            dodged = mob.attack if attack_override is None else attack_override
+            dodged = int(max(1, int(dodged * getattr(self, "_mob_atk_mult", 1.0))) * extra_multiplier)
+            row = contributions[target["player_id"]]
+            row.damage_dodged = getattr(row, "damage_dodged", 0) + dodged
             if gear.has("shadow_step"):
                 target["shadow"] = True
                 target["shadow_guard"] = True

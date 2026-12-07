@@ -29,6 +29,13 @@ class PlayerReward:
     items: list[tuple[str, int]] = field(default_factory=list)
     contribution: PlayerContribution | None = None
     contribution_share: float = 0.0  # 0..1, part de contribution au combat
+    #: Détail de l'or (07/12/2026) : limitation par rang (− limité, + aidé) et
+    #: bonus personnel (arbre, titres, cartes), tous deux compris dans `gold`.
+    gold_adjust: int = 0
+    gold_bonus: int = 0
+    #: Détail de l'XP : bonus personnel et bonus débutant, compris dans `xp`.
+    xp_bonus: int = 0
+    xp_newcomer: int = 0
     essence_gains: list[EssenceGain] = field(default_factory=list)
     # Pièce d'équipement lâchée par le monstre : (nom, rareté). Au plus une.
     gear: list[tuple[str, str]] = field(default_factory=list)

@@ -527,13 +527,22 @@ COMBATS DE GROUPE (automatiques)
 
 RÉCOMPENSES D'UN COMBAT DE GROUPE
     • Or : une somme FIXE par monstre, partagée entre les survivants selon
-      ce que chacun VAUT contre ce monstre : le bot rejoue le combat avec
-      chaque joueur seul (et compte un peu, 10 %, les dégâts réellement
-      infligés).
-      Le hasard du combat ne change donc pas ta part. Les soigneurs, qui
-      dépendent des groupes, touchent ×1,6. Chaque survivant touche au moins
-      la moitié de la part égale, et au moins 1 pièce. En groupe on tue plus
-      vite mais chacun touche une part plus petite. Mort en combat : pas d'or.
+      ce que chacun a VRAIMENT fait : dégâts infligés + PV rendus aux alliés
+      + coups pris (la force du coup avant ta défense, et une esquive compte
+      comme un coup pris). Les soigneurs touchent ×1,6. Chaque survivant
+      touche au moins la moitié de la part égale, et au moins 1 pièce. En
+      groupe on tue plus vite mais chacun touche une part plus petite.
+      Mort en combat : pas d'or.
+    • Trop fort pour la zone : à 2 rangs au-dessus de la zone (ton rang
+      gagné à l'épreuve), la moitié de ce que tu touches au-delà du minimum
+      va aux joueurs de rang plus bas du combat ; à 3 rangs ou plus, tout
+      ce qui dépasse le minimum. Les plus bas rangs en reçoivent le plus ;
+      ceux de ton rang, rien ; sans rang plus bas, rien n'est retiré.
+      Le récapitulatif l'écrit à côté de l'or : « −12 limité » ou
+      « +8 aidé ».
+    • Bonus personnels (arbre, titres, cartes) : calculés sur ta part
+      finale, écrits à part : « +6 bonus » à côté de l'or, « +20 bonus » et
+      « +150 bonus débutant » à côté de l'XP.
     • XP : le montant plein pour TOUS, morts compris. Jusqu'au niveau 10,
       l'XP des combats de zone est DOUBLÉE.
     • Butin : un tirage par survivant, plus le butin commun de la famille.

@@ -10,6 +10,10 @@ class PlayerContribution:
     damage_tanked: int = 0
     hp_healed: int = 0
     dodges: int = 0
+    #: Force des coups ESQUIVÉS (ATK du monstre, hors critique) : comptée comme
+    #: encaissée dans le partage de l'or (07/12/2026, décision de l'auteur),
+    #: pas dans « Dégâts encaissés » ni la tactique Pragmatique.
+    damage_dodged: int = 0
     survived: bool = True
     final_hp: int = 0
     max_hp: int = 0

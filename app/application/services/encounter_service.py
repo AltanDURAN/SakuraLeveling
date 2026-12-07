@@ -370,30 +370,10 @@ class EncounterService(EncounterRewardsMixin):
             passives_by_player=passives_by_player,
             tactics_by_player=tactics_by_player,
         )
-        # Partage de l'or (05/12/2026) : la force « seul » de chaque survivant
-        # contre ces mêmes ennemis, calculée ensuite HORS de la boucle du bot
-        # (`attach_solo_strength`, jusqu'à ~1 s pour 30 joueurs face à un mur).
-        result._solo_inputs = (party, enemies, passives_by_player, tactics_by_player, title_bonuses_by_player)
+        # Partage de l'or : les soigneurs touchent ×1,6 (reward_distribution_service).
+        result.healers = [pid for pid, passives in (passives_by_player or {}).items()
+                          if passives is not None and passives.healer]
         return result
-
-    @staticmethod
-    def attach_solo_strength(result) -> None:
-        """Force « seul » des survivants d'un combat de zone gagné à plusieurs
-        (cf. `solo_strength`, `reward_distribution_service`). À lancer dans un
-        thread, avant `apply_rewards`."""
-        inputs = getattr(result, "_solo_inputs", None)
-        if inputs is None or not result.victory:
-            return
-        party, enemies, passives, tactics, titles = inputs
-        if len(party) < 2:
-            return
-        from app.domain.services.solo_strength import solo_strengths
-
-        survivors = {c.player_id for c in result.contributions if c.survived}
-        result.solo_strength = solo_strengths(
-            party, enemies, passives_by_player=passives, tactics_by_player=tactics,
-            title_bonuses_by_player=titles, player_ids=survivors)
-        result.healers = [pid for pid in survivors if passives.get(pid) is not None and passives[pid].healer]
 
     def persist_final_players_hp(self, result, encounter=None) -> None:
         """PV ET mana de fin de combat : ils remontent ensuite hors combat.

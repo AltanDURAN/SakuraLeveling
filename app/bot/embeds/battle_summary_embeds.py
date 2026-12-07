@@ -62,8 +62,36 @@ def _growth_lines(reward) -> list[str]:
     return lines
 
 
+def _details(parts: list[str]) -> str:
+    return f"  ({' · '.join(parts)})" if parts else ""
+
+
+def _signed(value: int) -> str:
+    return f"+{_format_int(value)}" if value > 0 else f"−{_format_int(-value)}"
+
+
+def _gold_line(reward) -> str:
+    """« 🪙 51 or  (+3 aidé · +6 bonus) » : le montant reçu, puis d'où il
+    vient — limitation par rang, bonus personnel (07/12/2026)."""
+    parts = []
+    adjust = getattr(reward, "gold_adjust", 0)
+    if adjust:
+        parts.append(f"{_signed(adjust)} {'aidé' if adjust > 0 else 'limité'}")
+    if getattr(reward, "gold_bonus", 0):
+        parts.append(f"{_signed(reward.gold_bonus)} bonus")
+    return f"{GOLD_EMOJI} **{_format_int(reward.gold)}** or" + _details(parts)
+
+
 def _xp_line(reward) -> str:
-    return f"⭐ **{_format_int(reward.xp)}** XP" + (" 🌱 ×2 pour tes débuts" if reward.newcomer_bonus else "")
+    """« ⭐ 300 XP  (+20 bonus · +150 bonus débutant) »."""
+    parts = []
+    if getattr(reward, "xp_bonus", 0):
+        parts.append(f"{_signed(reward.xp_bonus)} bonus")
+    if getattr(reward, "xp_newcomer", 0):
+        parts.append(f"{_signed(reward.xp_newcomer)} bonus débutant")
+    elif reward.newcomer_bonus:
+        parts.append("×2 bonus débutant")
+    return f"⭐ **{_format_int(reward.xp)}** XP" + _details(parts)
 
 
 def _essence_lines(reward) -> list[str]:
@@ -148,7 +176,7 @@ def build_rewards_page_embed(summary: BattleSummary) -> discord.Embed:
 
         lines: list[str] = []
         if summary.is_victory and contribution and contribution.survived:
-            lines.append(f"{GOLD_EMOJI} **{_format_int(reward.gold)}** or")
+            lines.append(_gold_line(reward))
             lines.append(_xp_line(reward))
             if reward.items:
                 items_text = " • ".join(
@@ -195,8 +223,10 @@ def build_rewards_page_embed(summary: BattleSummary) -> discord.Embed:
         embed.set_footer(
             text=(
                 f"Combat en {actions_label(summary.turns)} • "
-                "Or partagé selon la contribution (dégâts, coups encaissés, soins) • "
-                "XP égale pour tous"
+                "Or partagé selon la part réelle (dégâts, coups pris, soins) • "
+                + ("limité : trop fort pour la zone, une part va aux rangs plus bas • "
+                   if any(getattr(r, "gold_adjust", 0) for r in summary.rewards) else "")
+                + "XP égale pour tous"
             )
         )
     return embed

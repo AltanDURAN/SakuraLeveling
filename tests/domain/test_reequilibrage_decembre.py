@@ -110,26 +110,6 @@ def test_aguerri_ignore_l_armure_et_resiste():
     assert hit.contributions[0].damage_dealt == 90
 
 
-# ------------------------------------------------- force « seul » (05/12) --
-def test_force_seul_deterministe_et_sans_effet_sur_le_hasard():
-    import random
-
-    from app.domain.services.party_combat_rules import EnemySetup
-    from app.domain.services.solo_strength import solo_strengths
-
-    party = [member(1, attack=200, speed=20, max_hp=5000), member(2, attack=5, speed=1, max_hp=100)]
-    enemies = [EnemySetup(mob=mob(max_hp=2000, current_hp=2000, attack=60, speed=10))]
-    random.seed(42)
-    before = random.random()
-    random.seed(42)
-    a = solo_strengths(party, enemies)
-    after = random.random()
-    assert before == after                     # le générateur est rendu intact
-    assert a == solo_strengths(party, enemies)  # tirages fixes
-    assert a[1] > 1.0 > a[2] >= 0.0             # le fort gagne seul, le faible non
-
-
-
 def test_aguerri_resiste_aux_critiques():
     # 07/12/2026 : 100 % de critique contre un monstre aguerri de zone C (15 %) → 85 %.
     hits = crits = 0
