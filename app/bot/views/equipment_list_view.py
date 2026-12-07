@@ -59,7 +59,19 @@ def _filter_for_category(items: list, category: str) -> list:
     return [i for i in items if i.item_definition.category == category]
 
 
-def _build_card(gear, equipped_def_ids: set[int], accent) -> CardSpec:
+def group_copies(items: list) -> list[tuple[object, int]]:
+    """Les copies IDENTIQUES (même pièce, rareté, forge, portée ou non) en une
+    seule ligne avec leur nombre (07/12/2026, demande de l'auteur : trois
+    lignes « Surin dentelé » commun l'une sous l'autre). L'ordre est gardé."""
+    groups: dict[tuple, list] = {}
+    for g in items:
+        key = (g.item_definition.id, getattr(g, "rarity", "common"),
+               getattr(g, "forge_level", 0) or 0, bool(getattr(g, "equipped", False)))
+        groups.setdefault(key, []).append(g)
+    return [(copies[0], len(copies)) for copies in groups.values()]
+
+
+def _build_card(gear, equipped_def_ids: set[int], accent, count: int = 1) -> CardSpec:
     """Une carte par COPIE : couleur de rareté, stats de la copie, passif."""
     from app.domain.services.gear_passives import get_passive
     from app.domain.services.gear_service import (
@@ -80,7 +92,7 @@ def _build_card(gear, equipped_def_ids: set[int], accent) -> CardSpec:
         lines[0] += (f"  ·  ✨ {passive.name}" if passive_active(rarity)
                      else f"  ·  🔒 {passive.name} (dès l'épique)")
     return CardSpec(
-        name=d.name + (f" +{forge}" if forge else ""),
+        name=d.name + (f" +{forge}" if forge else "") + (f"  ×{count}" if count > 1 else ""),
         icon_emoji=CATEGORY_ICONS.get(d.category, "📦"),
         icon_path=item_asset_path(d.code),
         accent=(*RARITY_COLORS.get(rarity, (150, 150, 160)), 255),
@@ -123,14 +135,15 @@ def _render_page(
     GENERATED_LISTS_DIR.mkdir(parents=True, exist_ok=True)
     cat_items = _filter_for_category(items, category)
     total = len(cat_items)
-    total_pages = max(1, (total + _PAGE_SIZE - 1) // _PAGE_SIZE)
+    lines = group_copies(cat_items)
+    total_pages = max(1, (len(lines) + _PAGE_SIZE - 1) // _PAGE_SIZE)
     page_index = max(0, min(page_index, total_pages - 1))
 
-    chunk = cat_items[page_index * _PAGE_SIZE:(page_index + 1) * _PAGE_SIZE]
+    chunk = lines[page_index * _PAGE_SIZE:(page_index + 1) * _PAGE_SIZE]
     equipped_ids = _equipped_def_ids(equipped)
     accent = _CATEGORY_ACCENT.get(category)
 
-    cards = [_build_card(it, equipped_ids, accent) for it in chunk]
+    cards = [_build_card(it, equipped_ids, accent, count) for it, count in chunk]
     label, emoji = next(
         ((lbl, em) for cat, lbl, em in PAGES if cat == category),
         ("Objets", "📦"),
@@ -147,7 +160,7 @@ def _render_page(
         str(out), title=title, subtitle=subtitle,
         cards=cards, cols=1, rows=_PAGE_SIZE, seed=player_id,
     )
-    return path, total_pages, total, passive_lines(chunk)
+    return path, total_pages, total, passive_lines([it for it, _ in chunk])
 
 
 class _PrevCategoryButton(discord.ui.Button):

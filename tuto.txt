@@ -463,7 +463,8 @@ FORGE SACRÉE (+0 → +10)
 
 /equipement_liste [joueur]
     Toutes tes pièces, portées (✅) ou non, par catégorie : rareté, stats de
-    la copie, passif (✨ actif, 🔒 dès l'épique). Sous l'image, ce que fait
+    la copie, passif (✨ actif, 🔒 dès l'épique). Les copies identiques
+    tiennent sur une ligne, avec leur nombre (« ×3 »). Sous l'image, ce que fait
     chaque passif de la page. Une pièce en vente à la brocante n'y apparaît
     pas. Une pièce épique ou mieux tombée en combat montre aussi son passif
     dans le récapitulatif.
@@ -863,8 +864,10 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
 
 /forgeron
     BORAK, le forgeron, FUSIONNE toutes tes pièces : armes, boucliers,
-    pièces de tête et de corps, accessoires. Choisis une pièce dont tu as au
-    moins deux copies de même rareté : la fiche montre le coût (or +
+    pièces de tête et de corps, accessoires. Choisis d'abord le type
+    (armes, boucliers…), puis une pièce dont tu as au moins deux copies de
+    même rareté (par ordre alphabétique, puis de rareté — la couleur de la
+    pastille la donne) : la fiche montre le coût (or +
     matériaux de la famille du monstre), les stats avant / après, puis
     « Fusionner ». Immédiat.
 

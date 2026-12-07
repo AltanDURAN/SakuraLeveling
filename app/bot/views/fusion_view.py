@@ -36,6 +36,7 @@ class FusionView(ExpiringView):
         self._session_factory = session_factory
         self.artisans = artisan_service
         self.selected: tuple[str, str] | None = None   # (code, rareté)
+        self.category: str | None = None               # type choisi (arme, bouclier…)
         self._candidates: list = []
         self._preview = None
         self._orders_completed = 0
@@ -50,14 +51,23 @@ class FusionView(ExpiringView):
             keys = {(c.item_code, c.rarity) for c in self._candidates}
             if self.selected not in keys:
                 self.selected = None
+            cats = {c.category for c in self._candidates}
+            if self.category not in cats:
+                # Le type de la pièce choisie, sinon le premier où une fusion est prête.
+                chosen = next((c.category for c in self._candidates
+                               if (c.item_code, c.rarity) == self.selected), None)
+                ready = next((c.category for c in self._candidates if _fusable(c)), None)
+                self.category = chosen or ready or next(
+                    (k for k, _, _ in CATEGORIES if k in cats), None)
             self._preview = uc.preview(self.definition, self.player_id, *self.selected) if self.selected else None
 
     def build(self) -> None:
         self.clear_items()
         if self._candidates:
+            self.add_item(_CategorySelect(self))
             self.add_item(_PieceSelect(self))
         self.add_item(_FuseButton(self))
-        self.add_item(LeaveButton(self, row=1))
+        self.add_item(LeaveButton(self, row=2))
 
     # -------------------------------------------------------------- rendu --
     def _info_rows(self) -> list[tuple[str, str]]:
@@ -70,7 +80,7 @@ class FusionView(ExpiringView):
                 ("Tes pièces", ("aucune pour l'instant : chaque monstre peut lâcher la pièce qu'il porte"
                                 if not self._candidates else
                                 f"{len(self._candidates)} lot(s) · {fusable} fusionnable(s)")
-                               + (" · menu : les 25 premiers, prêts à fusionner d'abord" if len(self._candidates) > 25 else "")),
+                               ),
                 ("Limite", "le légendaire ne se fusionne plus, le mythique ne s'obtient qu'au combat"),
             ]
         rows = [
@@ -114,6 +124,24 @@ class FusionView(ExpiringView):
         await interaction.response.edit_message(embed=embed, attachments=[file], view=self)
 
 
+#: Les types, dans l'ordre du menu (celui de `/equipement_liste`).
+CATEGORIES: list[tuple[str, str, str]] = [
+    ("arme", "Armes", "⚔️"),
+    ("bouclier", "Boucliers", "🛡️"),
+    ("tete", "Tête", "⛑️"),
+    ("corps", "Corps", "👕"),
+    ("accessoire", "Accessoires", "💍"),
+]
+
+
+def piece_order(candidates: list) -> list:
+    """Les pièces d'un type : par ordre alphabétique, puis de rareté (la plus
+    commune d'abord) — 07/12/2026, demande de l'auteur."""
+    from app.domain.services.gear_service import rarity_index
+
+    return sorted(candidates, key=lambda c: (c.item_name.lower(), rarity_index(c.rarity)))
+
+
 def _fusable(candidate) -> bool:
     return candidate.copies >= 2 and candidate.rarity not in ("legendary", "mythic")
 
@@ -127,13 +155,42 @@ def menu_order(candidates: list) -> list:
     return sorted(candidates, key=lambda c: not _fusable(c))
 
 
+class _CategorySelect(discord.ui.Select):
+    """Le type de pièce d'abord (arme, bouclier…), puis la pièce."""
+
+    def __init__(self, view: FusionView) -> None:
+        options = []
+        for key, label, emoji in CATEGORIES:
+            lots = [c for c in view._candidates if c.category == key]
+            if not lots:
+                continue
+            ready = sum(1 for c in lots if _fusable(c))
+            options.append(discord.SelectOption(
+                label=label, value=key, emoji=emoji,
+                description=(f"{ready} prête{'s' if ready > 1 else ''} à fusionner" if ready
+                             else "rien à fusionner pour l'instant"),
+                default=view.category == key,
+            ))
+        super().__init__(placeholder="Choisis le type de pièce", options=options, row=0)
+        self._owner = view
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        self._owner.category = self.values[0]
+        self._owner.selected = None
+        self._owner.last_message = None
+        await self._owner.refresh(interaction)
+
+
 class _PieceSelect(discord.ui.Select):
     def __init__(self, view: FusionView) -> None:
         options = []
-        for c in menu_order(view._candidates)[:25]:
+        lots = piece_order([c for c in view._candidates if c.category == view.category])
+        if len(lots) > 25:   # au-delà de la limite de Discord : les prêtes d'abord
+            lots = piece_order(menu_order(lots)[:25])
+        for c in lots:
             fusable = _fusable(c)
             options.append(discord.SelectOption(
-                label=f"{c.item_name} — {_rarity(c.rarity)} ×{c.copies}"[:100],
+                label=f"{c.item_name} ×{c.copies}"[:100],
                 value=f"{c.item_code}|{c.rarity}",
                 emoji=RARITY_EMOJIS.get(c.rarity),
                 description=("prête à fusionner" if fusable
@@ -141,10 +198,15 @@ class _PieceSelect(discord.ui.Select):
                              else "il faut une 2e copie")[:100],
                 default=view.selected == (c.item_code, c.rarity),
             ))
-        super().__init__(placeholder="Choisis la pièce à fusionner", options=options, row=0)
+        if not options:
+            options = [discord.SelectOption(label="Aucune pièce", value="none")]
+        super().__init__(placeholder="Choisis la pièce à fusionner", options=options, row=1)
         self._owner = view
 
     async def callback(self, interaction: discord.Interaction) -> None:
+        if "|" not in self.values[0]:
+            await interaction.response.defer()
+            return
         code, rarity = self.values[0].split("|", 1)
         self._owner.selected = (code, rarity)
         self._owner.last_message = None
@@ -158,7 +220,7 @@ class _FuseButton(discord.ui.Button):
         if p is not None and p.target_rarity:
             label = f"Fusionner → {_rarity(p.target_rarity)} ({format_int(p.gold_cost)} or)"
         super().__init__(label=label[:80], emoji="🔨", style=discord.ButtonStyle.success,
-                         disabled=not (p is not None and p.can_fuse), row=1)
+                         disabled=not (p is not None and p.can_fuse), row=2)
         self._owner = view
 
     async def callback(self, interaction: discord.Interaction) -> None:
