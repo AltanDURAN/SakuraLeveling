@@ -7,10 +7,17 @@ récompenses. Mixin d'`EncounterCog`.
 
 Un combat n'est décompté que si l'inscription a réussi : un joueur à terre
 ou déjà inscrit ailleurs garde son crédit pour le combat suivant. Le plan
-est gardé dans `var/auto_join.json` : il survit aux redémarrages."""
+est gardé dans `var/auto_join.json` : il survit aux redémarrages.
 
+Pour que ça paraisse naturel (demande de l'auteur, 08/12/2026), chacun
+rejoint après un délai TIRÉ entre `AUTO_JOIN_DELAY` secondes (15 à 50), pas
+à l'apparition du monstre ; si le combat est parti (Lancer) ou annulé
+avant, il n'est pas inscrit et rien n'est décompté."""
+
+import asyncio
 import json
 import logging
+import random
 from pathlib import Path
 
 import discord
@@ -18,6 +25,7 @@ import discord
 _logger = logging.getLogger("app.bot.cogs.encounter_cog")
 
 AUTO_JOIN_PATH = Path(__file__).resolve().parents[3] / "var" / "auto_join.json"
+AUTO_JOIN_DELAY = (15.0, 50.0)
 
 
 def load_plan(path: Path = AUTO_JOIN_PATH) -> dict[int, dict[int, int]]:
@@ -70,16 +78,39 @@ class EncounterAutoJoinMixin:
         """{salon: combats restants} d'un joueur."""
         return {c: users[user_id] for c, users in self.auto_join_plan.items() if user_id in users}
 
-    async def _auto_register(self, channel_id: int, view, message) -> list[int]:
-        """À l'apparition d'un monstre : inscrit les joueurs prévus, comme
+    def _start_auto_register(self, channel_id: int, encounter, view, message) -> None:
+        """À l'apparition d'un monstre : lance en fond l'inscription des
+        joueurs prévus (le combat n'attend pas)."""
+        if not self.auto_join_plan.get(channel_id):
+            return
+        tasks = self.__dict__.setdefault("_auto_join_tasks", set())
+        task = asyncio.ensure_future(self._auto_register(channel_id, encounter, view, message))
+        tasks.add(task)
+        task.add_done_callback(tasks.discard)
+
+    def _still_open(self, channel_id: int, encounter) -> bool:
+        return (self.active_encounters.get(channel_id) is encounter
+                and not getattr(encounter, "resolved", False))
+
+    async def _auto_register(self, channel_id: int, encounter, view, message,
+                             sleep=asyncio.sleep) -> list[int]:
+        """Inscrit les joueurs prévus, chacun après son délai tiré, comme
         s'ils avaient cliqué. Renvoie ceux qui ont été inscrits."""
         users = dict(self.auto_join_plan.get(channel_id, {}))
         if not users:
             return []
+        delays = sorted((random.uniform(*AUTO_JOIN_DELAY), uid) for uid in users)
         channel = self.bot.get_channel(channel_id)
         guild = getattr(channel, "guild", None)
         joined: list[int] = []
-        for user_id in users:
+        waited = 0.0
+        for delay, user_id in delays:
+            await sleep(delay - waited)
+            waited = delay
+            if not self._still_open(channel_id, encounter):
+                break
+            if user_id not in self.auto_join_plan.get(channel_id, {}):
+                continue  # annulé entre-temps
             member = guild.get_member(user_id) if guild is not None else None
             if member is None and guild is not None:
                 try:
@@ -93,16 +124,14 @@ class EncounterAutoJoinMixin:
                 ok, why = await self.register_participant(
                     channel_id=channel_id, user_id=user_id,
                     display_name=member.display_name, avatar_url=member.display_avatar.url)
-            except Exception:  # noqa: BLE001 — un joueur ne bloque pas l'apparition
+            except Exception:  # noqa: BLE001 — un joueur ne bloque pas les autres
                 _logger.exception("Combat d'office : inscription de %s impossible", user_id)
                 continue
             if not ok:
                 _logger.info("Combat d'office : %s non inscrit (%s)", user_id, why)
                 continue
             joined.append(user_id)
-            left = users[user_id] - 1
-            self.set_auto_join(channel_id, user_id, left)
-        if joined:
+            self.set_auto_join(channel_id, user_id, self.auto_join_plan[channel_id][user_id] - 1)
             await self.refresh_encounter_scene(channel_id)
             view.sync()
             try:

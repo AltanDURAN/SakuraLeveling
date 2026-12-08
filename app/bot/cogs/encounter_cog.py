@@ -738,7 +738,7 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, EncounterAutoJoi
         await self._retire_flee_notices(channel_id)
         try:
             # Joueurs inscrits d'office par un admin (/admin combat_auto).
-            await self._auto_register(channel_id, view, message)
+            self._start_auto_register(channel_id, encounter, view, message)
             await self._play_encounter(channel, channel_id, encounter, view, message,
                                        background_path, window_s)
         finally:
