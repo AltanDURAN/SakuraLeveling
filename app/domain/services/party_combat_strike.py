@@ -248,11 +248,13 @@ class StrikeMixin:
                                     "by": player["player_id"]})
                 action_text += " 🩸"
 
-        # Dégâts de zone (AOE) : une part du coup frappe les voisins de la cible.
+        # Dégâts de zone (Frappe large) : une part du coup frappe TOUS les
+        # autres ennemis encore debout (08/12/2026, décision de l'auteur ;
+        # avant, seulement les deux voisins de la cible dans la formation).
         if mine.splash_damage_pct > 0 and actual_damage > 0 and not chained:
             splashed = [
                 f"{N['mob'].name} −{dealt}"
-                for N in self._neighbours(E)
+                for N in self._splash_targets(E)
                 if (dealt := self._hurt_foe(N, max(1, round(actual_damage * mine.splash_damage_pct / 100)),
                                        player, style="splash"))
             ]

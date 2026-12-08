@@ -1284,7 +1284,7 @@
     },
     "passif_14": {
       "name": "Frappe large",
-      "description": "Les attaques infligent aussi des dégâts aux ennemis voisins de la cible : 25 % des dégâts de l'attaque.",
+      "description": "Les attaques infligent aussi des dégâts de zone : la cible prend le coup normalement, tous les autres ennemis prennent 25 % des dégâts de l'attaque.",
       "icon": "🔮",
       "shape": "carre_passif",
       "node_type": "type_1",

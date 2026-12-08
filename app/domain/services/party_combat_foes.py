@@ -107,6 +107,10 @@ class FoesMixin:
             self.turn_logs.append(self.snap(f"⚡ {E['mob'].name} entre en phase « {E['phase_name']} »"
                                   + (f" : {phase['text']}" if phase.get("text") else ""), focus=E))
 
+    def _splash_targets(self, E) -> list:
+        """Tous les AUTRES ennemis encore debout (dégâts de zone)."""
+        return [F for F in self._living_foes() if F is not E]
+
     def _neighbours(self, E) -> list:
         """Ennemis voisins de E dans la formation (dégâts de zone)."""
         living = self._living_foes()

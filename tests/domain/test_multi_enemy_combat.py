@@ -54,14 +54,15 @@ def test_chaque_ennemi_agit():
     assert taken(three) == 3 * taken(one)       # même durée, trois fois plus de coups
 
 
-def test_aoe_touche_les_voisins_de_la_cible():
+def test_frappe_large_touche_tous_les_autres_ennemis():
+    # 08/12/2026 (décision de l'auteur) : la cible prend le coup, TOUS les
+    # autres ennemis 25 % (avant : seulement les voisins de la cible).
     enemies = [mob(code=c, name=c, max_hp=10_000, current_hp=10_000, attack=1, speed=0) for c in "abcd"]
     res = pack([member()], *enemies, passives={1: CombatPassives(splash_damage_pct=25)}, max_turns=1)
     hp = [e["remaining_hp"] for e in res.enemies]
     assert hp[0] == 10_000 - 90                       # la cible (première de la formation)
-    assert hp[1] == 10_000 - round(90 * 0.25)         # son voisin
-    assert hp[2] == hp[3] == 10_000                   # trop loin
-    assert dealt(res) == 90 + round(90 * 0.25)
+    assert hp[1] == hp[2] == hp[3] == 10_000 - round(90 * 0.25)   # tous les autres
+    assert dealt(res) == 90 + 3 * round(90 * 0.25)
 
 
 def test_une_provocation_vaut_pour_le_prochain_coup_de_chaque_ennemi():
