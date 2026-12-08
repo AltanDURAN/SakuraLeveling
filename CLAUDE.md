@@ -28,6 +28,9 @@ Bot Discord RPG en Python 3.12, architecture clean (bot / application / domain /
 .venv/bin/python -m scripts.simulate_season
 .venv/bin/python -m scripts.season_reset
 
+# Équilibrage des passifs d'équipement par contexte (aussi : site admin › Objets)
+.venv/bin/python -m scripts.passive_balance --level 50 --write
+
 # Inspecter la DB
 sqlite3 lita_v2.db "SELECT id, code, name FROM mob_definitions;"
 sqlite3 lita_v2.db "PRAGMA table_info(mob_definitions);"

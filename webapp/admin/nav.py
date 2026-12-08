@@ -65,6 +65,7 @@ NAV: tuple[NavGroup, ...] = (
         NavItem("/admin/shop", "Boutique", "🏪", "Ce que Sorn vend, à quel prix.", "shop"),
         NavItem("/admin/offering", "Offrande", "🙏", "La jauge d'or du serveur et ses divinités."),
         NavItem("/admin/cards", "Cartes", "🎴", "Cartes à collectionner : réglages des boosters, cartes, images."),
+        NavItem("/admin/passifs", "Équilibrage des passifs", "⚖️", "Chaque passif mesuré en zone, meute, raid et défi : ceux qui sortent du lot."),
     )),
     NavGroup("📈 Progression", (
         NavItem("/admin/skill-tree/builder", "Arbre de compétences", "🌳", "Builder visuel : cases, effets, formes, liens.", "skill_nodes"),

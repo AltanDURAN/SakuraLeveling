@@ -1,0 +1,166 @@
+{% extends "admin/base.html" %}
+{% from "admin/_ui.html" import page_head %}
+{% block title %}Équilibrage des passifs — Sakura Admin{% endblock %}
+
+{% macro pct(v) -%}
+{%- if v is none -%}—{%- else -%}{{ '%+d' | format((v * 100) | round | int) }} %{%- endif -%}
+{%- endmacro %}
+
+{% macro tone(v) -%}
+{%- if v is none -%}na{%- elif v >= thresholds.outlier -%}outlier{%- elif v >= thresholds.strong -%}strong{%- elif v <= -0.10 -%}weak{%- else -%}ok{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<style>
+  .pb-table td.pb-cell { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+  .pb-cell.is-outlier { background: color-mix(in srgb, #e5484d 22%, transparent); }
+  .pb-cell.is-strong { background: color-mix(in srgb, #f5a524 22%, transparent); }
+  .pb-cell.is-weak { background: color-mix(in srgb, #3e8ed0 16%, transparent); }
+  .pb-cell.is-na { color: var(--muted); font-weight: 400; }
+  .pb-cell small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; }
+  .pb-name strong { display: block; }
+  .pb-name span { color: var(--muted); font-size: .8rem; }
+  .pb-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+  .pb-badge.is-outlier { background: #e5484d; color: #fff; }
+  .pb-badge.is-strong { background: #f5a524; color: #1a1a1a; }
+  .pb-badge.is-ok { background: var(--bg-soft); color: var(--text-soft); }
+  .pb-worn { white-space: nowrap; }
+  .pb-legend { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .82rem; color: var(--text-soft); margin: .4rem 0 .8rem; }
+  .pb-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; vertical-align: -1px; margin-right: .25rem; }
+</style>
+
+{% set rows = result.rows if result else [] %}
+{% set sub %}Chaque passif d'équipement mesuré dans chaque type de combat : ce qu'il rapporte à son porteur et à son groupe. But : repérer une pièce « cassée selon l'usage » <strong>avant</strong> que les joueurs ne la farment (le Surin dentelé valait ×2 en zone et rien au raid).{% endset %}
+
+<section x-data="{
+    filter: 'all',
+    job: {{ job | tojson | forceescape }},
+    show(level, dep, worn) {
+      if (this.filter === 'outlier') return level === 'outlier';
+      if (this.filter === 'strong') return level === 'outlier' || level === 'strong';
+      if (this.filter === 'dep') return dep;
+      if (this.filter === 'worn') return worn > 0;
+      return true;
+    },
+    poll() {
+      if (!this.job.running) return;
+      setTimeout(async () => {
+        const r = await fetch('/admin/passifs/status');
+        this.job = await r.json();
+        if (this.job.running) this.poll(); else location.reload();
+      }, 1500);
+    }
+  }" x-init="poll()">
+
+  {% call page_head("Équilibrage des passifs", "⚖️", count=rows | length, sub=sub) %}
+    <form method="post" action="/admin/passifs/run" style="display:flex; gap:.5rem; align-items:center;">
+      <label class="field" style="margin:0;"><span class="field-label">Niveau des joueurs</span>
+        <select class="input" name="level">
+          {% for lv in levels %}<option value="{{ lv }}" {{ 'selected' if lv == default_level }}>Niveau {{ lv }}</option>{% endfor %}
+        </select></label>
+      <button type="submit" class="btn btn-primary" :disabled="job.running">🔄 Recalculer</button>
+    </form>
+  {% endcall %}
+
+  <div class="notice is-info" x-show="job.running" x-cloak>
+    ⏳ Calcul en cours (niveau <span x-text="job.level"></span>) :
+    <strong x-text="job.done + ' / ' + (job.total || '…')"></strong> passifs mesurés. La page se recharge à la fin (~30 s).
+  </div>
+  {% if job.error %}<div class="notice is-danger">⚠️ Le dernier calcul a échoué : {{ job.error }}</div>{% endif %}
+
+  {% if not result %}
+    <div class="notice is-warn">Aucun calcul pour l'instant : choisis un niveau et clique sur <strong>Recalculer</strong>.</div>
+  {% else %}
+    {% set outliers = rows | selectattr("verdict.level", "equalto", "outlier") | list %}
+    {% set strongs = rows | selectattr("verdict.level", "equalto", "strong") | list %}
+    {% set deps = rows | selectattr("verdict.context_dependent") | list %}
+    <div class="tiles">
+      <div class="tile"><span class="tile-value">{{ outliers | length }}</span><span class="tile-label">🔴 hors norme (≥ {{ (thresholds.outlier * 100) | int }} %)</span></div>
+      <div class="tile"><span class="tile-value">{{ strongs | length }}</span><span class="tile-label">🟠 forts (≥ {{ (thresholds.strong * 100) | int }} %)</span></div>
+      <div class="tile"><span class="tile-value">{{ deps | length }}</span><span class="tile-label">↕️ selon l'usage (écart ≥ {{ (thresholds.spread * 100) | int }} pts)</span></div>
+      <div class="tile"><span class="tile-value">Niv. {{ result.level }}</span><span class="tile-label">calculé le {{ result.computed_at[:16] | replace("T", " à ") }} UTC · {{ result.seconds }} s</span></div>
+    </div>
+
+    <details class="panel" style="margin-bottom:1rem;">
+      <summary><strong>📖 Comment c'est mesuré, comment le lire</strong></summary>
+      <ul style="margin:.7rem 0 0; line-height:1.55;">
+        <li>Un <strong>joueur de référence</strong> du bon rôle porte le passif : attaque et effets sur l'ennemi → DPS, défense → Tank, soutien → Soutien (builds de <code>scripts/reference_roles.py</code>, au niveau choisi). Il joue les <strong>mêmes combats, avec les mêmes tirages du hasard</strong>, sans puis avec le passif ({{ result.seeds }} combats par mesure, {{ result.raid_seeds }} au raid).</li>
+        <li>Chaque case montre le <strong>meilleur des deux gains</strong> ; au survol, le détail :
+          <strong>part</strong> = sa part de la contribution (= sa part d'or en zone, sa part du butin au raid) — ce qui « favorise trop » un joueur ;
+          <strong>équipe</strong> = l'efficacité du groupe (victoires ÷ actions, pondérées par les PV gardés — en zone ils passent au combat suivant ; au raid, les dégâts portés au boss ; au défi, le score).</li>
+        <li><strong>Selon l'usage</strong> : le passif vaut beaucoup dans un contexte et peu dans un autre (c'était le cas du Surin). Ce n'est pas un défaut en soi — Tueur de boss est fait pour le raid —, mais c'est là que naissent les métas.</li>
+        <li>Une case <span class="pb-badge" style="background:color-mix(in srgb,#3e8ed0 30%,transparent)">bleue</span> (gain négatif) : souvent un passif qui en <strong>remplace</strong> un autre du porteur — la première attaque reçue n'est traitée que par un seul passif (Pas de l'ombre, puis Garde de l'exil, puis Rempart du Damné), et le Tank de référence porte déjà Rempart.</li>
+        <li>« Combat court » : quelques actions, comme un joueur au-dessus de sa zone — les effets « au premier coup » y valent le plus.</li>
+        <li>Pas mesurés : les passifs d'<strong>économie</strong> (butin, essences), en bas de page. La colonne « Porté » vient de la base : joueurs qui le portent en épique ou mieux (et qui en ont un sans le porter).</li>
+        <li>Le même calcul en ligne de commande : <code>python -m scripts.passive_balance --level 50 --write</code>.</li>
+      </ul>
+    </details>
+
+    <div class="chips" style="margin-bottom:.6rem;">
+      <button type="button" class="chip" :class="filter === 'all' && 'is-on'" @click="filter = 'all'">Tous</button>
+      <button type="button" class="chip" :class="filter === 'outlier' && 'is-on'" @click="filter = 'outlier'">🔴 Hors norme</button>
+      <button type="button" class="chip" :class="filter === 'strong' && 'is-on'" @click="filter = 'strong'">🟠 Forts et plus</button>
+      <button type="button" class="chip" :class="filter === 'dep' && 'is-on'" @click="filter = 'dep'">↕️ Selon l'usage</button>
+      <button type="button" class="chip" :class="filter === 'worn' && 'is-on'" @click="filter = 'worn'">👥 Portés en vrai</button>
+    </div>
+    <div class="pb-legend">
+      <span><i style="background:#e5484d"></i>≥ {{ (thresholds.outlier * 100) | int }} % hors norme</span>
+      <span><i style="background:#f5a524"></i>≥ {{ (thresholds.strong * 100) | int }} % fort</span>
+      <span><i style="background:#3e8ed0"></i>≤ −10 % moins bien sans</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table pb-table">
+        <thead><tr>
+          <th>Passif</th><th>Porteur</th><th>Porté</th>
+          {% for c in result.contexts %}<th title="{{ c.desc }}">{{ c.label }}</th>{% endfor %}
+          <th>Verdict</th>
+        </tr></thead>
+        <tbody>
+        {% for row in rows %}
+          {% set w = worn.get(row.code, {}) %}
+          {% set v = row.verdict %}
+          <tr x-show="show('{{ v.level }}', {{ 'true' if v.context_dependent else 'false' }}, {{ w.get('worn', 0) }})">
+            <td class="pb-name" title="{{ row.description }}">
+              <strong>{{ row.name }}</strong>
+              {% if row.item %}<span>{{ row.item.name }}{% if row.item.mob %} · {{ row.item.mob }}{% endif %}</span>{% endif %}
+            </td>
+            <td>{{ {"dps": "⚔️ DPS", "tank": "🛡️ Tank", "support": "💚 Soutien"}[row.holder] }}</td>
+            <td class="pb-worn">{% if w %}👥 {{ w.get('worn', 0) }}{% if w.get('owned') %} <span class="muted">(+{{ w.owned }})</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+            {% for c in result.contexts %}
+              {% set cell = row.cells.get(c.code) %}
+              {% if cell %}
+                {% set vals = [cell.share, cell.team] | reject("none") | list %}
+                {% set best = vals | max if vals else none %}
+                <td class="pb-cell is-{{ tone(best) }}" title="Part du porteur : {{ pct(cell.share) }} · Équipe : {{ pct(cell.team) }}">{{ pct(best) }}</td>
+              {% else %}
+                <td class="pb-cell is-na" title="Sans objet">—</td>
+              {% endif %}
+            {% endfor %}
+            <td>
+              {% if v.level == 'outlier' %}<span class="pb-badge is-outlier">Hors norme</span>
+              {% elif v.level == 'strong' %}<span class="pb-badge is-strong">Fort</span>
+              {% else %}<span class="pb-badge is-ok">OK</span>{% endif %}
+              {% if v.context_dependent %}<span class="pb-badge is-ok" title="Écart de {{ (v.spread * 100) | round | int }} points entre ses contextes">↕️</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if result.economy %}
+    <div class="panel" style="margin-top:1rem;">
+      <h2>💰 Passifs d'économie (non mesurés en combat)</h2>
+      <ul style="margin:0; line-height:1.6;">
+        {% for e in result.economy %}
+          {% set w = worn.get(e.code, {}) %}
+          <li><strong>{{ e.name }}</strong>{% if e.item %} — {{ e.item.name }}{% endif %} : {{ e.description }}
+            {% if w %}<span class="muted">· 👥 {{ w.get('worn', 0) }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

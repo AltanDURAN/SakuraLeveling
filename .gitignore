@@ -27,3 +27,6 @@ assets/generated_npcs/
 # Copies de sauvegarde du .env (elles contiennent le token) : jamais dans git.
 .env.*
 !.env.example
+
+# Résultats calculés pour le site admin (équilibrage des passifs…)
+var/

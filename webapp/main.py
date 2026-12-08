@@ -57,6 +57,7 @@ from webapp.admin.routers.titles_router import router as admin_titles_router
 from webapp.admin.routers.quests_router import router as admin_quests_router
 from webapp.admin.routers.world_bosses_router import router as admin_world_bosses_router
 from webapp.admin.routers.offering_router import router as admin_offering_router
+from webapp.admin.routers.passives_router import router as admin_passives_router
 from webapp.admin.routers.cards_router import router as admin_cards_router
 from webapp.admin.routers.seasonal_router import router as admin_seasonal_router
 from webapp.admin.routers.pacing_router import router as admin_pacing_router
@@ -188,6 +189,7 @@ app.include_router(admin_world_bosses_router)
 app.include_router(admin_npcs_router)
 app.include_router(admin_deities_router)
 app.include_router(admin_offering_router)
+app.include_router(admin_passives_router)
 app.include_router(admin_cards_router)
 app.include_router(admin_seasonal_router)
 app.include_router(admin_pacing_router)

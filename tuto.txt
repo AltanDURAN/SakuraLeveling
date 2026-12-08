@@ -1168,6 +1168,14 @@ INTERFACE WEB D'ADMINISTRATION
     une famille, du matériau aux pièces du monstre le plus faible au plus
     fort ; « Lâché par aucun monstre » montre le reste. La recherche
     accepte aussi un nom de monstre.
+    ÉQUILIBRAGE DES PASSIFS (Objets › Équilibrage des passifs) : chaque
+    passif d'équipement mesuré en solo, en zone (combat court et normal),
+    en meute, au raid et au défi — ce qu'il rapporte à son porteur (sa part
+    de l'or et du butin) et à son groupe, en %. 🔴 hors norme (≥ 40 %),
+    🟠 fort (≥ 20 %), ↕️ « selon l'usage » (fort ici, rien là). La colonne
+    « Porté » dit combien de joueurs le portent vraiment. « Recalculer »
+    refait la mesure (~30 s) au niveau choisi. Sert à repérer une pièce
+    cassée avant que les joueurs ne la farment (cf. le Surin dentelé).
     IMAGES : sur toutes les pages du site, un clic sur une image l'affiche
     en grand (← → pour passer aux autres, Échap pour fermer).
     WORLD BOSS (Monde › World Bosses, sans redémarrage) : chaque boss tel
