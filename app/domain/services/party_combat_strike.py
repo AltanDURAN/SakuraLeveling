@@ -17,6 +17,7 @@ from app.domain.services.party_combat_rules import (
     ELEMENTAL_POWER_PCT,
     EXECUTIONER_PCT,
     EXILE_WARD_HEAL_PCT,
+    FIRST_STRIKE_BONUS_PCT,
     PACK_INSTINCT_MAX_ALLIES,
     RISING_FURY_MAX,
     ROOT_VENOM_ATK_CAP_PCT,
@@ -64,9 +65,14 @@ class StrikeMixin:
             raw_attack = int(raw_attack * (stats.crit_damage / 100))
             crit = True
         # Frappe d'ouverture : 1re attaque forcément critique ; si elle
-        # l'était déjà, super-critique (les deux critiques se cumulent).
+        # l'était déjà, +25 % (08/12/2026 — avant : les dégâts critiques
+        # s'appliquaient deux fois, un multiplicateur AU CARRÉ : ×5,9 au
+        # premier coup d'un Assassin à 243 de dégâts critiques).
         if mine.has("first_strike_crit") and not player["opened"]:
-            raw_attack = int(raw_attack * (stats.crit_damage / 100))
+            if crit:
+                raw_attack = int(raw_attack * (1 + FIRST_STRIKE_BONUS_PCT / 100))
+            else:
+                raw_attack = int(raw_attack * (stats.crit_damage / 100))
             crit = True
         player["opened"] = True
         # Valse sanglante : le coup qui suit une esquive est critique et
@@ -132,6 +138,7 @@ class StrikeMixin:
             immune = True
 
         landed = False
+        useful_damage = 0
         void_gaze = mine.has("void_gaze")   # Regard du vide : ni esquive ni fantôme
         fantome_dodge = ("first_hit_dodge" in E["ab"] and not void_gaze
                          and player["player_id"] not in E["ghost_dodged"])
@@ -153,13 +160,19 @@ class StrikeMixin:
             # Bouclier du mob (gobelin supérieur) : absorbe avant les PV.
             to_shield = min(E["shield"], damage) if E["shield"] > 0 else 0
             E["shield"] -= to_shield
+            hp_before = E["hp"]
             E["hp"] = max(0, E["hp"] - (damage - to_shield))
+            useful_damage = to_shield + (hp_before - E["hp"])
             self._emit("crit" if crit else "hit", self.ek(E), damage, source=self.pk(player), style=style,
                        element=E["infusion"].get(player["player_id"], ""), shield=to_shield)
             mob_action_text = f"{mob.name} subit l'attaque."
 
         actual_damage = damage if landed else 0
-        self.contributions[player["player_id"]].damage_dealt += actual_damage
+        # Contribution = dégâts UTILES (08/12/2026, décision de l'auteur) :
+        # plafonnés aux PV restants (bouclier compris). Avant, un coup de 717
+        # sur un monstre à 505 PV comptait 717 et prenait la part d'or des
+        # autres. Le chiffre affiché et la Frappe large gardent le coup entier.
+        self.contributions[player["player_id"]].damage_dealt += useful_damage
         if landed and mine.has("rising_fury"):
             player["fury"] += 1
 

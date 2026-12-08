@@ -506,21 +506,18 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                         default=1.0,
                     )
 
-                    # Œil de la tempête : la première action frappe tous les
-                    # ennemis, et chacun a 50 % de chance d'être étourdi.
-                    if (mine.has("storm_eye") and not player["storm_used"]
-                            and self._spend(player, "storm_eye")):
+                    # Œil de la tempête (08/12/2026, décision de l'auteur) : la
+                    # première action est une attaque NORMALE ; la tempête
+                    # étourdit ensuite chaque ennemi une fois sur deux (pas les
+                    # boss), sans dégâts. Avant, elle frappait aussi tous les
+                    # ennemis à pleine puissance.
+                    storm = (mine.has("storm_eye") and not player["storm_used"]
+                             and any(not F["is_boss"] for F in self._living_foes())
+                             and self._spend(player, "storm_eye"))
+                    if storm:
                         player["storm_used"] = True
-                        for E in self._living_foes():
-                            self._strike(player, E, offensive_mult, prefix="🌩️ Œil de la tempête — ",
-                                    chained=True, style="storm")
-                            if E["hp"] > 0 and not E["is_boss"] and random.random() < 0.50:
-                                E["stunned"] = True
-                                self._emit("stun", self.ek(E))
-                                self.turn_logs.append(self.snap(f"💫 {E['mob'].name} est étourdi par la tempête.",
-                                                      focus=E))
                     # Piqué : la première attaque frappe trois fois, à 60 %.
-                    elif mine.has("dive") and not player["dived"]:
+                    if mine.has("dive") and not player["dived"]:
                         player["dived"] = True
                         for _ in range(3):
                             target = self._player_target()
@@ -529,6 +526,13 @@ class PartyCombatService(FoesMixin, PartyMixin, StrikeMixin, LogMixin):
                             self._strike(player, target, offensive_mult * 0.60, prefix="🦅 Piqué — ", style="dive")
                     else:
                         self._strike(player, self._player_target(), offensive_mult)
+                    if storm:
+                        for E in self._living_foes():
+                            if not E["is_boss"] and random.random() < 0.50:
+                                E["stunned"] = True
+                                self._emit("stun", self.ek(E))
+                                self.turn_logs.append(self.snap(
+                                    f"🌩️ Œil de la tempête — 💫 {E['mob'].name} est étourdi.", focus=E))
                     player["attacks"] += 1
                     # Coup double : 10 % de chance d'attaquer une 2e fois (jamais en chaîne).
                     if (mine.has("double_strike") and self._foes_alive() and random.random() < 0.10

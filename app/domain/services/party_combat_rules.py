@@ -43,6 +43,7 @@ ROOT_VENOM_ATK_CAP_PCT = 50
 #: Passifs d'équipement, valeurs du 04/12/2026 (rééquilibrage de l'auteur,
 #: monstre par monstre) — cf. `gear_passives` pour les textes.
 EXECUTIONER_PCT = 25          # Exécuteur (20 avant)
+FIRST_STRIKE_BONUS_PCT = 25   # Frappe d'ouverture déjà critique : +25 % (08/12/2026 — avant : critique au carré)
 RISING_FURY_MAX = 25          # Fureur montante (+20 % max avant)
 STONE_SKIN_MAX = 25           # Peau de pierre (+20 % max avant)
 CRIT_WARD_PCT = 50            # Bandelettes protectrices (25 avant)

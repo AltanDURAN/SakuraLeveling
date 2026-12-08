@@ -47,7 +47,7 @@ class GearPassive:
 PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
     GearPassive("first_strike_crit", "Frappe d'ouverture",
                 "Ta première attaque est forcément critique ; si elle l'était déjà, "
-                "c'est un super-critique (les deux critiques se cumulent).", "offense"),
+                "elle fait 25 % de dégâts en plus.", "offense"),
     GearPassive("armor_pierce", "Perce-armure",
                 "Tes coups ignorent 15 % de la défense ennemie.", "offense"),
     GearPassive("healing_hands", "Mains guérisseuses",
@@ -121,8 +121,8 @@ PASSIVES: dict[str, GearPassive] = {p.code: p for p in (
                 "La première fois que tu passes sous 30 % de PV, tu récupères 10 % de tes "
                 "PV max à chacune de tes 7 actions suivantes.", "defense"),
     GearPassive("storm_eye", "Œil de la tempête",
-                "Ta première action frappe TOUS les ennemis, avec 50 % de chance d'étourdir "
-                "chacun (pas les boss).", "offense"),
+                "Après ta première attaque, une tempête étourdit chaque ennemi une fois "
+                "sur deux (pas les boss).", "offense"),
     # Éclipse éternelle (B)
     GearPassive("night_flight", "Vol nocturne",
                 "+5 % d'esquive tant que tu es au-dessus de 50 % de tes PV.", "defense"),

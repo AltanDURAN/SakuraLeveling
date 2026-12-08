@@ -467,7 +467,7 @@ FORGE SACRÉE (+0 → +10)
     tiennent sur une ligne, avec leur nombre (« ×3 »). Sous l'image, ce que fait
     chaque passif de la page. Une pièce en vente à la brocante n'y apparaît
     pas. Une pièce épique ou mieux tombée en combat montre aussi son passif
-    dans le récapitulatif.
+    dans le récapitulatif, et elle est annoncée dans le salon général.
 
 /inventaire [joueur]
     Consommables et ressources (les équipements sont dans /equipement_liste,
@@ -528,7 +528,9 @@ COMBATS DE GROUPE (automatiques)
 
 RÉCOMPENSES D'UN COMBAT DE GROUPE
     • Or : une somme FIXE par monstre, partagée entre les survivants selon
-      ce que chacun a VRAIMENT fait : dégâts infligés + PV rendus aux alliés
+      ce que chacun a VRAIMENT fait : dégâts infligés (seulement ce qui
+      entame le monstre : un coup de 700 sur un monstre à 500 PV compte
+      500) + PV rendus aux alliés
       + coups pris (la force du coup avant ta défense, et une esquive compte
       comme un coup pris). Les soigneurs touchent ×1,6. Chaque survivant
       touche au moins la moitié de la part égale, et au moins 1 pièce. En

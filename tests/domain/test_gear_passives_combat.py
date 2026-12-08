@@ -75,9 +75,18 @@ def test_frappe_d_ouverture_premiere_attaque_critique():
     assert "(CRIT)" in logs(with_)
 
 
-def test_frappe_d_ouverture_super_critique():
+def test_frappe_d_ouverture_deja_critique_fait_25_pourcent_de_plus():
+    # 08/12/2026 : plus de super-critique (×2 ×2 = 400) — ×2 puis +25 %.
     res = fight([member(crit_chance=100)], mob(), {1: gear("first_strike_crit")}, max_turns=1)
-    assert dealt(res) == 400 - 10             # ×2 ×2 : les deux critiques se cumulent
+    assert dealt(res) == 250 - 10
+
+
+def test_les_degats_en_trop_ne_comptent_pas_dans_la_contribution():
+    # Coup de 990 sur un monstre à 300 PV : 300 comptés (la part d'or suit
+    # les dégâts UTILES), le chiffre affiché reste le coup entier.
+    res = fight([member(attack=1000)], mob(max_hp=300, current_hp=300), max_turns=1)
+    assert dealt(res) == 300
+    assert "990" in logs(res)
 
 
 def test_perce_armure_ignore_quinze_pour_cent_de_defense():

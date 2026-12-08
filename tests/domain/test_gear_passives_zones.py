@@ -66,13 +66,22 @@ def test_mousse_vivace_soigne_7_actions_sous_30_pourcent():
     assert logs(res).count("🌿 Mousse vivace") == 7 or contrib(res).final_hp == 0
 
 
-def test_oeil_de_la_tempete_frappe_tous_les_ennemis():
+def test_oeil_de_la_tempete_attaque_normalement_puis_etourdit():
+    # 08/12/2026 : la tempête n'inflige plus de dégâts — une seule cible
+    # touchée (attaque normale), les autres intactes.
     foes = [mob(code=c, attack=1, speed=0) for c in "abc"]
     res = pack([member()], *foes, passives={1: gear("storm_eye")}, max_turns=1)
-    assert all(e["remaining_hp"] == 100_000 - 90 for e in res.enemies)
-    stunned = sum("étourdi par la tempête" in logs(pack([member()], *foes, passives={1: gear("storm_eye")},
+    hp = sorted(e["remaining_hp"] for e in res.enemies)
+    assert hp == [100_000 - 90, 100_000, 100_000]
+    stunned = sum("Œil de la tempête — 💫" in logs(pack([member()], *foes, passives={1: gear("storm_eye")},
                                                         seed=s, max_turns=1)) for s in range(30))
     assert 5 < stunned < 30
+
+
+def test_oeil_de_la_tempete_ne_coute_rien_contre_un_boss_seul():
+    boss = EnemySetup(mob=mob(attack=1, speed=0), is_boss=True)
+    res = pack([member()], boss, passives={1: gear("storm_eye")}, max_turns=1)
+    assert "tempête" not in logs(res)
 
 
 # --------------------------------------------------- Éclipse éternelle --
