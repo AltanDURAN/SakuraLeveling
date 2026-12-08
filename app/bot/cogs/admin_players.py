@@ -362,12 +362,12 @@ class AdminPlayersMixin:
 
     @admin.command(
         name="combat_auto",
-        description="Inscrit d'office un joueur aux N prochains combats d'une zone (0 = annuler)",
+        description="Inscrit d'office un joueur aux N prochains combats (sans zone : mode auto ; 0 = annuler)",
     )
     @app_commands.describe(
         target="Joueur inscrit d'office",
-        zone="Salon de la zone",
         nombre="Nombre de combats (0 = annuler)",
+        zone="Salon de la zone ; vide = mode auto (ses zones, le meilleur combat qu'il gagne seul)",
     )
     @app_commands.rename(target="joueur")
     @admin_only
@@ -375,9 +375,10 @@ class AdminPlayersMixin:
         self,
         interaction: discord.Interaction,
         target: discord.Member,
-        zone: discord.TextChannel,
         nombre: app_commands.Range[int, 0, 500],
+        zone: discord.TextChannel | None = None,
     ) -> None:
+        from app.bot.cogs.encounter_auto_join import AUTO
         from app.infrastructure.encounters.farm_zone_loader import list_zone_channels
 
         encounter_cog = self.bot.get_cog("EncounterCog")
@@ -385,20 +386,30 @@ class AdminPlayersMixin:
             await interaction.response.send_message(
                 "❌ Le cog d'encounter n'est pas chargé.", ephemeral=True)
             return
-        if zone.id not in list_zone_channels():
+        if zone is not None and zone.id not in list_zone_channels():
             await interaction.response.send_message(
                 f"❌ {zone.mention} n'est pas une zone de combat.", ephemeral=True)
             return
-        encounter_cog.set_auto_join(zone.id, target.id, nombre)
+        key = zone.id if zone is not None else AUTO
+        encounter_cog.set_auto_join(key, target.id, nombre)
         who = discord.utils.escape_markdown(target.display_name)
-        if nombre:
+        where = zone.mention if zone is not None else "le **mode auto**"
+        if not nombre:
+            head = f"✅ Plus d'inscription d'office pour **{who}** dans {where}."
+        elif zone is not None:
             head = (f"✅ **{who}** rejoindra d'office les **{nombre}** prochains combats de "
-                    f"{zone.mention}, comme s'il avait cliqué sur « Combattre » (pas s'il est "
-                    "à terre ou déjà inscrit ailleurs : le combat n'est alors pas décompté).")
+                    f"{zone.mention}, 15 à 50 s après l'apparition, comme s'il avait cliqué sur "
+                    "« Combattre » (pas s'il est à terre ou déjà inscrit ailleurs : le combat "
+                    "n'est alors pas décompté).")
         else:
-            head = f"✅ Plus d'inscription d'office pour **{who}** dans {zone.mention}."
-        others = [f"<#{c}> : {n}" for c, n in encounter_cog.auto_join_of(target.id).items()
-                  if c != zone.id]
+            encounter_cog._wake_auto(target.id)
+            head = (f"✅ **{who}** farme en **mode auto** pour **{nombre}** combats : dans les zones "
+                    "de son rang, jamais deux à la fois, le combat qui rapporte le plus d'XP "
+                    "parmi ceux qu'il gagnerait seul (80 % des combats simulés, PV actuels), "
+                    "rejoint 15 à 50 s après l'apparition ; il clique sur **Lancer** 15 à 45 s "
+                    "après son ouverture si personne ne l'a fait avant.")
+        others = [("mode auto" if c == AUTO else f"<#{c}>") + f" : {n}"
+                  for c, n in encounter_cog.auto_join_of(target.id).items() if c != key]
         if others:
             head += "\nAilleurs : " + ", ".join(others) + "."
         await interaction.response.send_message(head, ephemeral=True)

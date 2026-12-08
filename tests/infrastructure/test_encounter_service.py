@@ -547,3 +547,26 @@ def test_un_rang_trop_fort_pour_la_zone_cede_son_or_aux_plus_bas(session, patch_
     # Plancher 25 ; reste 50 à 90/10 : Alice 70, Bob 30 ; Alice cède 45.
     assert (rewards[strong].gold, rewards[strong].gold_adjust) == (25, -45)
     assert (rewards[weak].gold, rewards[weak].gold_adjust) == (75, 45)
+
+
+def test_pronostic_seul_du_mode_auto(session, patch_get_db_session):
+    """`/admin combat_auto` mode auto : il ne rejoint que s'il gagnerait SEUL
+    (combats simulés, rien n'est écrit, l'encounter n'est pas touché)."""
+    pid = _create_player(session, discord_id=111, name="Alice")
+    other = _create_player(session, discord_id=222, name="Bob")
+    _seed_mob(session, code="slime_test")
+    _seed_mob(session, code="titan_test")
+    titan = session.execute(select(MobDefinitionModel).where(MobDefinitionModel.code == "titan_test")).scalar_one()
+    titan.max_hp, titan.current_hp, titan.attack = 10**7, 10**7, 10**5
+    session.commit()
+
+    weak = _build_encounter([_participant(other, 222, name="Bob")], mob_code="slime_test")
+    assert EncounterService().solo_win_rate(weak, 111, runs=3) == 1.0
+    assert list(weak.participants) == [222]          # Bob n'est pas touché, Alice pas inscrite
+    assert EncounterService().solo_win_rate(_build_encounter([], mob_code="titan_test"), 111, runs=3) == 0.0
+
+    health = session.get(PlayerHealthStateModel, pid)
+    health.current_hp = 0
+    health.updated_at = datetime.now(UTC)
+    session.commit()
+    assert EncounterService().solo_win_rate(weak, 111, runs=3) == 0.0   # à terre

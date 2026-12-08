@@ -746,6 +746,8 @@ class EncounterCog(EncounterVideoMixin, EncounterAnnounceMixin, EncounterAutoJoi
             # zone repart : sinon elle restait figée jusqu'au redémarrage.
             if self.active_encounters.get(channel_id) is encounter:
                 self._reschedule(channel_id)
+            # Mode auto : ceux qui y étaient repartent chercher un combat.
+            self._after_auto_fight(encounter)
 
     async def _unlock_launch_later(self, channel_id: int, encounter, view, message) -> None:
         """À l'heure où Lancer devient possible, le bouton s'active sur le

@@ -231,6 +231,46 @@ class EncounterService(EncounterRewardsMixin):
         return ("\n" + "\n".join(notes)) if notes else ""
 
     def resolve_active_encounter(self, encounter):
+        fight = self._prepare_fight(encounter)
+        if fight is None:
+            return None
+        party, enemies, kwargs = fight
+        result = PartyCombatService().fight_party_vs_mobs(party, enemies, **kwargs)
+        # Partage de l'or : les soigneurs touchent ×1,6 (reward_distribution_service).
+        result.healers = [pid for pid, passives in (kwargs["passives_by_player"] or {}).items()
+                          if passives is not None and passives.healer]
+        return result
+
+    def solo_win_rate(self, encounter, user_id: int, runs: int = 10) -> float:
+        """Part des combats que ce joueur gagnerait SEUL contre le(s) monstre(s)
+        de l'encounter, avec ses PV et son mana actuels (combat d'office,
+        `/admin combat_auto` mode auto). Aucun effet : rien n'est écrit."""
+        import copy
+        from types import SimpleNamespace
+
+        with get_db_session() as session:
+            profile = PlayerRepository(session).get_by_discord_id(user_id)
+            if profile is None:
+                return 0.0
+            player_id = profile.player.id
+        alone = SimpleNamespace(
+            mob_state=encounter.mob_state,
+            mobs=list(getattr(encounter, "mobs", None) or [encounter.mob_state]),
+            participants={user_id: SimpleNamespace(
+                user_id=user_id, player_id=player_id, display_name="", avatar_url="",
+                max_hp=0, current_hp=0)},
+        )
+        fight = self._prepare_fight(alone)
+        if fight is None:
+            return 0.0
+        party, enemies, kwargs = fight
+        wins = sum(bool(PartyCombatService().fight_party_vs_mobs(
+            copy.deepcopy(party), enemies, **kwargs).victory) for _ in range(runs))
+        return wins / runs
+
+    def _prepare_fight(self, encounter):
+        """(groupe, ennemis, réglages du combat) relus en base, ou None.
+        Retire de l'encounter les inscrits tombés depuis leur inscription."""
         if encounter is None:
             return None
 
@@ -363,17 +403,11 @@ class EncounterService(EncounterRewardsMixin):
             del encounter.participants[user_id]
         if not party:
             return None
-
-        result = PartyCombatService().fight_party_vs_mobs(
-            party, enemies,
-            title_bonuses_by_player=title_bonuses_by_player,
-            passives_by_player=passives_by_player,
-            tactics_by_player=tactics_by_player,
-        )
-        # Partage de l'or : les soigneurs touchent ×1,6 (reward_distribution_service).
-        result.healers = [pid for pid, passives in (passives_by_player or {}).items()
-                          if passives is not None and passives.healer]
-        return result
+        return party, enemies, {
+            "title_bonuses_by_player": title_bonuses_by_player,
+            "passives_by_player": passives_by_player,
+            "tactics_by_player": tactics_by_player,
+        }
 
     def persist_final_players_hp(self, result, encounter=None) -> None:
         """PV ET mana de fin de combat : ils remontent ensuite hors combat.
