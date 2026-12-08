@@ -6,6 +6,7 @@ import random
 from dataclasses import dataclass, field
 from app.infrastructure.db.unit_of_work import transactional
 from app.domain.services.contribution_tier_service import tier_for_share
+from app.domain.services.reward_distribution_service import GOLD_FLOOR_SHARE
 from app.domain.services.progression_service import ProgressionService
 from app.domain.services.quest_reward_service import scale_reward
 from app.domain.services.reward_distribution_service import contribution_scores
@@ -140,8 +141,13 @@ class CompleteWorldBossUseCase:
             # là où le simple prorata restait abstrait.
             share = scores[p.player_id] / total_score
             tier = tier_for_share(share)
+            # Plancher (08/12/2026, décision de l'auteur, comme en zone) :
+            # chacun touche au moins GOLD_FLOOR_SHARE de la part ÉGALE du pool,
+            # le reste du pool suit la contribution — le pool reste le même.
+            paid_share = (GOLD_FLOOR_SHARE / len(participations)
+                          + (1 - GOLD_FLOOR_SHARE) * share)
             total_gold = int(
-                (self.BASE_REWARD_GOLD + int(gold_pool * share)) * tier.gold_multiplier
+                (self.BASE_REWARD_GOLD + int(gold_pool * paid_share)) * tier.gold_multiplier
             )
             total_xp = xp_each  # XP ÉGALE pour tous
             items: list[tuple[str, int]] = [self.BASE_REWARD_ITEM]

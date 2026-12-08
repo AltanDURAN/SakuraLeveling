@@ -238,8 +238,23 @@ class WorldBossCog(commands.Cog):
         elif names and key == "teaser":
             await channel.send(ra.teaser_text(role, boss.name, fight, names, boss.current_hp),
                                allowed_mentions=ping)
+            await self._teaser_in_general(ra.general_teaser_text(boss.name, channel.id, len(names)))
         elif names and key == "countdown":
             asyncio.create_task(self._countdown(channel, role, ping))
+
+    async def _teaser_in_general(self, text: str) -> None:
+        """Rappel court dans le salon général (08/12/2026, décision de
+        l'auteur) : aller chercher ceux qui ne suivent pas le salon du boss.
+        Sans mention (le rôle est déjà mentionné dans le salon du boss)."""
+        from app.bot import access
+
+        general = self.bot.get_channel(access.general_channel_id() or 0)
+        if general is None:
+            return
+        try:
+            await general.send(text, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            logging.getLogger(__name__).warning("rappel du raid dans le général non posté", exc_info=True)
 
     async def _countdown(self, channel, role: str, ping) -> None:
         """Décompte de 30 s (un message modifié), puis l'assaut, pile à l'heure."""

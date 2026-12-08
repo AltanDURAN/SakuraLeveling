@@ -32,6 +32,14 @@ def teaser_text(role: str, boss: str, fight: str, names: list[str], hp: int) -> 
             "Restez dans le coin, ça va secouer ! ⚔️")
 
 
+def general_teaser_text(boss: str, channel_id: int, count: int) -> str:
+    """Le rappel court du salon général, 5 min avant l'assaut."""
+    return (f"🔥 **{boss} s'agite…** l'assaut commence dans **5 minutes** ! "
+            f"{count} aventurier{'s' if count > 1 else ''} vont l'affronter : "
+            f"venez suivre le combat en direct dans <#{channel_id}> ⚔️").replace(
+        "1 aventurier vont", "1 aventurier va")
+
+
 def countdown_text(role: str, seconds: int) -> str:
     if seconds <= 0:
         return f"{role} ⚔️ **C'EST PARTI !** Le combat s'engage…"

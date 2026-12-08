@@ -814,13 +814,14 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
     seul chaque soir, à l'heure de l'assaut (21 h par défaut, heure de
     Paris ; les inscriptions ferment 10 minutes avant — les heures exactes
     sont sur le message du boss). Les récompenses suivent ta part de l'effort (paliers de
-    contribution), avec du butin exclusif et le titre de MVP. Après le
+    contribution ; chacun touche au moins la moitié de la part égale de l'or), avec du butin exclusif et le titre de MVP. Après le
     dernier assaut de la semaine, un boss encore debout repart : chacun
     touche sa part selon les PV qu'on lui a retirés, sans butin ni titre.
     L'assaut se joue en vidéo dans le salon du boss ; la vidéo reste, et son
     bilan s'affiche juste dessous. Le salon prévient (rôle Sakura Leveling
     mentionné) : fermeture des inscriptions, rappel 5 minutes avant, décompte
-    30 secondes avant pour suivre le combat en direct, et réouverture des
+    30 secondes avant pour suivre le combat en direct (le rappel passe aussi
+    dans le salon général), et réouverture des
     inscriptions à minuit, avec la bannière du boss et ses boutons repostés en
     bas du salon. Chaque inscription y est annoncée. Son ÉLÉMENT est tiré au hasard à chaque apparition : le même boss
     peut être de feu une semaine, de glace la suivante (élément et faiblesses

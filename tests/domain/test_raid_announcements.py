@@ -57,3 +57,8 @@ def test_annonce_d_inscription():
     assert ra.join_text("Ruinflex", "Titan", 1) == "⚔️ **Ruinflex** rejoint la bataille contre **Titan** ! (1 inscrit)"
     assert "3 inscrits · bonus d'équipe **+10 %**" in ra.join_text("A_b", "Titan", 3)
     assert "Rejoindre** juste en dessous" in ra.reopen_text("<@&1>", "Titan", 5, 10, "20h50", "21h")
+
+
+def test_rappel_dans_le_general():
+    assert "<#42>" in ra.general_teaser_text("Titan", 42, 4) and "4 aventuriers vont" in ra.general_teaser_text("Titan", 42, 4)
+    assert "1 aventurier va" in ra.general_teaser_text("Titan", 42, 1)

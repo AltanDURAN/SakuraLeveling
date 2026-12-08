@@ -519,3 +519,25 @@ def test_le_boss_suivant_n_est_pas_le_meme_quand_le_serveur_a_le_choix(session):
     second = SpawnRandomWorldBossUseCase(repo, levels=[100] * 6, spawn_hour=12).execute(
         now=monday + timedelta(days=7), rng=random.Random(1)).boss
     assert second.code != first.code
+
+
+def test_au_raid_chacun_touche_au_moins_la_moitie_de_la_part_egale(session):
+    """08/12/2026 (décision de l'auteur, comme en zone) : le plus faible touche
+    au moins 50 % de la part égale du pool d'or, le reste suit la contribution."""
+    from app.domain.services.contribution_tier_service import tier_for_share
+
+    _seed_potions(session)
+    SpawnWorldBossUseCase(WorldBossRepository(session)).execute(boss_code="slime_titan")
+    repo = WorldBossRepository(session)
+    boss = repo.get_active()
+    strong = _fighter(session, boss.id, discord_id=1, damage=100_000)
+    weak = _fighter(session, boss.id, discord_id=2, damage=1)
+    repo.mark_defeated(boss.id)
+    result = _complete(session).execute(boss.id)
+    use_case = CompleteWorldBossUseCase
+    pool = use_case.GOLD_POOL_PER_TIER * (1 + boss.max_hp // 200_000)
+    entry = next(r for r in result.rewards if r.player_id == weak)
+    floor_gold = int((use_case.BASE_REWARD_GOLD + int(pool * 0.25)) * tier_for_share(entry.share).gold_multiplier)
+    assert entry.share < 0.01
+    assert entry.gold >= floor_gold
+    assert any(r.player_id == strong for r in result.rewards)
