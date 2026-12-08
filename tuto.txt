@@ -1294,6 +1294,13 @@ MP « Rang C atteint » (admins)
 /admin start_encounter · /admin end_encounter
     Lance tout de suite le combat en attente, ou l'annule.
 
+/admin combat_auto <joueur> <zone> <nombre>
+    Inscrit d'office le joueur aux N prochains combats de la zone, sans qu'il
+    clique sur « Combattre » : il apparaît sur la scène, il est mentionné au
+    lancement et touche ses récompenses, comme s'il avait cliqué. Un combat
+    n'est décompté que s'il a pu être inscrit (pas à terre, pas déjà inscrit
+    ailleurs). Le nombre remplace l'ancien ; 0 annule. Survit aux redémarrages.
+
 /event spawn <type>
     Fait apparaître un événement : coffre, petite fille, forge sacrée — dans
     le salon général (le salon des événements est gardé pour les gros ; le

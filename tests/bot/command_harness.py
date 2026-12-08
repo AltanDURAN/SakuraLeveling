@@ -350,6 +350,8 @@ def value_for(param: app_commands.Parameter, guild_member):
         other = FakeMember(OTHER_ID, guild_member.guild, "Partenaire")
         guild_member.guild.members.append(other)
         return other
+    if t is discord.AppCommandOptionType.channel:
+        return FakeChannel(424243, guild_member.guild, guild_member.guild._sent)
     if t is discord.AppCommandOptionType.integer:
         return max(1, int(param.min_value or 1))
     if t is discord.AppCommandOptionType.number:

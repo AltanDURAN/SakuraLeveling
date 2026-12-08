@@ -134,4 +134,4 @@ def test_les_cogs_se_chargent_deux_fois_dans_le_meme_processus(bot):
     second = h.make_bot()
     assert bot.loop_.run_until_complete(h.load_cogs(second)) == []
     names = {c.qualified_name for c in second.tree.walk_commands()}
-    assert len([n for n in names if n.startswith("admin ")]) == 23
+    assert len([n for n in names if n.startswith("admin ")]) == 24

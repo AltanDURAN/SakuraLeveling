@@ -361,6 +361,49 @@ class AdminPlayersMixin:
         )
 
     @admin.command(
+        name="combat_auto",
+        description="Inscrit d'office un joueur aux N prochains combats d'une zone (0 = annuler)",
+    )
+    @app_commands.describe(
+        target="Joueur inscrit d'office",
+        zone="Salon de la zone",
+        nombre="Nombre de combats (0 = annuler)",
+    )
+    @app_commands.rename(target="joueur")
+    @admin_only
+    async def auto_combat(
+        self,
+        interaction: discord.Interaction,
+        target: discord.Member,
+        zone: discord.TextChannel,
+        nombre: app_commands.Range[int, 0, 500],
+    ) -> None:
+        from app.infrastructure.encounters.farm_zone_loader import list_zone_channels
+
+        encounter_cog = self.bot.get_cog("EncounterCog")
+        if encounter_cog is None:
+            await interaction.response.send_message(
+                "❌ Le cog d'encounter n'est pas chargé.", ephemeral=True)
+            return
+        if zone.id not in list_zone_channels():
+            await interaction.response.send_message(
+                f"❌ {zone.mention} n'est pas une zone de combat.", ephemeral=True)
+            return
+        encounter_cog.set_auto_join(zone.id, target.id, nombre)
+        who = discord.utils.escape_markdown(target.display_name)
+        if nombre:
+            head = (f"✅ **{who}** rejoindra d'office les **{nombre}** prochains combats de "
+                    f"{zone.mention}, comme s'il avait cliqué sur « Combattre » (pas s'il est "
+                    "à terre ou déjà inscrit ailleurs : le combat n'est alors pas décompté).")
+        else:
+            head = f"✅ Plus d'inscription d'office pour **{who}** dans {zone.mention}."
+        others = [f"<#{c}> : {n}" for c, n in encounter_cog.auto_join_of(target.id).items()
+                  if c != zone.id]
+        if others:
+            head += "\nAilleurs : " + ", ".join(others) + "."
+        await interaction.response.send_message(head, ephemeral=True)
+
+    @admin.command(
         name="end_encounter",
         description="Annule l'encounter actif (combat de groupe en cours)",
     )
