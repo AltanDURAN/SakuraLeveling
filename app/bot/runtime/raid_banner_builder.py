@@ -83,7 +83,9 @@ def build_raid_banner_data(session, boss: WorldBoss) -> RaidBannerData:
         day_index=raid_day_index(boss.spawned_at),
         day_total=RAID_DAYS,
         warriors=len(metrics),
-        assaults=sum(p.fights_count for p in metrics),
+        # Un assaut par jour pour tous : le plus assidu en a fait autant qu'il y en a eu
+        # (la somme comptait les PARTICIPATIONS : « 4 assauts » pour un seul à 4).
+        assaults=max((p.fights_count for p in metrics), default=0),
         next_assault=next_assault_label(),
         contributors=contributors,
         defeated=not boss.is_alive,

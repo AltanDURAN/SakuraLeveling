@@ -344,7 +344,7 @@ class WorldBossRepository:
                 "current_hp": model.current_hp,
                 "total_damage": total_damage,
                 "warriors": len(parts),
-                "assaults": sum(p.fights_count for p in parts),
+                "assaults": max((p.fights_count for p in parts), default=0),
                 "mvp_player_id": mvp.player_id if mvp else None,
                 "mvp_damage": mvp.damage_dealt if mvp else 0,
             })

@@ -821,7 +821,8 @@ WORLD BOSS — /boss moi, /boss historique, /bestiaire boss
     bilan s'affiche juste dessous. Le salon prévient (rôle Sakura Leveling
     mentionné) : fermeture des inscriptions, rappel 5 minutes avant, décompte
     30 secondes avant pour suivre le combat en direct, et réouverture des
-    inscriptions à minuit. Son ÉLÉMENT est tiré au hasard à chaque apparition : le même boss
+    inscriptions à minuit, avec la bannière du boss et ses boutons repostés en
+    bas du salon. Chaque inscription y est annoncée. Son ÉLÉMENT est tiré au hasard à chaque apparition : le même boss
     peut être de feu une semaine, de glace la suivante (élément et faiblesses
     sur son message). Ce qui t'attend :
       • ses GARDES (2) : on les abat d'abord — tant qu'il en reste un, le boss

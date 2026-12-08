@@ -41,9 +41,20 @@ def countdown_text(role: str, seconds: int) -> str:
 
 
 def reopen_text(role: str, boss: str, hp: int, max_hp: int, close: str, fight: str) -> str:
+    """Accompagne la bannière repostée à minuit : les boutons sont dessous."""
     return (f"{role} 🔓 **Les inscriptions au raid sont ouvertes !** **{boss}** vous attend "
             f"({format_int(hp)} / {format_int(max_hp)} PV).\n"
-            f"Cliquez sur « Rejoindre » sous son message avant **{close}** : assaut à **{fight}**.")
+            f"🤝 **Rejoindre** juste en dessous, avant **{close}** : assaut à **{fight}**.")
+
+
+def join_text(name: str, boss: str, count: int) -> str:
+    """Une inscription, annoncée à tout le salon (08/12/2026)."""
+    from discord.utils import escape_markdown
+
+    bonus = min(50, max(0, (count - 1) * 5))
+    tail = f" · bonus d'équipe **+{bonus} %**" if bonus else ""
+    return (f"⚔️ **{escape_markdown(name)}** rejoint la bataille contre **{boss}** ! "
+            f"({count} inscrit{'s' if count > 1 else ''}{tail})")
 
 
 #: Secondes restantes montrées par le décompte (le message est modifié).

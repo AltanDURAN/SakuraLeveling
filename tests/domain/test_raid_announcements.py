@@ -51,3 +51,9 @@ def test_fiche_recap_montre_tank_et_soutien():
     lines, honors = ra.assault_recap_lines(rows)
     assert lines[0].startswith("**Ruinflex**") and "🛡️ 3 456" in lines[1] and "💚 383" in lines[2]
     assert "TAYUD" in honors[0] and "Marylïs" in honors[1]
+
+
+def test_annonce_d_inscription():
+    assert ra.join_text("Ruinflex", "Titan", 1) == "⚔️ **Ruinflex** rejoint la bataille contre **Titan** ! (1 inscrit)"
+    assert "3 inscrits · bonus d'équipe **+10 %**" in ra.join_text("A_b", "Titan", 3)
+    assert "Rejoindre** juste en dessous" in ra.reopen_text("<@&1>", "Titan", 5, 10, "20h50", "21h")

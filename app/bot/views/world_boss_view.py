@@ -102,6 +102,7 @@ class WorldBossView(GatedView):
             cog = self._resolve_cog(interaction)
             boss_id = await self._resolve_active_boss_id()
             if cog and boss_id:
+                await cog.announce_join(interaction.user.display_name)
                 await cog.refresh_boss_message(boss_id)
 
     async def _build_roster_embed(self) -> discord.Embed | None:

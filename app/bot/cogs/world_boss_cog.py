@@ -231,8 +231,8 @@ class WorldBossCog(commands.Cog):
                                        roles=[discord.Object(role_id)] if role_id else False)
         fight = pacing_service.fight_label(raid)
         if key == "reopen":
-            await channel.send(ra.reopen_text(role, boss.name, boss.current_hp, boss.max_hp,
-                                              pacing_service.close_label(raid), fight), allowed_mentions=ping)
+            await self._repost_banner(boss, ra.reopen_text(role, boss.name, boss.current_hp, boss.max_hp,
+                                                           pacing_service.close_label(raid), fight), ping)
         elif key == "close":
             await channel.send(ra.close_text(role, boss.name, fight, names), allowed_mentions=ping)
         elif names and key == "teaser":
@@ -702,6 +702,14 @@ class WorldBossCog(commands.Cog):
             logging.getLogger(__name__).exception("message de rassemblement échoué")
 
         # ---------- 2. message-image (porte les boutons + rafraîchi) ----------
+        return await self._send_banner(channel, boss)
+
+    async def _send_banner(self, channel, boss, content: str | None = None,
+                           allowed_mentions=None) -> discord.Message | None:
+        """Poste la bannière du raid AVEC ses boutons et en fait LE message du
+        boss (celui que l'on rafraîchit). Au spawn, puis chaque nuit à minuit
+        (08/12/2026, décision de l'auteur) : reposté en bas du salon avec
+        l'annonce de réouverture, on rejoint sans remonter le fil."""
         view = WorldBossView(self)
         attachment = None
         try:
@@ -715,17 +723,50 @@ class WorldBossCog(commands.Cog):
             await asyncio.to_thread(compose_raid_banner, str(out), banner_data)
             attachment = discord.File(str(out), filename=out.name)
         except Exception:  # noqa: BLE001
-            logging.getLogger(__name__).exception("raid banner (spawn) failed")
+            logging.getLogger(__name__).exception("raid banner failed")
 
         send_kwargs: dict = {"view": view}
+        if allowed_mentions is not None:
+            send_kwargs["allowed_mentions"] = allowed_mentions
         if attachment is not None:
             send_kwargs["file"] = attachment
+            if content:
+                send_kwargs["content"] = content
         else:
-            send_kwargs["content"] = f"**{boss.name}** — bannière indisponible."
+            send_kwargs["content"] = (content + "\n\n" if content else "") + f"**{boss.name}** — bannière indisponible."
         message = await channel.send(**send_kwargs)
         with get_db_session() as session:
             WorldBossRepository(session).set_message_id(boss.id, message.id)
         return message
+
+    async def _repost_banner(self, boss, content: str, allowed_mentions) -> None:
+        """La bannière descend en bas du salon : nouvelle bannière (qui devient
+        LE message du boss), puis l'ancienne est supprimée."""
+        channel = _get_boss_channel(self.bot)
+        if channel is None:
+            return
+        old_id = boss.channel_message_id
+        await self._send_banner(channel, boss, content=content, allowed_mentions=allowed_mentions)
+        if old_id:
+            try:
+                await (await channel.fetch_message(old_id)).delete()
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass
+
+    async def announce_join(self, name: str) -> None:
+        """Annonce publique d'une inscription (08/12/2026, décision de
+        l'auteur) : que tout le monde voie l'engouement monter."""
+        from app.bot.embeds import raid_announcements as ra
+
+        boss, names = self._raid_snapshot()
+        channel = _get_boss_channel(self.bot)
+        if boss is None or channel is None:
+            return
+        try:
+            await channel.send(ra.join_text(name, boss.name, len(names)),
+                               allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            logging.getLogger(__name__).warning("annonce d'inscription non postée", exc_info=True)
 
     async def refresh_boss_message(self, boss_id: int) -> None:
         try:

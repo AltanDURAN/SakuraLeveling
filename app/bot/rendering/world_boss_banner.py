@@ -419,8 +419,11 @@ def compose_raid_banner(output_path: str, data: RaidBannerData) -> str:
 
     # ---------------- pied : l'effort cumulé de la semaine ----------------
     _panel(bg, (24, HEIGHT - 88, WIDTH - 24, HEIGHT - 20), radius=18)
-    total_damage = sum(c.damage for c in data.contributors)
-    footer = (f"💥 {_compact(total_damage)} dégâts cumulés   ·   "
+    # PV réellement arrachés au BOSS (08/12/2026) : la somme des dégâts des
+    # joueurs comptait aussi les coups sur les gardes (27,5 K « cumulés »
+    # pour 15,3 K retirés au Titan).
+    total_damage = max(0, data.max_hp - data.current_hp)
+    footer = (f"💥 {_compact(total_damage)} PV arrachés   ·   "
               f"⚔️ {_plural(data.assaults, 'assaut')}   ·   "
               f"👥 {_plural(data.warriors, 'combattant')}")
     draw_text_with_emojis(bg, (52, HEIGHT - 74), footer, f_row, fill=C_TEXT,
